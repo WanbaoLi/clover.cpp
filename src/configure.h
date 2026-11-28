@@ -18,14 +18,14 @@
 
 // some #define options are set as compiler options from Makefile
 
-//#define USE_MPI
+// #define USE_MPI
 #define ENABLE_MULTI_INSTANCE
 
 // smart pointer support
 #include <memory>
 using std::unique_ptr;
 
-#define DEPRECATED    [[deprecated]]
+#define DEPRECATED [[deprecated]]
 // #define DEPRECATED __attribute__((deprecated))
 // #define DEPRECATED
 

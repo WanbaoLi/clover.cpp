@@ -10,13 +10,9 @@
 #ifndef ALT_IMPL_INCLUDED
 #define ALT_IMPL_INCLUDED
 
-enum Impl
-{
-  CORELIB, SIMD, SIMD2, VECTOR, QXS, ACCEL, OPENACC
-};
+enum Impl { CORELIB, SIMD, SIMD2, VECTOR, QXS, ACCEL, OPENACC };
 
 // alignment for each IMPL
-template<Impl IMPL>
-constexpr int alignment_size();
+template <Impl IMPL> constexpr int alignment_size();
 
 #endif

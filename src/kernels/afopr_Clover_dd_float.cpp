@@ -14,13 +14,13 @@
 #include "define_vlen.h"
 #include "kernels/define_params.h"
 
-#define  VLEN     VLENS
-#define  VLENX    VLENXS
-#define  VLENY    VLENYS
+#define VLEN VLENS
+#define VLENX VLENXS
+#define VLENY VLENYS
 
 typedef float real_t;
 
-#define CHIRAL_ROTATION    // chiral rotation in clover term
+#define CHIRAL_ROTATION // chiral rotation in clover term
 
 #include "vsimd_float-inc.h"
 #include "vsimd_common_float-inc.h"
@@ -37,22 +37,19 @@ typedef float real_t;
 #include "kernels/bridgeQXS_Wilson.h"
 #include "kernels/bridgeQXS_Clover.h"
 
-
 // template definition
 #include "operator/afopr_Clover_dd-tmpl.h"
 
-template<>
-const std::string AFopr_Clover_dd<AField<float, QXS> >::class_name
-  = "AFopr_Clover_dd<AField<float,QXS> >";
+template <>
+const std::string AFopr_Clover_dd<AField<float, QXS>>::class_name =
+    "AFopr_Clover_dd<AField<float,QXS> >";
 
 #ifdef USE_FACTORY_AUTOREGISTER
 namespace {
-  bool init2 = AFopr<AField<float, QXS> >::Factory_params::Register(
-    "Clover_dd", create_object_with_params);
+bool init2 =
+    AFopr<AField<float, QXS>>::Factory_params::Register("Clover_dd", create_object_with_params);
 }
 #endif
 
 // explicit instanciation
-template class AFopr_Clover_dd<AField<float, QXS> >;
-
-//============================================================END=====
+template class AFopr_Clover_dd<AField<float, QXS>>;

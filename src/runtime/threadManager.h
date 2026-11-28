@@ -19,7 +19,6 @@
 #include "runtime/commonParameters.h"
 #include "io/bridgeIO.h"
 
-
 //! Thread manager with OpenMP.
 
 /*!
@@ -42,103 +41,101 @@
  */
 
 class ThreadManager {
- private:
-  static int m_Nthread;              //!< number of threads.
-  static Bridge::VerboseLevel m_vl;  //!< verbose level.
-  static std::vector<dcomplex> m_darray_reductionDC;
-  static std::vector<double> m_darray_reduction;
-  static std::vector<float> m_darray_reductionF;
+  private:
+    static int m_Nthread;             //!< number of threads.
+    static Bridge::VerboseLevel m_vl; //!< verbose level.
+    static std::vector<dcomplex> m_darray_reductionDC;
+    static std::vector<double> m_darray_reduction;
+    static std::vector<float> m_darray_reductionF;
 
-  // buffer size for global reduction
+    // buffer size for global reduction
 #ifdef REDUCTION_EACH_BUF_SIZE_DC
-  static const int each_buf_size = REDUCTION_EACH_BUF_SIZE_DC; //!<  reduction buffer size for each thread (dcomplex)
+    static const int each_buf_size =
+        REDUCTION_EACH_BUF_SIZE_DC; //!<  reduction buffer size for each thread (dcomplex)
 #else
-  static const int each_buf_sizeDC = 16;                       //!<  reduction buffer size for each thread (dcomplex)
+    static const int each_buf_sizeDC = 16; //!<  reduction buffer size for each thread (dcomplex)
 #endif
 
 #ifdef REDUCTION_EACH_BUF_SIZE
-  static const int each_buf_size = REDUCTION_EACH_BUF_SIZE; //!<  reduction buffer size for each thread (double)
+    static const int each_buf_size =
+        REDUCTION_EACH_BUF_SIZE; //!<  reduction buffer size for each thread (double)
 #else
-  static const int each_buf_size = 8;                       //!<  reduction buffer size for each thread (double)
+    static const int each_buf_size = 8; //!<  reduction buffer size for each thread (double)
 #endif
 
 #ifdef REDUCTION_EACH_BUF_SIZE_F
-  static const int each_buf_sizeF = REDUCTION_EACH_BUF_SIZE_F; //!<  reduction buffer size for each thread (float)
+    static const int each_buf_sizeF =
+        REDUCTION_EACH_BUF_SIZE_F; //!<  reduction buffer size for each thread (float)
 #else
-  static const int each_buf_sizeF = 2 * each_buf_size;         //!<  reduction buffer size for each thread (float)
+    static const int each_buf_sizeF =
+        2 * each_buf_size; //!<  reduction buffer size for each thread (float)
 #endif
 
- private:
-  // non-copyable
-  ThreadManager(const ThreadManager&);
-  ThreadManager& operator=(const ThreadManager&);
+  private:
+    // non-copyable
+    ThreadManager(const ThreadManager &);
+    ThreadManager &operator=(const ThreadManager &);
 
- public:
-  static const std::string class_name;
+  public:
+    static const std::string class_name;
 
-  //! setup: called in main only once.
-  static void init(int Nthread);
+    //! setup: called in main only once.
+    static void init(int Nthread);
 
-  //! finalization.
-  static void finalize();
+    //! finalization.
+    static void finalize();
 
-  //! returns number of threads (works outside of parallel region).
-  static int get_num_threads_available() { return m_Nthread; }
+    //! returns number of threads (works outside of parallel region).
+    static int get_num_threads_available() { return m_Nthread; }
 
-  //! returns available number of threads.
-  static int get_num_threads();
+    //! returns available number of threads.
+    static int get_num_threads();
 
-  //! returns thread id.
-  static int get_thread_id();
+    //! returns thread id.
+    static int get_thread_id();
 
-  //! barrier among threads inside a node.
-  static void wait();
+    //! barrier among threads inside a node.
+    static void wait();
 
-  //! barrier among threads inside a node.
-  static void barrier(const int Nthread);
+    //! barrier among threads inside a node.
+    static void barrier(const int Nthread);
 
-  //! barrier among all the threads and nodes.
-  static void sync_barrier_all();
+    //! barrier among all the threads and nodes.
+    static void sync_barrier_all();
 
-  //! global reduction with summation: dcomplex values are assumed thread local.
-  static void reduce_sum_global(dcomplex& value,
-                                const int i_thread, const int Nthread);
+    //! global reduction with summation: dcomplex values are assumed thread local.
+    static void reduce_sum_global(dcomplex &value, const int i_thread, const int Nthread);
 
-  //! global reduction with summation for an array: dcomplex values are assumed thread local.
-  static void reduce_sum_global(dcomplex *value, const int num,
-                                const int i_thread, const int Nthread);
+    //! global reduction with summation for an array: dcomplex values are assumed thread local.
+    static void reduce_sum_global(dcomplex *value, const int num, const int i_thread,
+                                  const int Nthread);
 
-  //! global reduction with summation: double values are assumed thread local.
-  static void reduce_sum_global(double& value,
-                                const int i_thread, const int Nthread);
+    //! global reduction with summation: double values are assumed thread local.
+    static void reduce_sum_global(double &value, const int i_thread, const int Nthread);
 
-  //! global reduction with summation for an array: double values are assumed thread local.
-  static void reduce_sum_global(double *value, const int num,
-                                const int i_thread, const int Nthread);
+    //! global reduction with summation for an array: double values are assumed thread local.
+    static void reduce_sum_global(double *value, const int num, const int i_thread,
+                                  const int Nthread);
 
-  //! global reduction with summation: float values are assumed thread local.
-  static void reduce_sum_global(float& value,
-                                const int i_thread, const int Nthread);
+    //! global reduction with summation: float values are assumed thread local.
+    static void reduce_sum_global(float &value, const int i_thread, const int Nthread);
 
-  //! global reduction with summation for an array: float values are assumed thread local.
-  static void reduce_sum_global(float *value, const int num,
-                                const int i_thread, const int Nthread);
+    //! global reduction with summation for an array: float values are assumed thread local.
+    static void reduce_sum_global(float *value, const int num, const int i_thread,
+                                  const int Nthread);
 
-  //! global reduction with max for an array: double values are assumed thread local.
-  static void reduce_max_global(double *value, const int num,
-                                const int i_thread, const int Nthread);
+    //! global reduction with max for an array: double values are assumed thread local.
+    static void reduce_max_global(double *value, const int num, const int i_thread,
+                                  const int Nthread);
 
-  //! global reduction with max: double value is assumed thread local.
-  static void reduce_max_global(double& value,
-                                const int i_thread, const int Nthread);
+    //! global reduction with max: double value is assumed thread local.
+    static void reduce_max_global(double &value, const int i_thread, const int Nthread);
 
-  //! assert currently running on single thread.
-  static void assert_single_thread(const std::string& class_name);
+    //! assert currently running on single thread.
+    static void assert_single_thread(const std::string &class_name);
 };
 
-
-//typedef ThreadManager_OpenMP ThreadManager;
+// typedef ThreadManager_OpenMP ThreadManager;
 typedef ThreadManager ThreadManager_OpenMP;
 
-
-#endif //THREADMANAGER_INCLUDED
+#endif // THREADMANAGER_INCLUDED

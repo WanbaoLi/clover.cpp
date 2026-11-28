@@ -16,13 +16,13 @@
 #ifndef QXS_DEFINE_VLEN_INCLUDED
 #define QXS_DEFINE_VLEN_INCLUDED
 
-#define VLEND     8
-#define VLENS     4
+#define VLEND 8
+#define VLENS 4
 
-#define VLENXD    4
-#define VLENYD    2
+#define VLENXD 4
+#define VLENYD 2
 
-#define VLENXS    2
-#define VLENYS    2
+#define VLENXS 2
+#define VLENYS 2
 
 #endif

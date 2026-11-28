@@ -71,7 +71,7 @@ foreach(precision IN ITEMS 0 1)
   target_sources(bridge PRIVATE $<TARGET_OBJECTS:qxs_precision_${precision}>)
 endforeach()
 
-add_executable(clover-solve solver/clover_solve.cpp)
+add_executable(clover-solve solver/clover_solve.cpp solver/multigrid_solver.cpp)
 target_link_libraries(clover-solve PRIVATE bridge)
 
 add_subdirectory(hmc)

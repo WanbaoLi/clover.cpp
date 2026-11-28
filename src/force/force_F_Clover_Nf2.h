@@ -27,90 +27,79 @@ using Bridge::vout;
     Multi-threading applied.          [03 Jan 2026 H.Matsufuru]
  */
 
-class Force_F_Clover_Nf2 : public Force
-{
- public:
-  static const std::string class_name;
+class Force_F_Clover_Nf2 : public Force {
+  public:
+    static const std::string class_name;
 
- private:
-  int m_Ndim;                      //!< spacetime dimension
-  double m_kappa;                  //!< hopping parameter
-  double m_cSW;                    //!< clover coefficient
-  std::vector<int> m_boundary;     //!< boundary conditions
-  std::string m_repr;              //!< gamma matrix representation
-  Bridge::VerboseLevel m_vl;       //!< verbose level
+  private:
+    int m_Ndim;                  //!< spacetime dimension
+    double m_kappa;              //!< hopping parameter
+    double m_cSW;                //!< clover coefficient
+    std::vector<int> m_boundary; //!< boundary conditions
+    std::string m_repr;          //!< gamma matrix representation
+    Bridge::VerboseLevel m_vl;   //!< verbose level
 
-  Fopr_Clover *m_fopr_c;           //!< fermion operator
-  Force_F_Wilson_Nf2 *m_force_w;   //!< Wilson fermion force
-  Force_F_CloverTerm *m_force_csw; //!< Clover term force
+    Fopr_Clover *m_fopr_c;           //!< fermion operator
+    Force_F_Wilson_Nf2 *m_force_w;   //!< Wilson fermion force
+    Force_F_CloverTerm *m_force_csw; //!< Clover term force
 
-  Staple_lex *m_staple;
+    Staple_lex *m_staple;
 
-  Field_G *m_force1;
-  Field_G *m_force2;
-  Field_G *m_Cmu_ud;
+    Field_G *m_force1;
+    Field_G *m_force2;
+    Field_G *m_Cmu_ud;
 
-  Field_F *m_zeta;
-  Field_F *m_eta;
+    Field_F *m_zeta;
+    Field_F *m_eta;
 
- public:
-  DEPRECATED
-  Force_F_Clover_Nf2()
-  { init("Dirac");  /* default gamma matrix representation */ }
+  public:
+    DEPRECATED
+    Force_F_Clover_Nf2() { init("Dirac"); /* default gamma matrix representation */ }
 
-  DEPRECATED
-  Force_F_Clover_Nf2(const std::string repr)
-  { init(repr); }
+    DEPRECATED
+    Force_F_Clover_Nf2(const std::string repr) { init(repr); }
 
-  //! Constructor with parameters.
-  Force_F_Clover_Nf2(const Parameters& params)
-  { init(params); }
+    //! Constructor with parameters.
+    Force_F_Clover_Nf2(const Parameters &params) { init(params); }
 
-  //! Deconstructor
-  ~Force_F_Clover_Nf2()
-  { tidyup(); }
+    //! Deconstructor
+    ~Force_F_Clover_Nf2() { tidyup(); }
 
-  //! Setting parameters of clover fermion force.
-  void set_parameters(const Parameters& params);
+    //! Setting parameters of clover fermion force.
+    void set_parameters(const Parameters &params);
 
-  //! Setting parameters with clover fermion parameters.
-  void set_parameters(const double kappa,
-                      const double cSW,
-                      const std::vector<int> bc);
+    //! Setting parameters with clover fermion parameters.
+    void set_parameters(const double kappa, const double cSW, const std::vector<int> bc);
 
-  //! Getting parameters of clover fermion force.
-  void get_parameters(Parameters& params) const;
+    //! Getting parameters of clover fermion force.
+    void get_parameters(Parameters &params) const;
 
-  //! Setting gauge configuration
-  void set_config(Field *U);
+    //! Setting gauge configuration
+    void set_config(Field *U);
 
-  //! For recursive calculation of smeared force.
-  void force_udiv(Field& force, const Field& eta);
+    //! For recursive calculation of smeared force.
+    void force_udiv(Field &force, const Field &eta);
 
-  //! For recursive calculation of smeared force.
-  void force_udiv1(Field& force, const Field& zeta, const Field& eta);
+    //! For recursive calculation of smeared force.
+    void force_udiv1(Field &force, const Field &zeta, const Field &eta);
 
- private:
-  //! Obsolete intial setup.
-  void init(const std::string);
+  private:
+    //! Obsolete intial setup.
+    void init(const std::string);
 
-  //! Intial setup with parameters.
-  void init(const Parameters& params);
+    //! Intial setup with parameters.
+    void init(const Parameters &params);
 
-  //! Final clean-up.
-  void tidyup();
+    //! Final clean-up.
+    void tidyup();
 
-  //! Setting parameters of clover fermion force.
-  void set_parameters_impl(const Parameters& params);
+    //! Setting parameters of clover fermion force.
+    void set_parameters_impl(const Parameters &params);
 
-  //! Setting parameters with clover fermion parameters.
-  void set_parameters_impl(const double kappa,
-                           const double cSW,
-                           const std::vector<int> bc);
+    //! Setting parameters with clover fermion parameters.
+    void set_parameters_impl(const double kappa, const double cSW, const std::vector<int> bc);
 
-  //! Core implemetation of clover force calculation.
-  void force_udiv1_impl(Field_G& force,
-                        const Field_F& zeta, const Field_F& eta);
-
+    //! Core implemetation of clover force calculation.
+    void force_udiv1_impl(Field_G &force, const Field_F &zeta, const Field_F &eta);
 };
 #endif

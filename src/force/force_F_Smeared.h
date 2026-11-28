@@ -31,59 +31,53 @@ using Bridge::vout;
     Multi-threading applied.          [11 Jan 2026 H.Matsufuru]
 */
 
-class Force_F_Smeared : public Force
-{
- public:
-  static const std::string class_name;
+class Force_F_Smeared : public Force {
+  public:
+    static const std::string class_name;
 
- private:
-  Bridge::VerboseLevel m_vl;
+  private:
+    Bridge::VerboseLevel m_vl;
 
-  Force *m_force;
-  ForceSmear *m_force_smear;
-  Director_Smear *m_director_smear;
+    Force *m_force;
+    ForceSmear *m_force_smear;
+    Director_Smear *m_director_smear;
 
-  Field_G *m_force2;
-  Field_G *m_force1;
+    Field_G *m_force2;
+    Field_G *m_force1;
 
- public:
-  Force_F_Smeared(Force *force, ForceSmear *force_smear,
-                  Director_Smear *director_smear)
-    : m_force(force), m_force_smear(force_smear),
-      m_director_smear(director_smear)
-  { init(); }
+  public:
+    Force_F_Smeared(Force *force, ForceSmear *force_smear, Director_Smear *director_smear)
+        : m_force(force), m_force_smear(force_smear), m_director_smear(director_smear) {
+        init();
+    }
 
-  Force_F_Smeared(Force *force, ForceSmear *force_smear,
-                  Director_Smear *director_smear,
-                  const Parameters& params)
-    : m_force(force), m_force_smear(force_smear),
-      m_director_smear(director_smear)
-  { init(params); }
+    Force_F_Smeared(Force *force, ForceSmear *force_smear, Director_Smear *director_smear,
+                    const Parameters &params)
+        : m_force(force), m_force_smear(force_smear), m_director_smear(director_smear) {
+        init(params);
+    }
 
-  ~Force_F_Smeared(){ tidyup(); }
+    ~Force_F_Smeared() { tidyup(); }
 
-  void set_parameters(const Parameters&);
+    void set_parameters(const Parameters &);
 
-  void get_parameters(Parameters&) const;
+    void get_parameters(Parameters &) const;
 
-  void set_config(Field *U);
+    void set_config(Field *U);
 
-  void set_mode(const std::string& mode)
-  { m_force->set_mode(mode); }
+    void set_mode(const std::string &mode) { m_force->set_mode(mode); }
 
-  void force_udiv(Field& force, const Field& eta);
+    void force_udiv(Field &force, const Field &eta);
 
-  void force_udiv1(Field& force, const Field& zeta, const Field& eta);
+    void force_udiv1(Field &force, const Field &zeta, const Field &eta);
 
- private:
+  private:
+    void init(const Parameters &params);
 
-  void init(const Parameters& params);
+    void init();
 
-  void init();
+    void tidyup();
 
-  void tidyup();
-
-  void mult_jacobian(Field_G& force);
-
+    void mult_jacobian(Field_G &force);
 };
 #endif

@@ -27,5 +27,4 @@
 
 typedef AProjection<Field> Projection;
 
-
 #endif

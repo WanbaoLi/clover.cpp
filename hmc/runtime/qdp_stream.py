@@ -1,4 +1,5 @@
 """QDP++ double-field HMC noise in global x-fast site order."""
+
 import math
 import numpy as np
 
@@ -7,7 +8,10 @@ MODULUS = 1 << 47
 MULTIPLIER = 84000335758957
 MASK = np.uint64(MODULUS - 1)
 # U gamma_Chroma U^dagger = gamma_Bridge, in all four directions.
-CHROMA_TO_BRIDGE = np.array([[0,1,0,1],[-1,0,-1,0],[0,-1,0,1],[1,0,-1,0]], dtype=float) / math.sqrt(2)
+CHROMA_TO_BRIDGE = np.array(
+    [[0, 1, 0, 1], [-1, 0, -1, 0], [0, -1, 0, 1], [1, 0, -1, 0]], dtype=float
+) / math.sqrt(2)
+
 
 def seed_to_float(raw):
     # QDP++ rounds each multiply/add of the four base-4096 words to float.
@@ -18,9 +22,12 @@ def seed_to_float(raw):
         value = value * np.float32(1 / 4096) + word
     return value * np.float32(1 / 2048)
 
+
 def pack_seed(words):
-    if len(words) != 4 or any(not isinstance(n, int) or not 0 <= n < limit
-                              for n, limit in zip(words, (4096, 4096, 4096, 2048))):
+    if len(words) != 4 or any(
+        not isinstance(n, int) or not 0 <= n < limit
+        for n, limit in zip(words, (4096, 4096, 4096, 2048))
+    ):
         raise ValueError("invalid four-word QDP seed")
     seed = sum(word << (12 * i) for i, word in enumerate(words))
     if not seed:
@@ -30,6 +37,7 @@ def pack_seed(words):
 
 class QDPNoise:
     """Supply the native generator's real/imaginary draw pairs and conditional uniform."""
+
     def __init__(self, dims, words):
         self.seed = pack_seed(words)
         self.volume = math.prod(dims)
@@ -49,7 +57,7 @@ class QDPNoise:
     def words(self):
         if self.imaginary is not None:
             raise ValueError("incomplete QDP Gaussian draw")
-        return [(self.seed >> (12*i)) & 4095 for i in range(4)]
+        return [(self.seed >> (12 * i)) & 4095 for i in range(4)]
 
     def _uniforms(self, powers, seed):
         raw = (powers * np.uint64(seed)) & MASK
@@ -83,7 +91,7 @@ class QDPNoise:
         if shape == (self.volume, 4, 3, 3):
             field = np.empty(shape, dtype=np.complex128)
             for mu in range(4):
-                field[:, mu] = self._gaussian(self.site_powers, 9).reshape(-1,3,3)
+                field[:, mu] = self._gaussian(self.site_powers, 9).reshape(-1, 3, 3)
         elif shape == (len(self.odd_powers), 4, 3):
             chroma = self._gaussian(self.odd_powers, 12).reshape(shape)
             field = np.einsum("ab,vbc->vac", CHROMA_TO_BRIDGE, chroma)

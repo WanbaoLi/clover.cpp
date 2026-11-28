@@ -23,7 +23,6 @@ using Bridge::vout;
 #include "runtime/factory.h"
 #endif
 
-
 //! Base class of random number generators.
 
 /*!
@@ -40,133 +39,120 @@ using Bridge::vout;
    Factory is introduced         [ 2 Feb 2017 Y.Namekawa]
  */
 
-class RandomNumbers
-{
- public:
-  static const std::string class_name;
+class RandomNumbers {
+  public:
+    static const std::string class_name;
 
- protected:
-  Bridge::VerboseLevel m_vl;
+  protected:
+    Bridge::VerboseLevel m_vl;
 
- public:
+  public:
+    RandomNumbers() : m_vl(CommonParameters::Vlevel()) {}
 
-  RandomNumbers()
-    : m_vl(CommonParameters::Vlevel()) {}
+    virtual ~RandomNumbers() {}
 
-  virtual ~RandomNumbers() {}
+  private:
+    // non-copyable
+    RandomNumbers(const RandomNumbers &);
+    RandomNumbers &operator=(const RandomNumbers &);
 
- private:
-  // non-copyable
-  RandomNumbers(const RandomNumbers&);
-  RandomNumbers& operator=(const RandomNumbers&);
+  public:
+    void set_parameter_verboselevel(const Bridge::VerboseLevel vl) { m_vl = vl; }
 
- public:
-  void set_parameter_verboselevel(const Bridge::VerboseLevel vl) { m_vl = vl; }
+    virtual double get() = 0;
 
-  virtual double get() = 0;
+    void gauss(double &rand1, double &rand2);
 
-  void gauss(double& rand1, double& rand2);
+    virtual void lex_global(const std::string &, Field &);
 
+    //! gaussian random number defined on global lattice.
+    virtual void gauss_lex_global(Field &);
 
-  virtual void lex_global(const std::string&, Field&);
+    //! uniform random number defined on global lattice.
+    virtual void uniform_lex_global(Field &);
 
-  //! gaussian random number defined on global lattice.
-  virtual void gauss_lex_global(Field&);
+    //! U(1) random number defined on global lattice.
+    virtual void U1_lex_global(Field &);
 
-  //! uniform random number defined on global lattice.
-  virtual void uniform_lex_global(Field&);
+    //! Z(2) random number defined on global lattice.
+    virtual void Z2_lex_global(Field &);
 
-  //! U(1) random number defined on global lattice.
-  virtual void U1_lex_global(Field&);
+    //! gaussian noise for even-odd perconditioned field (S.UEDA)
+    virtual void gauss_eo_global(Field &);
 
-  //! Z(2) random number defined on global lattice.
-  virtual void Z2_lex_global(Field&);
+    //! save and load random number status.
+    virtual void read_file(const std::string &) = 0;
+    virtual void write_file(const std::string &) = 0;
 
+    //! reset state with new seed.
+    virtual void reset(unsigned long seed) = 0;
 
-  //! gaussian noise for even-odd perconditioned field (S.UEDA)
-  virtual void gauss_eo_global(Field&);
+  protected:
+    class rand_gauss_even {
+      public:
+        rand_gauss_even(Field &f, RandomNumbers *rand_gauss)
+            : m_rand_gauss(rand_gauss), m_ptr(f.ptr(0)), m_block(f.nin()) {}
+        void operator()(const bool do_fill);
+        size_t block_size() const;
 
+      private:
+        RandomNumbers *m_rand_gauss;
+        double *m_ptr;
+        size_t m_block;
+    };
 
-  //! save and load random number status.
-  virtual void read_file(const std::string&)  = 0;
-  virtual void write_file(const std::string&) = 0;
+    class rand_gauss_odd {
+      public:
+        rand_gauss_odd(Field &f, RandomNumbers *rand_gauss)
+            : m_rand_gauss(rand_gauss), m_ptr(f.ptr(0)), m_block(f.nin()) {}
+        void operator()(const bool do_fill);
+        size_t block_size() const;
 
-  //! reset state with new seed.
-  virtual void reset(unsigned long seed) = 0;
+      private:
+        RandomNumbers *m_rand_gauss;
+        double *m_ptr;
+        size_t m_block;
+    };
 
+    class rand_uniform {
+      public:
+        rand_uniform(Field &f, RandomNumbers *rand_gauss)
+            : m_rand_gauss(rand_gauss), m_ptr(f.ptr(0)), m_block(f.nin()) {}
+        void operator()(const bool do_fill);
+        size_t block_size() const;
 
- protected:
-  class rand_gauss_even
-  {
-   public:
-    rand_gauss_even(Field& f, RandomNumbers *rand_gauss)
-      : m_rand_gauss(rand_gauss), m_ptr(f.ptr(0)), m_block(f.nin()) {}
-    void operator()(const bool do_fill);
-    size_t block_size() const;
+      private:
+        RandomNumbers *m_rand_gauss;
+        double *m_ptr;
+        size_t m_block;
+    };
 
-   private:
-    RandomNumbers *m_rand_gauss;
-    double *m_ptr;
-    size_t m_block;
-  };
-
-  class rand_gauss_odd
-  {
-   public:
-    rand_gauss_odd(Field& f, RandomNumbers *rand_gauss)
-      : m_rand_gauss(rand_gauss), m_ptr(f.ptr(0)), m_block(f.nin()) {}
-    void operator()(const bool do_fill);
-    size_t block_size() const;
-
-   private:
-    RandomNumbers *m_rand_gauss;
-    double *m_ptr;
-    size_t m_block;
-  };
-
-  class rand_uniform
-  {
-   public:
-    rand_uniform(Field& f, RandomNumbers *rand_gauss)
-      : m_rand_gauss(rand_gauss), m_ptr(f.ptr(0)), m_block(f.nin()) {}
-    void operator()(const bool do_fill);
-    size_t block_size() const;
-
-   private:
-    RandomNumbers *m_rand_gauss;
-    double *m_ptr;
-    size_t m_block;
-  };
-
- private:
-  template<typename InnerGenerator>
-  void generate_global(Field& f);
+  private:
+    template <typename InnerGenerator> void generate_global(Field &f);
 
 #ifdef USE_FACTORY
- public:
-  typedef RandomNumbers *(*ProductCreator_int)(const int& iseed);
-  typedef RandomNumbers *(*ProductCreator_file)(const std::string& filename);
+  public:
+    typedef RandomNumbers *(*ProductCreator_int)(const int &iseed);
+    typedef RandomNumbers *(*ProductCreator_file)(const std::string &filename);
 
-  typedef FactoryTemplate<RandomNumbers, ProductCreator_int>    Factory_int;
-  typedef FactoryTemplate<RandomNumbers, ProductCreator_file>   Factory_file;
+    typedef FactoryTemplate<RandomNumbers, ProductCreator_int> Factory_int;
+    typedef FactoryTemplate<RandomNumbers, ProductCreator_file> Factory_file;
 
-  static RandomNumbers *New(const IdentifierType& subtype, const int& iseed)
-  {
-    ProductCreator_int p = Factory_int::Find(subtype);
+    static RandomNumbers *New(const IdentifierType &subtype, const int &iseed) {
+        ProductCreator_int p = Factory_int::Find(subtype);
 
-    return p ? (*p)(iseed) : 0;
-  }
+        return p ? (*p)(iseed) : 0;
+    }
 
-  static RandomNumbers *New(const IdentifierType& subtype, const std::string& filename)
-  {
-    ProductCreator_file p = Factory_file::Find(subtype);
+    static RandomNumbers *New(const IdentifierType &subtype, const std::string &filename) {
+        ProductCreator_file p = Factory_file::Find(subtype);
 
-    return p ? (*p)(filename) : 0;
-  }
+        return p ? (*p)(filename) : 0;
+    }
 
 #ifdef USE_FACTORY_AUTOREGISTER
 #else
-  static bool init_factory();
+    static bool init_factory();
 #endif
 #endif
 };

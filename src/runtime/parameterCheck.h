@@ -28,20 +28,19 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-namespace ParameterCheck
-{
-  typedef bool (*valid_double)(const double);
-  typedef bool (*valid_int)(const int);
-  typedef bool (*valid_double_vector)(const std::vector<double>&);
-  typedef bool (*valid_int_vector)(const std::vector<int>&);
-  typedef bool (*valid_string)(const std::string&);
+namespace ParameterCheck {
+typedef bool (*valid_double)(const double);
+typedef bool (*valid_int)(const int);
+typedef bool (*valid_double_vector)(const std::vector<double> &);
+typedef bool (*valid_int_vector)(const std::vector<int> &);
+typedef bool (*valid_string)(const std::string &);
 
-  int non_negative(const int v);
-  int non_zero(const int v);
-  int non_zero(const double v);
-  int square_non_zero(const double v);
-  int non_NULL(const std::string v);
+int non_negative(const int v);
+int non_zero(const int v);
+int non_zero(const double v);
+int square_non_zero(const double v);
+int non_NULL(const std::string v);
 
-  int is_satisfied(const bool cond);
-}
+int is_satisfied(const bool cond);
+} // namespace ParameterCheck
 #endif

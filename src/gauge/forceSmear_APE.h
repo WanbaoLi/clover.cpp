@@ -28,88 +28,76 @@ using Bridge::vout;
     Multi-threading applied.    [10 Jun 2026 H.Matsufuru]
  */
 
-class ForceSmear_APE : public ForceSmear
-{
- public:
-  static const std::string class_name;
+class ForceSmear_APE : public ForceSmear {
+  public:
+    static const std::string class_name;
 
- private:
+  private:
+    int m_Ndim, m_Nvol; //!< spacetime dimension and volume
+    std::vector<double> m_rho;
+    Bridge::VerboseLevel m_vl;
 
-  int m_Ndim, m_Nvol;         //!< spacetime dimension and volume
-  std::vector<double> m_rho;
-  Bridge::VerboseLevel m_vl;
+    Projection *m_proj;
 
-  Projection *m_proj;
+    ShiftField_lex *m_shift;
 
-  ShiftField_lex *m_shift;
+    std::vector<Field_G> m_U;
+    std::vector<Field_G> m_iTheta;
 
-  std::vector<Field_G> m_U;
-  std::vector<Field_G> m_iTheta;
+    Field_G *m_v1;
+    Field_G *m_v2;
+    Field_G *m_vt1;
+    Field_G *m_vt2;
+    Field_G *m_vt3;
 
-  Field_G *m_v1;
-  Field_G *m_v2;
-  Field_G *m_vt1;
-  Field_G *m_vt2;
-  Field_G *m_vt3;
+    Field_G *m_ct1;
+    Field_G *m_ct2;
+    Field_G *m_xi;
 
-  Field_G *m_ct1;
-  Field_G *m_ct2;
-  Field_G *m_xi;
+  public:
+    ForceSmear_APE(Projection *proj, const Parameters &params) : m_proj(proj) { init(params); }
 
- public:
+    ~ForceSmear_APE() { tidyup(); }
 
-  ForceSmear_APE(Projection *proj, const Parameters& params)
-    : m_proj(proj)
-  { init(params); }
+    // Setting parameters with Parameters object.
+    void set_parameters(const Parameters &params);
 
-  ~ForceSmear_APE() { tidyup(); }
+    // Setting parameters with uniform smearing parameter.
+    void set_parameters(const double rho1);
 
-  // Setting parameters with Parameters object.
-  void set_parameters(const Parameters& params);
+    // Setting parameters with anisotropic smearing parameter.
+    void set_parameters(const std::vector<double> &rho);
 
-  // Setting parameters with uniform smearing parameter.
-  void set_parameters(const double rho1);
+    // Getting parameters by Parameters object.
+    void get_parameters(Parameters &params) const;
 
-  // Setting parameters with anisotropic smearing parameter.
-  void set_parameters(const std::vector<double>& rho);
+    // Force computation.
+    void force_udiv(Field_G &Sigma, const Field_G &Sigma_p, const Field_G &U);
 
-  // Getting parameters by Parameters object.
-  void get_parameters(Parameters& params) const;
+  private:
+    void init(const Parameters &params);
 
-  // Force computation.
-  void force_udiv(Field_G& Sigma, const Field_G& Sigma_p, const Field_G& U);
+    void tidyup();
 
- private:
-  void init(const Parameters& params);
+    int index(int mu, int nu) { return (mu + nu * m_Ndim); }
 
-  void tidyup();
+    void force_each(Field_G &, const Field_G &, const Field_G &, const Field_G &, const Field_G &,
+                    const int mu, const int nu);
 
-  int index(int mu, int nu){ return (mu + nu * m_Ndim); }
-
-  void force_each(Field_G&,
-                  const Field_G&, const Field_G&,
-                  const Field_G&, const Field_G&, const int mu, const int nu);
-
-  void staple(Field_G&,
-              const Field_G&, const Field_G&,
-              const int mu, const int nu);
+    void staple(Field_G &, const Field_G &, const Field_G &, const int mu, const int nu);
 
 #ifdef USE_FACTORY
- private:
+  private:
+    static ForceSmear *create_object_with_params(Projection *proj, const Parameters &params) {
+        return new ForceSmear_APE(proj, params);
+    }
 
-  static ForceSmear *create_object_with_params(
-                          Projection *proj, const Parameters& params)
-  { return new ForceSmear_APE(proj, params); }
-
- public:
-  static bool register_factory()
-  {
-    bool init = true;
-    init &= ForceSmear::Factory_params::Register("APE",
-                                           create_object_with_params);
-    return init;
-  }
+  public:
+    static bool register_factory() {
+        bool init = true;
+        init &= ForceSmear::Factory_params::Register("APE", create_object_with_params);
+        return init;
+    }
 #endif
-
 };
 #endif

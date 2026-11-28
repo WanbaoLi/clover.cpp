@@ -11,108 +11,96 @@ using std::string;
 #include "solver/asolver.h"
 #include "operator/afopr.h"
 
-template<typename AFIELD>
-class ASolver_BiCGStab : public ASolver<AFIELD>
-{
- public:
-  typedef typename AFIELD::real_t real_t;
-  using ASolver<AFIELD>::m_vl;
-  static const std::string class_name;
-  using InitialGuess = typename ASolver<AFIELD>::InitialGuess;
+template <typename AFIELD> class ASolver_BiCGStab : public ASolver<AFIELD> {
+  public:
+    typedef typename AFIELD::real_t real_t;
+    using ASolver<AFIELD>::m_vl;
+    static const std::string class_name;
+    using InitialGuess = typename ASolver<AFIELD>::InitialGuess;
 
- private:
+  private:
+    AFopr<AFIELD> *m_fopr; //!< fermion operator.
 
-  AFopr<AFIELD> *m_fopr;    //!< fermion operator.
+    int m_Niter;        //!< maximum iteration number.
+    real_t m_Stop_cond; //!< stopping criterion (squared).
 
-  int m_Niter;              //!< maximum iteration number.
-  real_t m_Stop_cond;       //!< stopping criterion (squared).
+    real_t m_Omega_tolerance; //!< tolerance for the stability
 
-  real_t m_Omega_tolerance; //!< tolerance for the stability
+    real_t m_ecrit; //!< to avoid too small denominator denominator.
 
-  real_t m_ecrit;           //!< to avoid too small denominator denominator.
+    //! Matsufuru added: new AField_dev implementation
+    AFIELD m_x, m_r, m_p, m_s, m_rh, m_v, m_t;
+    //  real_t  m_rho_prev, m_alpha_prev, m_omega_prev;
 
+  protected:
+    //! to remember convergence iteration to provide flop count.
+    int m_nconv;
 
-  //! Matsufuru added: new AField_dev implementation
-  AFIELD m_x, m_r, m_p, m_s, m_rh, m_v, m_t;
-  //  real_t  m_rho_prev, m_alpha_prev, m_omega_prev;
+    //! to remember convergence iteration to provide flop count.
+    int m_init_mult;
 
- protected:
+    //! mode switch for initial guess
+    InitialGuess m_initial_mode;
 
-  //! to remember convergence iteration to provide flop count.
-  int m_nconv;
+    //! calling constructor without fermion operator is forbidden.
+    ASolver_BiCGStab() {}
 
-  //! to remember convergence iteration to provide flop count.
-  int m_init_mult;
+  public:
+    //! constructor.
+    ASolver_BiCGStab(AFopr<AFIELD> *fopr) : m_Niter(0), m_Stop_cond(0.0L) {
+        m_fopr = fopr;
+        this->init();
+    }
 
-  //! mode switch for initial guess
-  InitialGuess m_initial_mode;
+    //! destructor.
+    ~ASolver_BiCGStab() { this->tidyup(); }
 
-  //! calling constructor without fermion operator is forbidden.
-  ASolver_BiCGStab() { }
+    //! setting parameters by a Parameter object.
+    void set_parameters(const Parameters &params);
 
- public:
-  //! constructor.
-  ASolver_BiCGStab(AFopr<AFIELD> *fopr)
-    : m_Niter(0), m_Stop_cond(0.0L)
-  {
-    m_fopr = fopr;
-    this->init();
-  }
+    //! setting parameters.
+    void set_parameters(const int Niter, const real_t Stop_cond);
 
-  //! destructor.
-  ~ASolver_BiCGStab() { this->tidyup(); }
+    //! setting parameters.
+    void set_parameters(const int Niter, const real_t Stop_cond, const InitialGuess init_mode);
 
-  //! setting parameters by a Parameter object.
-  void set_parameters(const Parameters& params);
+    //! setting the initial guess mode
+    void set_init_mode(const InitialGuess init_guess) { m_initial_mode = init_guess; }
 
-  //! setting parameters.
-  void set_parameters(const int Niter, const real_t Stop_cond);
+    //! setting BiCGStab specific parameters.
+    void set_parameters_BiCGStab_series(const real_t Omega_tolerance);
 
-  //! setting parameters.
-  void set_parameters(const int Niter, const real_t Stop_cond, const InitialGuess init_mode);
+    //! solver main.
+    void solve(AFIELD &xq, const AFIELD &b, int &nconv, real_t &diff);
 
-  //! setting the initial guess mode
-  void set_init_mode(const InitialGuess init_guess)
-  {
-    m_initial_mode = init_guess;
-  }
+    //! returns the pointer to the fermion operator.
+    AFopr<AFIELD> *get_fopr() { return m_fopr; }
 
-  //! setting BiCGStab specific parameters.
-  void set_parameters_BiCGStab_series(const real_t Omega_tolerance);
+    //! returns the floating point operation count.
+    double flop_count();
 
-  //! solver main.
-  void solve(AFIELD& xq, const AFIELD& b, int& nconv, real_t& diff);
+  protected:
+    void init(void);
 
-  //! returns the pointer to the fermion operator.
-  AFopr<AFIELD> *get_fopr() { return m_fopr; }
+    void tidyup(void);
 
-  //! returns the floating point operation count.
-  double flop_count();
+    void solve_init(const AFIELD &b, real_t &rr, real_t &alpha_prev, real_t &rho_prev,
+                    real_t &omega_prev, const InitialGuess init_mode);
 
-
- protected:
-
-  void init(void);
-
-  void tidyup(void);
-
-  void solve_init(const AFIELD& b, real_t& rr, real_t& alpha_prev, real_t& rho_prev, real_t& omega_prev, const InitialGuess init_mode);
-
-  void solve_step(real_t& rr, int& iflg, real_t& alpha_prev, real_t& rho_prev, real_t& omega_prev);
-
+    void solve_step(real_t &rr, int &iflg, real_t &alpha_prev, real_t &rho_prev,
+                    real_t &omega_prev);
 
 #ifdef USE_FACTORY
- private:
-  static ASolver<AFIELD> *create_object_with_fopr(AFopr<AFIELD> *fopr)
-  { return new ASolver_BiCGStab<AFIELD>(fopr); }
+  private:
+    static ASolver<AFIELD> *create_object_with_fopr(AFopr<AFIELD> *fopr) {
+        return new ASolver_BiCGStab<AFIELD>(fopr);
+    }
 
- public:
-  static bool register_factory()
-  {
-    bool init = ASolver<AFIELD>::Factory_fopr::Register("BiCGStab",
-                                                        create_object_with_fopr);
-    return init;
-  }
+  public:
+    static bool register_factory() {
+        bool init = ASolver<AFIELD>::Factory_fopr::Register("BiCGStab", create_object_with_fopr);
+        return init;
+    }
 #endif
 };
 

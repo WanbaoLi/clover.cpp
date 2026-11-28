@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Select cores and a preferred high-bandwidth NUMA node on the measured LingSheng topology."""
+
 import argparse
 import os
 from pathlib import Path
@@ -27,8 +28,11 @@ def rank_slots(domains, count, width):
             raise ValueError("insufficient domain-local physical cores in the inherited CPU mask")
         node = min(available, key=lambda n: (slots[n], n))
         slots[node] += 1
-    return [(n, domains[n][i * width:(i + 1) * width])
-            for n, ranks in slots.items() for i in range(ranks)]
+    return [
+        (n, domains[n][i * width : (i + 1) * width])
+        for n, ranks in slots.items()
+        for i in range(ranks)
+    ]
 
 
 def rank_binding(rank, count, threads, node_root, allowed_cpus=None, allowed_memory=None):
@@ -40,23 +44,35 @@ def rank_binding(rank, count, threads, node_root, allowed_cpus=None, allowed_mem
     cpus = [ids((n / "cpulist").read_text()) for n in nodes]
     if not all(cpus[:16]) or any(cpus[16:]):
         raise ValueError("expected CPU domains 0–15 and memory-only domains 16–31")
-    domains = {node: [cpu for cpu in local if allowed_cpus is None or cpu in allowed_cpus]
-               for node, local in enumerate(cpus[:16])
-               if allowed_memory is None or node + 16 in allowed_memory}
+    domains = {
+        node: [cpu for cpu in local if allowed_cpus is None or cpu in allowed_cpus]
+        for node, local in enumerate(cpus[:16])
+        if allowed_memory is None or node + 16 in allowed_memory
+    }
     node, team = rank_slots(domains, count, threads)[rank]
     return team, node + 16
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--rank-cpus",type=int,help="reserve this many cores per rank, including for single-threaded workers")
+    ap.add_argument(
+        "--rank-cpus",
+        type=int,
+        help="reserve this many cores per rank, including for single-threaded workers",
+    )
     ap.add_argument("--show", action="store_true", help="print this rank's binding and exit")
     ap.add_argument("command", nargs=argparse.REMAINDER)
     args = ap.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     try:
-        rank, count, threads = [int(os.environ[key]) for key in
-                                ("OMPI_COMM_WORLD_LOCAL_RANK", "OMPI_COMM_WORLD_LOCAL_SIZE", "OMP_NUM_THREADS")]
+        rank, count, threads = [
+            int(os.environ[key])
+            for key in (
+                "OMPI_COMM_WORLD_LOCAL_RANK",
+                "OMPI_COMM_WORLD_LOCAL_SIZE",
+                "OMP_NUM_THREADS",
+            )
+        ]
         slot_size = threads if args.rank_cpus is None else args.rank_cpus
         if threads < 1 or threads > slot_size:
             raise ValueError("each rank needs at least one reserved core per OpenMP thread")
@@ -65,8 +81,14 @@ def main():
             if line.startswith("Mems_allowed_list:"):
                 allowed_memory = set(ids(line.split(":", 1)[1]))
                 break
-        cpus, memory = rank_binding(rank, count, slot_size, Path("/sys/devices/system/node"),
-                                    os.sched_getaffinity(0), allowed_memory)
+        cpus, memory = rank_binding(
+            rank,
+            count,
+            slot_size,
+            Path("/sys/devices/system/node"),
+            os.sched_getaffinity(0),
+            allowed_memory,
+        )
         cpulist = ",".join(map(str, cpus))
         if args.show:
             print(f"local_rank={rank} cpus={cpulist} preferred_memory={memory}")
@@ -78,7 +100,9 @@ def main():
             raise ValueError("numactl is required")
         os.environ.setdefault("OMP_PLACES", "cores")
         os.environ.setdefault("OMP_PROC_BIND", "close")
-        os.execv(numactl, [numactl, "--physcpubind=" + cpulist, "--preferred=" + str(memory), *command])
+        os.execv(
+            numactl, [numactl, "--physcpubind=" + cpulist, "--preferred=" + str(memory), *command]
+        )
     except (OSError, ValueError, KeyError) as error:
         sys.exit(f"LingSheng rank binding: {error}")
 

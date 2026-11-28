@@ -14,7 +14,6 @@
 #ifndef BRIDGE_INIT_FACTORY_INCLUDED
 #define BRIDGE_INIT_FACTORY_INCLUDED
 
-
 #ifdef USE_FACTORY
 
 #ifdef USE_FACTORY_AUTOREGISTER
@@ -30,6 +29,5 @@ void bridge_report_factory();
 #endif
 
 #endif /* USE_FACTORY */
-
 
 #endif /* BRIDGE_INIT_FACTORY_INCLUDED */

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Place one MPI rank on physical cores within one Linux NUMA domain."""
+
 import argparse
 import json
 import os
@@ -27,8 +28,10 @@ def physical_domains(root, allowed):
 
 def local_rank(explicit_count):
     env = os.environ
-    for rank_name, size_name in (("OMPI_COMM_WORLD_LOCAL_RANK", "OMPI_COMM_WORLD_LOCAL_SIZE"),
-                                 ("MPI_LOCALRANKID", "MPI_LOCALNRANKS")):
+    for rank_name, size_name in (
+        ("OMPI_COMM_WORLD_LOCAL_RANK", "OMPI_COMM_WORLD_LOCAL_SIZE"),
+        ("MPI_LOCALRANKID", "MPI_LOCALNRANKS"),
+    ):
         if rank_name in env:
             count = int(env[size_name]) if explicit_count is None else explicit_count
             return int(env[rank_name]), count
@@ -37,7 +40,9 @@ def local_rank(explicit_count):
     if explicit_count and int(env.get("PMI_SIZE", "0")) == explicit_count:
         return int(env["PMI_RANK"]), explicit_count
     # A nested Hydra launcher can inherit its Slurm parent's local rank.
-    if "SLURM_LOCALID" in env and ("PMI_RANK" not in env or env.get("SLURM_PROCID") == env["PMI_RANK"]):
+    if "SLURM_LOCALID" in env and (
+        "PMI_RANK" not in env or env.get("SLURM_PROCID") == env["PMI_RANK"]
+    ):
         count = int(env["SLURM_NTASKS_PER_NODE"]) if explicit_count is None else explicit_count
         return int(env["SLURM_LOCALID"]), count
     raise ValueError("local MPI rank unavailable; with single-node Hydra supply --ranks-per-node")
@@ -46,8 +51,12 @@ def local_rank(explicit_count):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--rank-cpus", type=int, help="reserve this many physical cores for each rank")
-    ap.add_argument("--ranks-per-node", type=int, help="local MPI rank count when the launcher omits it")
-    ap.add_argument("--show", action="store_true", help="print this rank's planned CPU mask and exit")
+    ap.add_argument(
+        "--ranks-per-node", type=int, help="local MPI rank count when the launcher omits it"
+    )
+    ap.add_argument(
+        "--show", action="store_true", help="print this rank's planned CPU mask and exit"
+    )
     ap.add_argument("command", nargs=argparse.REMAINDER)
     args = ap.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
@@ -67,7 +76,7 @@ def main():
         if not command:
             ap.error("supply a command after -- or use --show")
         os.sched_setaffinity(0, cpus)
-        os.environ["OMP_PLACES"] = ",".join("{"+str(c)+"}" for c in cpus)
+        os.environ["OMP_PLACES"] = ",".join("{" + str(c) + "}" for c in cpus)
         os.environ["OMP_PROC_BIND"] = "close"
         os.environ["OMP_NUM_THREADS"] = str(threads)
         os.execvp(command[0], command)

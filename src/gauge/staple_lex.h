@@ -36,88 +36,78 @@
     Factory is introduced.          [24 Jan 2017 Y.Namekawa]
  */
 
-class Staple_lex : public Staple
-{
- public:
-  static const std::string class_name;
+class Staple_lex : public Staple {
+  public:
+    static const std::string class_name;
 
- private:
-  Bridge::VerboseLevel m_vl;
+  private:
+    Bridge::VerboseLevel m_vl;
 
-  std::string m_filename_output;
+    std::string m_filename_output;
 
-  ShiftField_lex *m_shift;
+    ShiftField_lex *m_shift;
 
-  Field_G m_Umu, m_Unu;     //!< working vectors
-  Field_G m_w1, m_w2;       //!< working vectors
-  Field_G m_v1, m_v2;       //!< working vectors
+    Field_G m_Umu, m_Unu; //!< working vectors
+    Field_G m_w1, m_w2;   //!< working vectors
+    Field_G m_v1, m_v2;   //!< working vectors
 
-  int m_Nc, m_Nvol, m_Ndim;
+    int m_Nc, m_Nvol, m_Ndim;
 
- public:
-  Staple_lex() { init(); }
+  public:
+    Staple_lex() { init(); }
 
-  // optional
-  Staple_lex(const Parameters& params) { init(params); }
+    // optional
+    Staple_lex(const Parameters &params) { init(params); }
 
-  ~Staple_lex() { tidyup(); }
+    ~Staple_lex() { tidyup(); }
 
-  //! setting parameters.
-  void set_parameters(const Parameters& params);
+    //! setting parameters.
+    void set_parameters(const Parameters &params);
 
-  //! getting parameters.
-  void get_parameters(Parameters& params) const;
+    //! getting parameters.
+    void get_parameters(Parameters &params) const;
 
-  //! constructs upper staple in mu-nu plane.
-  void upper(Field_G&, const Field_G&, const int mu, const int nu);
+    //! constructs upper staple in mu-nu plane.
+    void upper(Field_G &, const Field_G &, const int mu, const int nu);
 
-  //! constructs lower staple in mu-nu plane.
-  void lower(Field_G&, const Field_G&, const int mu, const int nu);
+    //! constructs lower staple in mu-nu plane.
+    void lower(Field_G &, const Field_G &, const int mu, const int nu);
 
-  //! constructs staple in mu-direction (summing up nu-direction).
-  void staple(Field_G&, const Field_G&, const int mu);
+    //! constructs staple in mu-direction (summing up nu-direction).
+    void staple(Field_G &, const Field_G &, const int mu);
 
-  //! calculates plaquette value.
-  double plaquette(const Field_G&);
+    //! calculates plaquette value.
+    double plaquette(const Field_G &);
 
-  //! calculates spatial plaquette value.
-  double plaq_s(const Field_G&);
+    //! calculates spatial plaquette value.
+    double plaq_s(const Field_G &);
 
-  //! calculates temporal plaquette value.
-  double plaq_t(const Field_G&);
+    //! calculates temporal plaquette value.
+    double plaq_t(const Field_G &);
 
+  private:
+    void init(const Parameters &params);
 
- private:
+    void init();
 
-  void init(const Parameters& params);
+    void setup();
 
-  void init();
+    void tidyup();
 
-  void setup();
+    double plaq_s_omp(const Field_G &);
 
-  void tidyup();
+    double plaq_t_omp(const Field_G &);
 
-  double plaq_s_omp(const Field_G&);
+    double plaq_s_impl(const Field_G &);
 
-  double plaq_t_omp(const Field_G&);
-
-  double plaq_s_impl(const Field_G&);
-
-  double plaq_t_impl(const Field_G&);
-
+    double plaq_t_impl(const Field_G &);
 
 #ifdef USE_FACTORY
- private:
-  static Staple *create_object()
-  {
-    return new Staple_lex();
-  }
+  private:
+    static Staple *create_object() { return new Staple_lex(); }
 
- public:
-  static bool register_factory()
-  {
-    return Staple::Factory::Register("Lexical", create_object);
-  }
+  public:
+    static bool register_factory() { return Staple::Factory::Register("Lexical", create_object); }
 #endif
 };
 #endif

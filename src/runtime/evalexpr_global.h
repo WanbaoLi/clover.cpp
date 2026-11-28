@@ -18,22 +18,50 @@
 
 // global symbol definitions.
 namespace {
-  const _init_function arithmetic_functions[] =
-  {
-    { "cos",  cos,  },
-    { "sin",  sin,  },
-    { "tan",  tan,  },
-    { "atan", atan, },
-    { "log",  log,  },
-    { "exp",  exp,  },
-    { "sqrt", sqrt, },
-    {      0,    0, }, // sentinel
-  };
+const _init_function arithmetic_functions[] = {
+    {
+        "cos",
+        cos,
+    },
+    {
+        "sin",
+        sin,
+    },
+    {
+        "tan",
+        tan,
+    },
+    {
+        "atan",
+        atan,
+    },
+    {
+        "log",
+        log,
+    },
+    {
+        "exp",
+        exp,
+    },
+    {
+        "sqrt",
+        sqrt,
+    },
+    {
+        0,
+        0,
+    }, // sentinel
+};
 
-  const _init_variable predefined_constants[] =
-  {
-    { "pi", atan(1.0) * 4, },
-    {    0,             0, }, // sentinel
-  };
-}
+const _init_variable predefined_constants[] = {
+    {
+        "pi",
+        atan(1.0) * 4,
+    },
+    {
+        0,
+        0,
+    }, // sentinel
+};
+} // namespace
 #endif

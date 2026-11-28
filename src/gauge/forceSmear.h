@@ -18,7 +18,6 @@
 #include "runtime/factory.h"
 #endif
 
-
 //! Base class for force calculation of smeared operators.
 
 /*!

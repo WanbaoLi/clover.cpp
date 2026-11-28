@@ -17,12 +17,11 @@
 #include "gauge/asmear.h"
 #include "gauge/projection.h"
 
-//#include "io/bridgeIO.h"
+// #include "io/bridgeIO.h"
 
 #ifdef USE_FACTORY
 #include "runtime/factory.h"
 #endif
-
 
 //! base class for smearing of link variables.
 

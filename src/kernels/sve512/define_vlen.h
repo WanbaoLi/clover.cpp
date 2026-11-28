@@ -16,18 +16,17 @@
 #ifndef QXS_DEFINE_VLEN_INCLUDED
 #define QXS_DEFINE_VLEN_INCLUDED
 
-#define VLEND_QXS    8
-#define VLENS_QXS    16
+#define VLEND_QXS 8
+#define VLENS_QXS 16
 
+#define VLENXD 4
+#define VLENYD 2
 
-#define VLENXD       4
-#define VLENYD       2
+#define VLENXS 4
+#define VLENYS 4
 
-#define VLENXS       4
-#define VLENYS       4
-
-#define VLENS    VLENS_QXS
-#define VLEND    VLEND_QXS
+#define VLENS VLENS_QXS
+#define VLEND VLEND_QXS
 
 #if (VLEND != VLENXD * VLENYD)
 #error bad VLENXD * VLENYD

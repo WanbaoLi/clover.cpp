@@ -11,7 +11,6 @@
         @version $LastChangedRevision: 2452 $
 */
 
-
 #ifndef FOPR_INCLUDED
 #define FOPR_INCLUDED
 
@@ -33,6 +32,5 @@
 */
 
 typedef AFopr<Field> Fopr;
-
 
 #endif

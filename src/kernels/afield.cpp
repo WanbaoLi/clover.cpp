@@ -17,16 +17,11 @@
 
 #include "kernels/qxs_precision.h"
 
-
 // template definition
 #include "field/afield-tmpl.h"
 
-
-template<>
+template <>
 const std::string AField<real_t, QXS>::class_name = "AField<" QXS_PRECISION_NAME ", QXS>";
-
 
 // explicit instanciation.
 template class AField<real_t, QXS>;
-
-//============================================================END=====

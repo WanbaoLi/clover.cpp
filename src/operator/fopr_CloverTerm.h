@@ -53,12 +53,11 @@ using Bridge::vout;
  */
 
 namespace Imp {
-  class Fopr_CloverTerm : public Fopr
-  {
-   public:
+class Fopr_CloverTerm : public Fopr {
+  public:
     static const std::string class_name;
 
-   private:
+  private:
     Bridge::VerboseLevel m_vl;
 
     double m_kappa;
@@ -74,7 +73,7 @@ namespace Imp {
     int m_Nc, m_Nd, m_NinF, m_Ndim;
     int m_Nvol;
 
-    const Field_G *m_U;  //!< pointer to gauge configuration.
+    const Field_G *m_U; //!< pointer to gauge configuration.
 
     ShiftField_lex *m_shift;
     Staple_lex m_staple;
@@ -85,13 +84,12 @@ namespace Imp {
     Field_G m_Ex, m_Ey, m_Ez; //!< field strength (electric components)
     // Ex = -iF(3,0), Ey = -iF(3,1), Ez = -iF(3,2)
 
-    Field_G m_Cup, m_Cdn, m_v1, m_v2;  //!< working vectors
+    Field_G m_Cup, m_Cdn, m_v1, m_v2; //!< working vectors
 
     std::vector<GammaMatrix> m_SG;
     GammaMatrix m_GM5;
 
-   public:
-
+  public:
     DEPRECATED
     Fopr_CloverTerm() { init("Dirac"); }
 
@@ -99,16 +97,15 @@ namespace Imp {
     Fopr_CloverTerm(const std::string repr) { init(repr); }
 
     //! standard constructor for ver.2.0 and later.
-    Fopr_CloverTerm(const Parameters& params) { init(params); }
+    Fopr_CloverTerm(const Parameters &params) { init(params); }
 
     ~Fopr_CloverTerm() { tidyup(); }
 
-    void set_parameters(const Parameters& params);
+    void set_parameters(const Parameters &params);
 
-    void set_parameters(const double kappa, const double cSW,
-                        const std::vector<int> bc);
+    void set_parameters(const double kappa, const double cSW, const std::vector<int> bc);
 
-    void get_parameters(Parameters& params) const;
+    void get_parameters(Parameters &params) const;
 
     void set_config(Field *U);
 
@@ -116,16 +113,15 @@ namespace Imp {
 
     std::string get_mode() const { return m_mode; }
 
-    void mult(Field& v, const Field& f);
+    void mult(Field &v, const Field &f);
 
-    void mult_dag(Field& v, const Field& f);
+    void mult_dag(Field &v, const Field &f);
 
-    void mult_sigmaF(Field&, const Field&);
+    void mult_sigmaF(Field &, const Field &);
 
-    void mult_gm5(Field& v, const Field& w);
+    void mult_gm5(Field &v, const Field &w);
 
-    void mult_isigma(Field_F&, const Field_F&,
-                     const int mu, const int nu);
+    void mult_isigma(Field_F &, const Field_F &, const int mu, const int nu);
 
     int field_nvol() { return m_Nvol; }
     int field_nin() { return 2 * m_Nc * m_Nd; }
@@ -134,10 +130,10 @@ namespace Imp {
     //! this returns the number of floating point operations.
     double flop_count();
 
-   private:
+  private:
     void init(const std::string repr);
 
-    void init(const Parameters& params);
+    void init(const Parameters &params);
 
     void setup_gamma_matrices();
 
@@ -148,23 +144,23 @@ namespace Imp {
     void set_config_impl(Field *U);
 
     void set_csw();
-    void set_fieldstrength(Field_G&, const int, const int);
+    void set_fieldstrength(Field_G &, const int, const int);
 
-    void gm5_dirac(Field&, const Field&);
-    void gm5_chiral(Field&, const Field&);
+    void gm5_dirac(Field &, const Field &);
+    void gm5_chiral(Field &, const Field &);
 
     // multiplies csw kappa sigma_{mu nu} F_{mu nu}
     // NOTE: this is NOT 1 - csw kappa sigma_{mu nu} F_{mu nu}
-    void mult_csw(Field&, const Field&);
-    void mult_csw_dirac(Field&, const Field&);
-    void mult_csw_chiral(Field&, const Field&);
+    void mult_csw(Field &, const Field &);
+    void mult_csw_dirac(Field &, const Field &);
+    void mult_csw_chiral(Field &, const Field &);
 
-    void mult_csw_dirac(Field_F&, const Field_F&);
-    void mult_csw_chiral(Field_F&, const Field_F&);
+    void mult_csw_dirac(Field_F &, const Field_F &);
+    void mult_csw_chiral(Field_F &, const Field_F &);
 
     int sg_index(const int mu, const int nu) { return mu * m_Ndim + nu; }
-  };
-}
+};
+} // namespace Imp
 
 using Fopr_CloverTerm = Imp::Fopr_CloverTerm;
 

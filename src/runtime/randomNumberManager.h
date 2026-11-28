@@ -50,46 +50,43 @@ using Bridge::vout;
           is new'ed and returned.
  */
 
-class RandomNumberManager
-{
- public:
-  static const std::string class_name;
+class RandomNumberManager {
+  public:
+    static const std::string class_name;
 
- protected:
-  Bridge::VerboseLevel m_vl;
+  protected:
+    Bridge::VerboseLevel m_vl;
 
- public:
+  public:
+    RandomNumberManager() : m_vl(CommonParameters::Vlevel()) {}
 
-  RandomNumberManager()
-    : m_vl(CommonParameters::Vlevel()) {}
+    virtual ~RandomNumberManager() {}
 
-  virtual ~RandomNumberManager() {}
+    // class methods
+    static RandomNumbers *getInstance();
 
-  // class methods
-  static RandomNumbers *getInstance();
+    static bool initialize(const std::string &rng_type, unsigned long seed);
+    static void finalize();
 
-  static bool initialize(const std::string& rng_type, unsigned long seed);
-  static void finalize();
+    static void reset(unsigned long seed);
 
-  static void reset(unsigned long seed);
+    static void restore_state(const std::string &filename);
+    static void save_state(const std::string &filename);
 
-  static void restore_state(const std::string& filename);
-  static void save_state(const std::string& filename);
+    // factory
+    static RandomNumbers *New(const std::string &rng_type, unsigned long seed);
 
-  // factory
-  static RandomNumbers *New(const std::string& rng_type, unsigned long seed);
+  private:
+    // non-copyable
+    RandomNumberManager(const RandomNumberManager &);
+    RandomNumberManager &operator=(const RandomNumberManager &);
 
- private:
-  // non-copyable
-  RandomNumberManager(const RandomNumberManager&);
-  RandomNumberManager& operator=(const RandomNumberManager&);
+  public:
+    void set_parameter_verboselevel(const Bridge::VerboseLevel vl) { m_vl = vl; }
 
- public:
-  void set_parameter_verboselevel(const Bridge::VerboseLevel vl) { m_vl = vl; }
+  private:
+    static RandomNumbers *s_rand;
 
- private:
-  static RandomNumbers *s_rand;
-
-  static RandomNumbers *factory(const std::string& rng_type, unsigned long seed);
+    static RandomNumbers *factory(const std::string &rng_type, unsigned long seed);
 };
 #endif

@@ -14,7 +14,7 @@
 #ifndef FOPR_EO_INCLUDED
 #define FOPR_EO_INCLUDED
 
-//#include "operator/fopr.h"
+// #include "operator/fopr.h"
 #include "operator/afopr_eo.h"
 #include "field/field.h"
 #include "operator/fopr.h"

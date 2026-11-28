@@ -12,24 +12,20 @@
 
 typedef unsigned int uint_t;
 
-typedef struct
-{
-  float v[VLENS];
+typedef struct {
+    float v[VLENS];
 } Vsimd_t;
 
-typedef struct
-{
-  int v[VLENS];
+typedef struct {
+    int v[VLENS];
 } Isimd_t;
 
-typedef struct
-{
-  unsigned int v[VLENS];
+typedef struct {
+    unsigned int v[VLENS];
 } Usimd_t;
 
-typedef struct
-{
-  bool v[VLENS];
+typedef struct {
+    bool v[VLENS];
 } svbool_t;
 
 typedef Vsimd_t svreal_t;
@@ -38,7 +34,6 @@ typedef Isimd_t svint_t;
 
 typedef Usimd_t svuint_t;
 
-typedef int     int_t;
-
+typedef int int_t;
 
 #endif

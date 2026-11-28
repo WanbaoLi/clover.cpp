@@ -14,7 +14,7 @@
 
 #include "kernels/qxs_precision.h"
 
-#define CHIRAL_ROTATION    // chiral rotation in clover term
+#define CHIRAL_ROTATION // chiral rotation in clover term
 
 #include QXS_WILSON_INTRINSICS
 
@@ -29,15 +29,12 @@
 #include "kernels/bridgeQXS_Wilson.h"
 #include "kernels/bridgeQXS_Clover.h"
 
-
 // template definition
 #include "operator/afopr_Clover-tmpl.h"
 
-template<>
-const std::string AFopr_Clover<AField<real_t, QXS> >::class_name
-  = "AFopr_Clover<AField<" QXS_PRECISION_NAME ",QXS> >";
+template <>
+const std::string AFopr_Clover<AField<real_t, QXS>>::class_name =
+    "AFopr_Clover<AField<" QXS_PRECISION_NAME ",QXS> >";
 
 // explicit instanciation
-template class AFopr_Clover<AField<real_t, QXS> >;
-
-//============================================================END=====
+template class AFopr_Clover<AField<real_t, QXS>>;

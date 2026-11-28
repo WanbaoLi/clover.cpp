@@ -13,14 +13,12 @@
 
  */
 
-//====================================================================
-
 #include "define_vlen.h"
 #include "kernels/define_params.h"
 
-#define  VLEN     VLENS
-#define  VLENX    VLENXS
-#define  VLENY    VLENYS
+#define VLEN VLENS
+#define VLENX VLENXS
+#define VLENY VLENYS
 
 typedef float real_t;
 
@@ -40,15 +38,11 @@ typedef float real_t;
 #include "solver/MultiGrid_Clover-tmpl.h"
 
 typedef AField<float, QXS> AField_f;
-//#define USE_IMPL_IN_TMPL
+// #define USE_IMPL_IN_TMPL
 
 // specialization on single prec.
 
-
-//====================================================================
-template<>
-const std::string MultiGrid_Clover<AField_f, AField_f>::class_name = "MultiGrid_Clover< AField<float,QXS>,  AField<float,QXS> >";
+template <>
+const std::string MultiGrid_Clover<AField_f, AField_f>::class_name =
+    "MultiGrid_Clover< AField<float,QXS>,  AField<float,QXS> >";
 template class MultiGrid_Clover<AField_f, AField_f>;
-
-
-//============================================================END=====

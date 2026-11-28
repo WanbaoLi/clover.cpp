@@ -13,10 +13,8 @@
 #include "runtime/threadManager.h"
 
 namespace {
-  // Equal tasks for all threads
-  inline void set_threadtask(int& ith, int& nth, int& is, int& ns,
-                             const int size)
-  {
+// Equal tasks for all threads
+inline void set_threadtask(int &ith, int &nth, int &is, int &ns, const int size) {
     nth = ThreadManager::get_num_threads();
     ith = ThreadManager::get_thread_id();
 
@@ -24,8 +22,7 @@ namespace {
     size_t ns2 = size_t(size) * size_t(ith + 1) / nth;
     is = int(is2);
     ns = int(ns2);
-  }
 }
+} // namespace
 
 #endif
-//============================================================END=====

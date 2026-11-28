@@ -36,45 +36,41 @@ using Bridge::vout;
    functions, and numerical constant such as pi.
  */
 
-class EvalExpr
-{
- public:
+class EvalExpr {
+  public:
+    typedef yy::parser::semantic_type semantic_type;
+    typedef yy::parser::token token;
 
-  typedef yy::parser::semantic_type   semantic_type;
-  typedef yy::parser::token           token;
+    EvalExpr(const std::string &line, bool debug = false)
+        : m_src(line), m_pos(0), m_result(0), m_trace(debug) {}
 
-  EvalExpr(const std::string& line, bool debug = false)
-    : m_src(line), m_pos(0), m_result(0),
-    m_trace(debug) {}
+    // lexer
+    int next_token(semantic_type &yylval);
 
-  // lexer
-  int next_token(semantic_type& yylval);
+    // parse
+    //  bool parse(double& result);
+    double parse();
 
-  // parse
-//  bool parse(double& result);
-  double parse();
+    // symbol_table manipulation
+    double get_symbol_value(char const *name);
+    function_t get_symbol_function(char const *name);
 
-  // symbol_table manipulation
-  double get_symbol_value(char const *name);
-  function_t get_symbol_function(char const *name);
+    // parser interface
+    void set_result(double result);
 
-  // parser interface
-  void set_result(double result);
+    void error(const std::string &msg);
 
-  void error(const std::string& msg);
+  private:
+    const std::string m_src;
+    unsigned int m_pos;
+    double m_result;
 
- private:
-  const std::string m_src;
-  unsigned int m_pos;
-  double m_result;
+    bool m_trace;
 
-  bool m_trace;
-
-  static SymbolTable global_symbol_table;
+    static SymbolTable global_symbol_table;
 };
 
-
 // lexer interface for parser
-int yylex(EvalExpr::semantic_type *yylval, EvalExpr& driver);
+int yylex(EvalExpr::semantic_type *yylval, EvalExpr &driver);
 
 #endif

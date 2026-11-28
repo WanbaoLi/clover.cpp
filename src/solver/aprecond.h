@@ -18,33 +18,28 @@ using std::string;
 #include <vector>
 using std::vector;
 
-#include  "runtime/commonParameters.h"
-#include  "io/bridgeIO.h"
+#include "runtime/commonParameters.h"
+#include "io/bridgeIO.h"
 using Bridge::vout;
 
 class Field;
 
-template<typename AFIELD>
-class APrecond
-{
- protected:
-  Bridge::VerboseLevel m_vl;
+template <typename AFIELD> class APrecond {
+  protected:
+    Bridge::VerboseLevel m_vl;
 
- public:
+  public:
+    APrecond() : m_vl(CommonParameters::Vlevel()) {}
 
-  APrecond()
-    : m_vl(CommonParameters::Vlevel()) {}
+    virtual ~APrecond() {}
 
-  virtual ~APrecond() {}
+    virtual void mult(AFIELD &, const AFIELD &) {
+        vout.crucial(m_vl, "this is mult of base class APrecond!\n");
+    }
 
-  virtual void mult(AFIELD&, const AFIELD&)
-  {
-    vout.crucial(m_vl, "this is mult of base class APrecond!\n");
-  }
+    virtual void reset_flop_count() {}
 
-  virtual void reset_flop_count() {  }
-
-  virtual double flop_count() { return 0; }
+    virtual double flop_count() { return 0; }
 };
 
-#endif  // AFOPR_H
+#endif // AFOPR_H

@@ -11,7 +11,6 @@
         @version $LastChangedRevision: 2499 $
 */
 
-
 #ifndef ACTION_INCLUDED
 #define ACTION_INCLUDED
 
@@ -24,7 +23,6 @@
 #include "runtime/factory.h"
 #endif
 
-
 //! Base class of HMC action class family.
 
 /*!
@@ -33,66 +31,61 @@
    Factory is introduced.          [21 Mar 2015 Y.Namekawa]
  */
 
-class Action
-{
- public:
+class Action {
+  public:
+    Action() {}
 
-  Action() {}
+    virtual ~Action() {}
 
-  virtual ~Action() {}
+  private:
+    // non-copyable
+    Action(const Action &);
+    Action &operator=(const Action &);
 
- private:
-  // non-copyable
-  Action(const Action&);
-  Action& operator=(const Action&);
+  public:
+    virtual void set_parameters(const Parameters &param) = 0;
 
- public:
-  virtual void set_parameters(const Parameters& param) = 0;
+    virtual void get_parameters(Parameters &param) const = 0;
 
-  virtual void get_parameters(Parameters& param) const = 0;
+    //! setting pointer to the gauge configuration.
+    virtual void set_config(Field *U) = 0;
 
-  //! setting pointer to the gauge configuration.
-  virtual void set_config(Field *U) = 0;
+    //! Langevis step.
+    virtual double langevin(RandomNumbers *) = 0;
 
-  //! Langevis step.
-  virtual double langevin(RandomNumbers *) = 0;
+    //! calculate Hamiltonian of this action term.
+    virtual double calcH() = 0;
 
-  //! calculate Hamiltonian of this action term.
-  virtual double calcH() = 0;
+    //! returns force for molcular dynamical update of conjugate momenta.
+    // virtual const Field force() = 0;
+    virtual void force(Field &) = 0;
 
-  //! returns force for molcular dynamical update of conjugate momenta.
-  //virtual const Field force() = 0;
-  virtual void force(Field&) = 0;
-
-  virtual void force(Field& v, Field& U)
-  {
-    set_config(&U);
-    force(v);
-  }
+    virtual void force(Field &v, Field &U) {
+        set_config(&U);
+        force(v);
+    }
 
 #ifdef USE_FACTORY
- public:
-  typedef Action *(*ProductCreator)();
-  typedef Action *(*ProductCreator_params)(const Parameters&);
+  public:
+    typedef Action *(*ProductCreator)();
+    typedef Action *(*ProductCreator_params)(const Parameters &);
 
-  typedef FactoryTemplate<Action, ProductCreator>          Factory;
-  typedef FactoryTemplate<Action, ProductCreator_params>   Factory_params;
+    typedef FactoryTemplate<Action, ProductCreator> Factory;
+    typedef FactoryTemplate<Action, ProductCreator_params> Factory_params;
 
-  static Action *New(const IdentifierType& subtype)
-  {
-    ProductCreator p = Factory::Find(subtype);
-    return p ? (*p)() : 0;
-  }
+    static Action *New(const IdentifierType &subtype) {
+        ProductCreator p = Factory::Find(subtype);
+        return p ? (*p)() : 0;
+    }
 
-  static Action *New(const IdentifierType& subtype, const Parameters& params)
-  {
-    ProductCreator_params p = Factory_params::Find(subtype);
-    return p ? (*p)(params) : 0;
-  }
+    static Action *New(const IdentifierType &subtype, const Parameters &params) {
+        ProductCreator_params p = Factory_params::Find(subtype);
+        return p ? (*p)(params) : 0;
+    }
 
 #ifdef USE_FACTORY_AUTOREGISTER
 #else
-  static bool init_factory();
+    static bool init_factory();
 #endif
 #endif
 };

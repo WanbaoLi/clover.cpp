@@ -20,37 +20,34 @@
 
 typedef double (*function_t)(double);
 
-class SymbolTable
-{
- private:
+class SymbolTable {
+  private:
+    enum ValueType {
+        VARIABLE,
+        FUNCTION,
+    };
 
-  enum ValueType { VARIABLE, FUNCTION, };
+    struct SymbolRecord {
+        ValueType type;
+        union {
+            double val;
+            function_t fptr;
+        } value;
+    };
 
-  struct SymbolRecord
-  {
-    ValueType type;
-    union
-    {
-      double     val;
-      function_t fptr;
-    }
-              value;
-  };
+    typedef std::map<std::string, SymbolRecord> SymbolMap_t;
 
-  typedef std::map<std::string, SymbolRecord> SymbolMap_t;
+    SymbolMap_t table;
 
-  SymbolMap_t table;
+  public:
+    bool find_symbol(const std::string &name);
 
- public:
+    bool put_symbol(const std::string &name, const double value);
+    bool put_symbol(const std::string &name, const function_t tptr);
 
-  bool find_symbol(const std::string& name);
+    double get_symbol_value(const std::string &name) const;
+    function_t get_symbol_function(const std::string &name) const;
 
-  bool put_symbol(const std::string& name, const double value);
-  bool put_symbol(const std::string& name, const function_t tptr);
-
-  double get_symbol_value(const std::string& name) const;
-  function_t get_symbol_function(const std::string& name) const;
-
-  void print() const;
+    void print() const;
 };
 #endif

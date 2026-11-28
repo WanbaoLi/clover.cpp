@@ -20,28 +20,25 @@
                                      [10 Apr 2021 H.Matsufuru]
 */
 
-template<typename AFIELD>
-class AFopr_dd : public AFopr<AFIELD>
-{
- public:
+template <typename AFIELD> class AFopr_dd : public AFopr<AFIELD> {
+  public:
+    // using AFopr<AFIELD>::m_vl;
 
-  // using AFopr<AFIELD>::m_vl;
+    virtual ~AFopr_dd() {}
 
-  virtual ~AFopr_dd() {}
+    //! SAP operator
+    virtual void mult_sap(AFIELD &, const AFIELD &, const int eo) = 0;
 
-  //! SAP operator
-  virtual void mult_sap(AFIELD&, const AFIELD&, const int eo) = 0;
+    //! Mult only inside domain
+    virtual void mult_dd(AFIELD &, const AFIELD &) = 0;
 
-  //! Mult only inside domain
-  virtual void mult_dd(AFIELD&, const AFIELD&) = 0;
+    //! Upward hopping part of mult
+    virtual void mult_dup(AFIELD &, const AFIELD &, const int mu) = 0;
 
-  //! Upward hopping part of mult
-  virtual void mult_dup(AFIELD&, const AFIELD&, const int mu) = 0;
+    //! Downward hopping part of mult
+    virtual void mult_ddn(AFIELD &, const AFIELD &, const int mu) = 0;
 
-  //! Downward hopping part of mult
-  virtual void mult_ddn(AFIELD&, const AFIELD&, const int mu) = 0;
-
-  //! Returns floating operation counts for SAP mult.
-  virtual double flop_count_sap() = 0;
+    //! Returns floating operation counts for SAP mult.
+    virtual double flop_count_sap() = 0;
 };
 #endif

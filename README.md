@@ -103,6 +103,35 @@ multishift CG.
 
 ## Editing in VS Code
 
-The workspace uses two-space indentation for C and C++ and four spaces for
-Python. With the C/C++ extension, Format Document uses the repository's
-ClangFormat settings.
+The workspace uses four spaces for C, C++ and Python. In VS Code, the C/C++
+extension reads the repository's ClangFormat settings.
+
+## Reading the propagator code
+
+1. `solver/solver_cli.hpp` parses the global lattice, MPI grid, quark mass,
+   Clover coefficient, source and requested spin-color columns. In
+   `solver/clover_solve.cpp`, `select_solver_and_grid` chooses a compatible
+   grid and checks the local extents before allocating fields.
+2. `src/io/ildg_io.cpp` finds the FP64 gauge payload and reads each rank's
+   subarray. The ILDG data are big-endian, with four SU(3) link matrices
+   per site. The reader unpacks them into a rank-local `Field_G`.
+   `read_and_smear_gauge` applies one stout step using the requested rho.
+3. The Wilson–Clover operator uses the smeared links, with a hopping term
+   connecting nearest neighbors and a local Clover term built from gauge
+   field strength. The spatial boundaries are periodic and the temporal
+   fermion boundary is antiperiodic.
+4. `solver/multigrid_solver.cpp` is the bridge to packed fields. It chooses
+   FP32 or FP64 for the fine operator and outer GCR, checks that the packed
+   operator agrees with the scalar FP64 operator, and builds the hierarchy
+   once. Setup relaxes trial fields to find slowly converging components,
+   orthonormalizes them in blocks and builds the coarse operator.
+5. Each source column contains a point or wall source for one spin and
+   color. GCR solves `D x = b`. Each MG correction restricts the residual
+   to the coarse grid, solves there, prolongs the correction and applies
+   the SAP smoother to the remaining fine-grid residual. Read
+   `src/solver/asolver_GCR.h` for the outer iteration and
+   `src/solver/aprecond_MG.cpp` for a correction step.
+6. The driver calculates `||D x - b|| / ||b||` independently in FP64.
+   Before writing output it multiplies the solution by `2*kappa`. The
+   output includes per-column diagnostics and time-slice densities, with
+   rank-local propagator fields if requested.

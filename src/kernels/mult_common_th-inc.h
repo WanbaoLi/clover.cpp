@@ -17,21 +17,16 @@
 #endif
 
 namespace {
-//====================================================================
 // case (a): tasks are equally assgined to all threads
 
-  inline void set_threadtask(int& ith, int& nth, int& is, int& ns,
-                             const int size)
-  {
+inline void set_threadtask(int &ith, int &nth, int &is, int &ns, const int size) {
     nth = ThreadManager::get_num_threads();
     ith = ThreadManager::get_thread_id();
 
     is = size * ith / nth;
     ns = size * (ith + 1) / nth;
-  }
+}
 
-
-//====================================================================
 // case (b): tasks are almost assigned to slave threads.
 
 /*
@@ -54,7 +49,6 @@ inline void set_threadtask(int& ith, int& nth, int& is, int& ns,
 
 }
 */
-//====================================================================
 // case (c): tasks are assigned only to slave threads.
 
 /*
@@ -80,9 +74,7 @@ inline void set_threadtask(int& ith, int& nth, int& is, int& ns,
 
 }
 */
-  inline void set_threadtask_without_master(int& ith, int& nth, int& is, int& ns,
-                                            const int size)
-  {
+inline void set_threadtask_without_master(int &ith, int &nth, int &is, int &ns, const int size) {
 #ifdef USE_BENCHMARK
     nth = omp_get_num_threads();
     ith = omp_get_thread_num();
@@ -92,30 +84,28 @@ inline void set_threadtask(int& ith, int& nth, int& is, int& ns,
 #endif
 
     if (nth == 1) {
-      is = 0;
-      ns = size;
-    } else {
-      if (ith == 0) {
         is = 0;
-        ns = 0;
-      } else {
-        int ith_tmp = ith - 1;
-        int nth_tmp = nth - 1;
-        if (nth_tmp == 1) {
-          is = 0;
-          ns = size;
+        ns = size;
+    } else {
+        if (ith == 0) {
+            is = 0;
+            ns = 0;
         } else {
-          is = size * (ith_tmp - 1) / (nth_tmp - 1);
-          if (ith_tmp == 1) is = 0;
-          ns = size * ith_tmp / (nth_tmp - 1);
+            int ith_tmp = ith - 1;
+            int nth_tmp = nth - 1;
+            if (nth_tmp == 1) {
+                is = 0;
+                ns = size;
+            } else {
+                is = size * (ith_tmp - 1) / (nth_tmp - 1);
+                if (ith_tmp == 1)
+                    is = 0;
+                ns = size * ith_tmp / (nth_tmp - 1);
+            }
         }
-      }
     }
-  }
+}
 
-
-//====================================================================
-} // nameless namespace end
+} // namespace
 
 #endif
-//============================================================END=====

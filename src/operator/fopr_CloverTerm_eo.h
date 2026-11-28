@@ -62,14 +62,13 @@ class Fopr_Clover_eo;
  */
 
 namespace Imp {
-  class Fopr_CloverTerm_eo : public Fopr
-  {
+class Fopr_CloverTerm_eo : public Fopr {
     // This class returns D_ee = 1-f_ee or D_oo = 1-f_oo
 
-   public:
+  public:
     static const std::string class_name;
 
-   private:
+  private:
     // input parameters
     double m_kappa;
     double m_cSW;
@@ -91,38 +90,37 @@ namespace Imp {
     // Only the enclosing Schur operator can request inverse-only storage.
     friend class ::Fopr_Clover_eo;
     bool m_inverse_only = false;
-    Fopr_CloverTerm_eo(const Parameters& params, bool inverse_only)
-      : m_inverse_only(inverse_only) { init(params); }
+    Fopr_CloverTerm_eo(const Parameters &params, bool inverse_only) : m_inverse_only(inverse_only) {
+        init(params);
+    }
 
     Staple_eo *m_staple = nullptr;
     ShiftField_eo *m_shift_eo = nullptr;
     Solver_CG *m_solver = nullptr;
 
-    Field_G m_Ueo{0, 0};                //!< even-odd gauge configuration
-    Field_G m_T{0, 0};                  //!< m_T = 1 - kappa c_SW sigma F / 2
+    Field_G m_Ueo{0, 0}; //!< even-odd gauge configuration
+    Field_G m_T{0, 0};   //!< m_T = 1 - kappa c_SW sigma F / 2
 
-    Field_F m_Fee_inv{0, 0}, m_Foo_inv{0, 0}; //!<inverse of site-diagonal part
-    Field_F m_w1{0, 0}, m_w2{0, 0};           //!< working vectors
-    Field_G m_Ft{0, 0};                 //!< working vectors
-    Field_G m_Cup{0, 0}, m_Cdn{0, 0}, m_Umu{0, 0};  //!< working vectors
-    Field_G m_ut1{0, 0}, m_ut2{0, 0}, m_ut3{0, 0};  //!< working vectors
+    Field_F m_Fee_inv{0, 0}, m_Foo_inv{0, 0};      //!< inverse of site-diagonal part
+    Field_F m_w1{0, 0}, m_w2{0, 0};                //!< working vectors
+    Field_G m_Ft{0, 0};                            //!< working vectors
+    Field_G m_Cup{0, 0}, m_Cdn{0, 0}, m_Umu{0, 0}; //!< working vectors
+    Field_G m_ut1{0, 0}, m_ut2{0, 0}, m_ut3{0, 0}; //!< working vectors
     // try to reduce number of working vector in set_fieldstrength !
 
-   public:
-
+  public:
     DEPRECATED
     Fopr_CloverTerm_eo(std::string repr) { init(repr); }
 
     //! standard constructor.
-    Fopr_CloverTerm_eo(const Parameters& params) { init(params); }
+    Fopr_CloverTerm_eo(const Parameters &params) { init(params); }
 
     ~Fopr_CloverTerm_eo() { tidyup(); }
 
-    void set_parameters(const Parameters& params);
-    void set_parameters(const double kappa, const double cSW,
-                        const std::vector<int> bc);
+    void set_parameters(const Parameters &params);
+    void set_parameters(const double kappa, const double cSW, const std::vector<int> bc);
 
-    void get_parameters(Parameters& params) const;
+    void get_parameters(Parameters &params) const;
 
     void set_config(Field *U);
 
@@ -131,28 +129,27 @@ namespace Imp {
     std::string get_mode() const { return m_mode; }
 
     //! return D = D^dag = 1-f_ee or 1-f_oo
-    void mult(Field& v, const Field& f);
+    void mult(Field &v, const Field &f);
 
-    void mult_dag(Field& v, const Field& f);
+    void mult_dag(Field &v, const Field &f);
 
-    void mult_isigma(Field_F&, const Field_F&,
-                     const int mu, const int nu);
+    void mult_isigma(Field_F &, const Field_F &, const int mu, const int nu);
 
     //! multiplies 1-csw kappa sigma_{mu nu} F_{mu nu}
-    void D(Field& v, const Field& f, const int ieo);
+    void D(Field &v, const Field &f, const int ieo);
 
     //! explicit implementation for Dirac representation (for Imp-version).
-    void D_dirac(Field& v, const Field& f, const int ieo);
+    void D_dirac(Field &v, const Field &f, const int ieo);
 
     //! explicit implementation for Chiral representation (for Imp-version).
-    void D_chiral(Field& v, const Field& f, const int ieo);
+    void D_chiral(Field &v, const Field &f, const int ieo);
 
     //! multiplies [ 1-csw kappa sigma_{mu nu} F_{mu nu} ]^{-1}
-    void mult_csw_inv(Field&, const Field&, const int ieo);
+    void mult_csw_inv(Field &, const Field &, const int ieo);
 
-    void mult_csw_inv_dirac(Field&, const Field&, const int ieo);
+    void mult_csw_inv_dirac(Field &, const Field &, const int ieo);
 
-    void mult_csw_inv_chiral(Field&, const Field&, const int ieo);
+    void mult_csw_inv_chiral(Field &, const Field &, const int ieo);
 
     //   std::vector<double> csmatrix(const int&);
 
@@ -165,10 +162,10 @@ namespace Imp {
     //! returns number of floating point operations.
     double flop_count();
 
-   private:
+  private:
     void init(const std::string repr);
 
-    void init(const Parameters& params);
+    void init(const Parameters &params);
 
     void tidyup();
 
@@ -193,13 +190,13 @@ namespace Imp {
     //! explicit implementation for Chiral representation (for Imp-version).
     void set_csw_chiral();
 
-    void mult_csw(Field_F&, const Field_F&, const int ieo);
+    void mult_csw(Field_F &, const Field_F &, const int ieo);
 
-    void set_fieldstrength(Field_G&, const int, const int);
+    void set_fieldstrength(Field_G &, const int, const int);
 
     int sg_index(const int mu, const int nu) { return mu * m_Ndim + nu; }
-  };
-}
+};
+} // namespace Imp
 
 using Fopr_CloverTerm_eo = Imp::Fopr_CloverTerm_eo;
 

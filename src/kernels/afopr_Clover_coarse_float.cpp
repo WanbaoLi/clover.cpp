@@ -15,12 +15,12 @@
 #include "define_vlen.h"
 #include "kernels/define_params.h"
 
-#define  VLEN     VLENS
-#define  VLENX    VLENXS
-#define  VLENY    VLENYS
+#define VLEN VLENS
+#define VLENX VLENXS
+#define VLENY VLENYS
 
-typedef float                                      real_t;
-typedef typename ComplexTraits<float>::complex_t   complex_t;
+typedef float real_t;
+typedef typename ComplexTraits<float>::complex_t complex_t;
 
 #include "vsimd_float-inc.h"
 #include "vsimd_common_float-inc.h"
@@ -30,7 +30,6 @@ typedef typename ComplexTraits<float>::complex_t   complex_t;
 #include "field/afield.h"
 #include "field/afield-inc.h"
 
-
 #include "operator/mult_common_th-inc.h"
 
 #include "kernels/bridgeQXS_Clover_coarse.h"
@@ -38,18 +37,16 @@ typedef typename ComplexTraits<float>::complex_t   complex_t;
 // template definition
 #include "operator/afopr_Clover_coarse-tmpl.h"
 
-template<>
-const std::string AFopr_Clover_coarse<AField<float, QXS> >::class_name
-  = "AFopr_Clover_coarse<AField<float,QXS> >";
+template <>
+const std::string AFopr_Clover_coarse<AField<float, QXS>>::class_name =
+    "AFopr_Clover_coarse<AField<float,QXS> >";
 
 #ifdef USE_FACTORY_AUTOREGISTER
 namespace {
-  bool init2 = AFopr<AField<float, QXS> >::Factory_params::Register(
-    "Clover_coarse", create_object_with_params);
+bool init2 =
+    AFopr<AField<float, QXS>>::Factory_params::Register("Clover_coarse", create_object_with_params);
 }
 #endif
 
 // explicit instanciation
-template class AFopr_Clover_coarse<AField<float, QXS> >;
-
-//============================================================END=====
+template class AFopr_Clover_coarse<AField<float, QXS>>;

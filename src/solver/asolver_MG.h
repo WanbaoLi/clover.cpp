@@ -11,7 +11,6 @@
 
         @version $LastChangedRevision: 2499 $
 */
-//====================================================================
 #ifndef ASOLVER_MG_H
 #define ASOLVER_MG_H
 
@@ -29,165 +28,145 @@ using std::string;
 #include "field/afield_base.h"
 #include "solver/MultiGrid.h"
 
-//====================================================================
-template<typename AFIELD>
-class ASolver_MG : public ASolver<AFIELD>
-{
- public:
-  typedef typename AFIELD::real_t real_t;
-  using AFIELD_f = AField<float, AFIELD::IMPL>;
-  // fopr types: should be given in the .cpp file
-  //using FoprD_t = AFopr_Clover<AFIELD>;
-  //using FoprF_t = AFopr_Clover_dd<AFIELD_f>;
-  //using FoprCoarse_t = AFopr_Clover_coarse<AFIELD_f >;
+// FineField follows the requested outer precision. Setup and coarse correction use FP32.
+template <typename FineField> class ASolver_MG : public ASolver<FineField> {
+  public:
+    typedef typename FineField::real_t real_t;
+    using SetupField = AField<float, FineField::IMPL>;
+    // fopr types: should be given in the .cpp file
 
-  // solver types: should be given in the .cpp file
-  //using CoarseSolver_t = ASolver_BiCGStab_Cmplx< AFIELD_f>;
-  //using Smoother_t     = ASolver_SAP<AFIELD_f>;
+    // solver types: should be given in the .cpp file
 
+    // index
 
-  // index
-  //  using MultiGrid_t = MultiGrid_Clover<AFIELD_f, AFIELD_f>;
+    using ASolver<FineField>::m_vl;
+    static const std::string class_name;
 
-  using ASolver<AFIELD>::m_vl;
-  static const std::string class_name;
+  protected:
+    // preconditinor: I am the owener
+    unique_ptr<APrecond_MG<FineField, SetupField>> m_prec_mg;
+    std::vector<int> m_sap_block_size;
 
- protected:
+    // fine grid fermion operators: only references
+    AFopr<FineField> *m_afopr_fineD;     // assumes double prec.
+    AFopr_dd<SetupField> *m_afopr_fineF; //  a block version is required
 
-  // preconditinor: I am the owener
-  unique_ptr<APrecond_MG<AFIELD, AFIELD_f> > m_prec_mg;
-  std::vector<int> m_sap_block_size;
+    // coarse grid fermion operator: I am the owner
+    unique_ptr<AFopr<SetupField>> m_afopr_coarse;
 
-  // fine grid fermion operators: only references
-  AFopr<AFIELD> *m_afopr_fineD;         // assumes double prec.
-  AFopr_dd<AFIELD_f> *m_afopr_fineF;    //  a block version is required
+    // solvers: I am the owner
+    unique_ptr<ASolver<SetupField>> m_asolver_coarse;
+    unique_ptr<ASolver<SetupField>> m_asolver_smoother;
+    unique_ptr<ASolver<FineField>> m_outer_solver;
 
-  // coarse grid fermion operator: I am the owner
-  unique_ptr<AFopr<AFIELD_f> > m_afopr_coarse;
+    // multigrid converter: I am the owner
+    unique_ptr<MultiGrid<SetupField, SetupField>> m_multigrid;
 
-  // solvers: I am the owner
-  unique_ptr<ASolver<AFIELD_f> > m_asolver_coarse;
-  unique_ptr<ASolver<AFIELD_f> > m_asolver_smoother;
-  unique_ptr<ASolver<AFIELD> > m_outer_solver;
+    int m_Niter;        //!< maximum iteration number.
+    real_t m_Stop_cond; //!< stopping criterion (squared).
+    int m_Nconv;        //!< iteratoin number to calculate flop
 
-  // multigrid converter: I am the owner
-  unique_ptr<MultiGrid<AFIELD_f, AFIELD_f> > m_multigrid;
+    int m_nvec;   //!< number of testvectors
+    int m_nsetup; //!< setup iterations
 
-  int m_Niter;           //!< maximum iteration number.
-  real_t m_Stop_cond;    //!< stopping criterion (squared).
-  int m_Nconv;           //!< iteratoin number to calculate flop
+    static constexpr int m_min_res_iter = 6;
+    int m_smoother_niter;
+    int m_smoother_stop_cond;
 
-  int m_nvec;            //!< number of testvectors
-  int m_nsetup;          //!< setup iterations
+    Parameters m_params_asolver_coarse; //!< parameters for coarse grid solver
+    Parameters m_params_asolver_outer;  //!< parameters for outer solver
+    //  Parameters m_params_fopr_dd;         //!< parameters for fopr, used to generated dd op.
 
-  static constexpr int m_min_res_iter = 6;
-  int m_smoother_niter;
-  int m_smoother_stop_cond;
+    std::string m_mode; //! set "D" for colver (default), "DdagD" for domainwall
 
-  Parameters m_params_asolver_coarse;  //!< parameters for coarse grid solver
-  Parameters m_params_asolver_outer;   //!< parameters for outer solver
-  //  Parameters m_params_fopr_dd;         //!< parameters for fopr, used to generated dd op.
+    //! to remember convergence iteration to provide flop count.
+    int m_nconv;
 
-  std::string m_mode; //! set "D" for colver (default), "DdagD" for domainwall
+    //! calling constructor without fermion operator is forbidden.
+    // ASolver_MG(){ };
 
-  //! to remember convergence iteration to provide flop count.
-  int m_nconv;
+    //! working vectors.
+    FineField m_vec_work;
 
-  //! calling constructor without fermion operator is forbidden.
-  //ASolver_MG(){ };
+  public:
+    //! constructor.
+    ASolver_MG() : m_Niter(0), m_Stop_cond(0.0L) { this->init(); }
 
-  //! working vectors.
-  AFIELD m_vec_work;
+    //! destructor.
+    ~ASolver_MG() { this->tidyup(); }
 
+    //! setting parameters by a Parameter object.
+    void set_parameters(const Parameters &params);
 
- public:
-  //! constructor.
-  ASolver_MG()
-    : m_Niter(0), m_Stop_cond(0.0L)
-  {
-    this->init();
-  }
+    //! setting parameters by a Parameter object.
+    void set_parameters_level0(const Parameters &params);
 
-  //! destructor.
-  ~ASolver_MG() { this->tidyup(); }
+    //! setting parameters by a Parameter object.
+    void set_parameters_level1(const Parameters &params);
 
-  //! setting parameters by a Parameter object.
-  void set_parameters(const Parameters& params);
+    //! setting parameters.
+    void set_parameters(const int Niter, const real_t Stop_cond,
+                        const std::vector<int> &sap_block_size, const int nvec);
 
-  //! setting parameters by a Parameter object.
-  void set_parameters_level0(const Parameters& params);
+    void set_parameters(const int Niter, const real_t Stop_cond, const std::string &outer_vlevel,
+                        const std::vector<int> &sap_block_size, const int nvec, const int nsetup,
+                        const int coarse_niter, const real_t coarse_stop_cond,
+                        const std::string &coarse_vlevel, const int smoother_niter,
+                        const real_t smoother_stop_cond);
 
-  //! setting parameters by a Parameter object.
-  void set_parameters_level1(const Parameters& params);
+    //! setup
+    void run_setup();
+    void run_setup(std::vector<SetupField> &testvec_work);
+    void run_setup_initial(std::vector<SetupField> &testvec_work);
+    void run_setup_iterative(int niter, std::vector<SetupField> &testvec_work);
 
-  //! setting parameters.
-  void set_parameters(const int Niter, const real_t Stop_cond, const std::vector<int>& sap_block_size, const int nvec);
+    //! solver main.
+    void solve(FineField &xq, const FineField &b, int &nconv, real_t &diff);
 
-  void set_parameters(const int Niter, const real_t Stop_cond, const std::string& outer_vlevel,
-                      const std::vector<int>& sap_block_size, const int nvec, const int nsetup,
-                      const int coarse_niter, const real_t coarse_stop_cond, const std::string& coarse_vlevel,
-                      const int smoother_niter, const real_t smoother_stop_cond);
+    //! returns the pointer to the fermion operator.
+    AFopr<FineField> *get_fopr() { return m_afopr_fineD; }
+    AFopr<FineField> *get_foprD() { return m_afopr_fineD; }
+    AFopr_dd<SetupField> *get_foprF() { return m_afopr_fineF; }
 
-  //! setup
-  void run_setup();
-  void run_setup(std::vector<AFIELD_f>& testvec_work);
-  void run_setup_initial(std::vector<AFIELD_f>& testvec_work);
-  void run_setup_iterative(int niter, std::vector<AFIELD_f>& testvec_work);
+    AFopr<SetupField> *get_fopr_coarse() { return m_afopr_coarse.get(); }
 
+    // ! set fopr
+    void set_foprD(AFopr<FineField> *foprD);
 
-  //! solver main.
-  void solve(AFIELD& xq, const AFIELD& b, int& nconv, real_t& diff);
+    void set_foprF(AFopr_dd<SetupField> *foprF);
 
-  //! returns the pointer to the fermion operator.
-  AFopr<AFIELD> *get_fopr() { return m_afopr_fineD; }
-  AFopr<AFIELD> *get_foprD() { return m_afopr_fineD; }
-  AFopr_dd<AFIELD_f> *get_foprF() { return m_afopr_fineF; }
+    void set_lattice(const vector<int> &sap_block_size);
 
-  AFopr<AFIELD_f> *get_fopr_coarse() { return m_afopr_coarse.get(); }
+    // ! initialize internal solvers
+    void init_solver(std::string mode);
 
-  // ! set fopr
-  void set_foprD(AFopr<AFIELD> *foprD);
+    // ! initialize internal solvers
+    void init_solver() { init_solver("D"); }
 
-  void set_foprF(AFopr_dd<AFIELD_f> *foprF);
+    //! returns the floating point operation count.
+    double flop_count();
 
+    //! returns the floating point operation count [setup].
+    double flop_count_setup();
 
-  void set_lattice(const vector<int>& sap_block_size);
+    int outer_iterations() const;
+    void reset_flop_count();
 
-  // ! initialize internal solvers
-  void init_solver(std::string mode);
+  protected:
+    void init_coarse_grid();
 
-  // ! initialize internal solvers
-  void init_solver()
-  {
-    init_solver("D");
-  }
+    void init(void);
 
-  //! returns the floating point operation count.
-  double flop_count();
+    void tidyup(void);
 
-  //! returns the floating point operation count [setup].
-  double flop_count_setup();
+    void solve_MG_init(real_t &rrp, real_t &rr);
 
-  int outer_iterations() const;
-  void reset_flop_count();
+    void solve_MG_step(real_t &rrp, real_t &rr);
 
- protected:
+    std::vector<int> m_coarse_lattice;
 
-  void init_coarse_grid();
-
-  void init(void);
-
-  void tidyup(void);
-
-  void solve_MG_init(real_t& rrp, real_t& rr);
-
-  void solve_MG_step(real_t& rrp, real_t& rr);
-
-  std::vector<int> m_coarse_lattice;
-
-  unique_ptr<Timer> m_timer_gramschmidt;
-  unique_ptr<Timer> m_timer_generate_coarse_op;
+    unique_ptr<Timer> m_timer_gramschmidt;
+    unique_ptr<Timer> m_timer_generate_coarse_op;
 };
 
 #endif // include gurad
-//============================================================END=====

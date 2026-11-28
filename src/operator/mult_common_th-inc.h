@@ -15,7 +15,6 @@
 #endif
 
 namespace {
-//====================================================================
 // case (a): tasks are equally assgined to all threads
 
 /*
@@ -30,7 +29,6 @@ inline void set_threadtask_mult(int& ith, int& nth, int& is, int& ns,
 
 }
 */
-//====================================================================
 // case (b): tasks are almost assigned to slave threads.
 
 /*
@@ -53,12 +51,9 @@ inline void set_threadtask_mult(int& ith, int& nth, int& is, int& ns,
 
 }
 */
-//====================================================================
 // case (c): tasks are assigned only to slave threads.
 
-  inline void set_threadtask_mult(int& ith, int& nth, int& is, int& ns,
-                                  const int size)
-  {
+inline void set_threadtask_mult(int &ith, int &nth, int &is, int &ns, const int size) {
 #ifdef USE_BENCHMARK
     nth = omp_get_num_threads();
     ith = omp_get_thread_num();
@@ -68,18 +63,16 @@ inline void set_threadtask_mult(int& ith, int& nth, int& is, int& ns,
 #endif
 
     if (nth == 1) {
-      is = 0;
-      ns = size;
+        is = 0;
+        ns = size;
     } else {
-      is = size * (ith - 1) / (nth - 1);
-      if (ith == 0) is = 0;
-      ns = size * ith / (nth - 1);
+        is = size * (ith - 1) / (nth - 1);
+        if (ith == 0)
+            is = 0;
+        ns = size * ith / (nth - 1);
     }
-  }
+}
 
-
-//====================================================================
-} // nameless namespace end
+} // namespace
 
 #endif
-//============================================================END=====

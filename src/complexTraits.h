@@ -12,19 +12,16 @@
 
 #include "bridge_complex.h"
 
-template<typename REALTYPE>
-class ComplexTraits;
+template <typename REALTYPE> class ComplexTraits;
 
-template<>
-class ComplexTraits<double> {
- public:
-  typedef dcomplex complex_t;
+template <> class ComplexTraits<double> {
+  public:
+    typedef dcomplex complex_t;
 };
 
-template<>
-class ComplexTraits<float> {
- public:
-  typedef fcomplex complex_t;
+template <> class ComplexTraits<float> {
+  public:
+    typedef fcomplex complex_t;
 };
 
 #endif

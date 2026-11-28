@@ -34,68 +34,77 @@
                                         [4 Feb 2012 H.Matsufuru]
  */
 
-class GammaMatrixSet
-{
- protected:
-  int m_Nspecies;
-  std::vector<GammaMatrix> m_gm;
+class GammaMatrixSet {
+  protected:
+    int m_Nspecies;
+    std::vector<GammaMatrix> m_gm;
 
-  Bridge::VerboseLevel m_vl;
+    Bridge::VerboseLevel m_vl;
 
- public:
-  enum GMspecies
-  {
-    UNITY, GAMMA1, GAMMA2, GAMMA3, GAMMA4, GAMMA5,
-    GAMMA51, GAMMA52, GAMMA53, GAMMA54,
-    GAMMA15, GAMMA25, GAMMA35, GAMMA45,
-    SIGMA12, SIGMA23, SIGMA31,
-    SIGMA41, SIGMA42, SIGMA43,
-    CHARGECONJG
-  };
+  public:
+    enum GMspecies {
+        UNITY,
+        GAMMA1,
+        GAMMA2,
+        GAMMA3,
+        GAMMA4,
+        GAMMA5,
+        GAMMA51,
+        GAMMA52,
+        GAMMA53,
+        GAMMA54,
+        GAMMA15,
+        GAMMA25,
+        GAMMA35,
+        GAMMA45,
+        SIGMA12,
+        SIGMA23,
+        SIGMA31,
+        SIGMA41,
+        SIGMA42,
+        SIGMA43,
+        CHARGECONJG
+    };
 
-  GammaMatrixSet()
-    : m_vl(CommonParameters::Vlevel())
-  {
-    int Nd = CommonParameters::Nd();
+    GammaMatrixSet() : m_vl(CommonParameters::Vlevel()) {
+        int Nd = CommonParameters::Nd();
 
-    assert(Nd == 4);
-    m_Nspecies = Nd * (Nd + 1) + 1;    // must be 21.
-    m_gm.resize(m_Nspecies);
-  }
+        assert(Nd == 4);
+        m_Nspecies = Nd * (Nd + 1) + 1; // must be 21.
+        m_gm.resize(m_Nspecies);
+    }
 
-  virtual ~GammaMatrixSet() {}
+    virtual ~GammaMatrixSet() {}
 
- private:
-  // non-copyable
-  GammaMatrixSet(const GammaMatrixSet&);
-  GammaMatrixSet& operator=(const GammaMatrixSet&);
+  private:
+    // non-copyable
+    GammaMatrixSet(const GammaMatrixSet &);
+    GammaMatrixSet &operator=(const GammaMatrixSet &);
 
- public:
-  virtual void init_GM() = 0;
+  public:
+    virtual void init_GM() = 0;
 
-  GammaMatrix get_GM(GMspecies spec)
-  {
-    assert(spec < m_Nspecies);
-    return m_gm[spec];
-  }
+    GammaMatrix get_GM(GMspecies spec) {
+        assert(spec < m_Nspecies);
+        return m_gm[spec];
+    }
 
-  virtual void print() = 0;
+    virtual void print() = 0;
 
 #ifdef USE_FACTORY
- public:
-  typedef GammaMatrixSet *(*ProductCreator)();
-  typedef FactoryTemplate<GammaMatrixSet, ProductCreator> Factory;
+  public:
+    typedef GammaMatrixSet *(*ProductCreator)();
+    typedef FactoryTemplate<GammaMatrixSet, ProductCreator> Factory;
 
-  static GammaMatrixSet *New(const IdentifierType& subtype)
-  {
-    ProductCreator p = Factory::Find(subtype);
+    static GammaMatrixSet *New(const IdentifierType &subtype) {
+        ProductCreator p = Factory::Find(subtype);
 
-    return p ? (*p)() : 0;
-  }
+        return p ? (*p)() : 0;
+    }
 
 #ifdef USE_FACTORY_AUTOREGISTER
 #else
-  static bool init_factory();
+    static bool init_factory();
 #endif
 #endif
 };

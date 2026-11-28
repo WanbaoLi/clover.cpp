@@ -23,40 +23,38 @@
 #ifdef USE_FACTORY_AUTOREGISTER
 #else
 
-bool bridge_init_factory()
-{
-  bool result = true;
+bool bridge_init_factory() {
+    bool result = true;
 
-  result &= Fopr::init_factory();
-  result &= Force_G::init_factory();
-  result &= RandomNumbers::init_factory();
-  result &= GammaMatrixSet::init_factory();
+    result &= Fopr::init_factory();
+    result &= Force_G::init_factory();
+    result &= RandomNumbers::init_factory();
+    result &= GammaMatrixSet::init_factory();
 
-  return result;
+    return result;
 }
 
 #endif /* USE_FACTORY_AUTOREGISTER */
 
 #ifdef DEBUG
-void bridge_report_factory()
-{
-  vout.general("------------------------------------------------\n");
-  vout.general("Factory entries\n");
-  vout.general("------------------------------------------------\n");
+void bridge_report_factory() {
+    vout.general("------------------------------------------------\n");
+    vout.general("Factory entries\n");
+    vout.general("------------------------------------------------\n");
 
-  Fopr::Factory_noarg::print("Fopr(void)");
-  Fopr::Factory_fopr::print("Fopr(Fopr*)");
-  Fopr::Factory_fopr_director::print("Fopr(Fopr*, Director*)");
-  Fopr::Factory_string::print("Fopr(string)");
+    Fopr::Factory_noarg::print("Fopr(void)");
+    Fopr::Factory_fopr::print("Fopr(Fopr*)");
+    Fopr::Factory_fopr_director::print("Fopr(Fopr*, Director*)");
+    Fopr::Factory_string::print("Fopr(string)");
 
-  Force_G::Factory::print("Force_G");
+    Force_G::Factory::print("Force_G");
 
-  RandomNumbers::Factory_int::print("RandomNumbers(int)");
-  RandomNumbers::Factory_file::print("RandomNumbers(string)");
+    RandomNumbers::Factory_int::print("RandomNumbers(int)");
+    RandomNumbers::Factory_file::print("RandomNumbers(string)");
 
-  GammaMatrixSet::Factory::print("GammaMatrixSet");
+    GammaMatrixSet::Factory::print("GammaMatrixSet");
 
-  vout.general("------------------------------------------------\n");
+    vout.general("------------------------------------------------\n");
 }
 
 #endif

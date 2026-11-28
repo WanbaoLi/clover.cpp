@@ -16,41 +16,32 @@
 
 #include "math/gammaMatrixSet.h"
 
-
 //! Set of Gamma Matrix: chiral representation.
 
 /*!
                                         [4 Feb 2012 H.Matsufuru]
  */
 
-class GammaMatrixSet_Chiral : public GammaMatrixSet
-{
- public:
-  static const std::string class_name;
+class GammaMatrixSet_Chiral : public GammaMatrixSet {
+  public:
+    static const std::string class_name;
 
- public:
-  GammaMatrixSet_Chiral()
-  {
-    init_GM();
-  }
+  public:
+    GammaMatrixSet_Chiral() { init_GM(); }
 
-  void print();
+    void print();
 
- private:
-  void init_GM();
+  private:
+    void init_GM();
 
 #ifdef USE_FACTORY
- private:
-  static GammaMatrixSet *create_object()
-  {
-    return new GammaMatrixSet_Chiral();
-  }
+  private:
+    static GammaMatrixSet *create_object() { return new GammaMatrixSet_Chiral(); }
 
- public:
-  static bool register_factory()
-  {
-    return GammaMatrixSet::Factory::Register("Chiral", create_object);
-  }
+  public:
+    static bool register_factory() {
+        return GammaMatrixSet::Factory::Register("Chiral", create_object);
+    }
 #endif
 };
 #endif

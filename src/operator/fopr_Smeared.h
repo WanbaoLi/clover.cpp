@@ -12,7 +12,7 @@
 
 #include "operator/afopr_Smeared.h"
 #include "field/field.h"
-//#include "gauge/director_Smear.h"
+// #include "gauge/director_Smear.h"
 #include "io/bridgeIO.h"
 using Bridge::vout;
 

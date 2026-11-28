@@ -7,14 +7,11 @@
         @version $LastChangedRevision: 2499 $
 */
 
-
 #ifndef AINDEX_LEX_BASE_INCLUDED
 #define AINDEX_LEX_BASE_INCLUDED
 
 #include "field/alt_impl.h"
 
-template<typename REALTYPE, Impl IMPL>
-class AIndex_lex;
-
+template <typename REALTYPE, Impl IMPL> class AIndex_lex;
 
 #endif // AINDEX_LEX_BASE_INCLUDED

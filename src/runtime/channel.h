@@ -47,91 +47,82 @@ class ChannelSet;
 */
 
 class Channel_communicator {
- public:
-  typedef char element_type;
-  static constexpr int max_dimension = 8;
+  public:
+    typedef char element_type;
+    static constexpr int max_dimension = 8;
 
-  Channel_communicator();          //!< constructor.
-  //  Channel_communicator(const int count); //!< constructor with buffer size (count bytes)
-  virtual ~Channel_communicator(); //!< destructor
+    Channel_communicator(); //!< constructor.
+    //  Channel_communicator(const int count); //!< constructor with buffer size (count bytes)
+    virtual ~Channel_communicator(); //!< destructor
 
-  int start();                     //!< start asynchronous communication
-  int wait();                      //!< wait for completion
+    int start(); //!< start asynchronous communication
+    int wait();  //!< wait for completion
 
-  int send_init(int count, int idir, int ipm, void *buf);
-  int recv_init(int count, int idir, int ipm, void *buf);
+    int send_init(int count, int idir, int ipm, void *buf);
+    int recv_init(int count, int idir, int ipm, void *buf);
 
-  //! accessor to MPI_Request
-  MPI_Request& get_request() { return m_request; }
+    //! accessor to MPI_Request
+    MPI_Request &get_request() { return m_request; }
 
+  private:
+    MPI_Request m_request; //!< handler to MPI persistent communication
+    MPI_Status m_status;   //!< handler to MPI status information
 
- private:
-
-  MPI_Request m_request;  //!< handler to MPI persistent communication
-  MPI_Status m_status;    //!< handler to MPI status information
-
-  friend class Communicator_impl;
-  //  friend class ChannelSet;
+    friend class Communicator_impl;
+    //  friend class ChannelSet;
 };
 
+template <typename ALLOCATOR> class Channel_impl {
+  public:
+    typedef typename Channel_communicator::element_type element_type;
+    typedef ALLOCATOR allocator_t;
+    typedef std::vector<element_type, allocator_t> container_type;
 
+    Channel_impl() : m_buf(0), m_ptr(nullptr) {} //!< constructor.
+    Channel_impl(const int count)
+        : m_buf(count), m_ptr(&m_buf[0]) {} //!< constructor with buffer size (count bytes)
+    // use default destructor
+    // ~Channel_impl();       //!< destructor
 
-template<typename ALLOCATOR>
-class Channel_impl {
- public:
-  typedef typename Channel_communicator::element_type element_type;
-  typedef ALLOCATOR                                   allocator_t;
-  typedef std::vector<element_type, allocator_t>      container_type;
+    //! accessor to buffer
+    inline element_type &operator[](unsigned int idx) { return m_buf[idx]; }
+    //! accessor to buffer
+    inline element_type operator[](unsigned int idx) const { return m_buf[idx]; }
+    //! accessor to buffer; returns pointer to the first element.
+    inline element_type *ptr() const { return m_ptr; }
 
-  Channel_impl() : m_buf(0), m_ptr(nullptr) { }                     //!< constructor.
-  Channel_impl(const int count) : m_buf(count), m_ptr(&m_buf[0]) { }  //!< constructor with buffer size (count bytes)
-  // use default destructor
-  // ~Channel_impl();       //!< destructor
+    // communication
+    int start() { return m_comm.start(); } //!< start asynchronous communication
+    int wait() { return m_comm.wait(); }   //!< wait for completion
 
-  //! accessor to buffer
-  inline element_type& operator[](unsigned int idx) { return m_buf[idx]; }
-  //! accessor to buffer
-  inline element_type operator[](unsigned int idx) const { return m_buf[idx]; }
-  //! accessor to buffer; returns pointer to the first element.
-  inline element_type *ptr() const { return m_ptr; }
+    int send_init(int count, int idir, int ipm) {
+        m_buf.resize(count);
+        m_ptr = &m_buf[0];
+        return m_comm.send_init(count, idir, ipm, (void *)m_ptr);
+    }
 
-  // communication
-  int start() { return m_comm.start(); }   //!< start asynchronous communication
-  int wait() { return m_comm.wait(); }     //!< wait for completion
+    int recv_init(int count, int idir, int ipm) {
+        m_buf.resize(count);
+        m_ptr = &m_buf[0];
+        return m_comm.recv_init(count, idir, ipm, (void *)m_ptr);
+    }
 
-  int send_init(int count, int idir, int ipm)
-  {
-    m_buf.resize(count);
-    m_ptr = &m_buf[0];
-    return m_comm.send_init(count, idir, ipm, (void *)m_ptr);
-  }
+    MPI_Request &get_request() { return m_comm.get_request(); }
 
-  int recv_init(int count, int idir, int ipm)
-  {
-    m_buf.resize(count);
-    m_ptr = &m_buf[0];
-    return m_comm.recv_init(count, idir, ipm, (void *)m_ptr);
-  }
-
-  MPI_Request& get_request() { return m_comm.get_request(); }
-
- private:
-  container_type m_buf;         //!< buffer
-  element_type *m_ptr;
-  Channel_communicator m_comm;  //!< template independent implementation
+  private:
+    container_type m_buf; //!< buffer
+    element_type *m_ptr;
+    Channel_communicator m_comm; //!< template independent implementation
 };
-
-
 
 // alias
-template<typename T>
-constexpr int alignment_size();
+template <typename T> constexpr int alignment_size();
 
-template<int ALIGNMENT>
-using Channel_aligned = Channel_impl<aligned_allocator_impl<char, ALIGNMENT> >;
+template <int ALIGNMENT>
+using Channel_aligned = Channel_impl<aligned_allocator_impl<char, ALIGNMENT>>;
 
 // instance with default allocator
-using Cannel = Channel_impl<std::allocator<char> >;
+using Cannel = Channel_impl<std::allocator<char>>;
 
 //! ChannelSet class for a collection of channels
 
@@ -140,23 +131,26 @@ using Cannel = Channel_impl<std::allocator<char> >;
    to invoke start and wait methods collectively for a set of channels.
 */
 class ChannelSet {
- public:
-  ChannelSet(int nchannel = 8); //!< constructor. default number of channels is 8 for upward and downward in 4 dimensions.
+  public:
+    ChannelSet(int nchannel = 8); //!< constructor. default number of channels is 8 for upward and
+                                  //!< downward in 4 dimensions.
 
-  template<typename T>
-  int append(Channel_impl<T>& c)   //!< append channel to the set. there is no way to remove a channel.
-  {
-    return append(c.get_request());
-  }
+    template <typename T>
+    int
+    append(Channel_impl<T> &c) //!< append channel to the set. there is no way to remove a channel.
+    {
+        return append(c.get_request());
+    }
 
-  int start();                  //!< collective start
-  int wait();                   //!< collective wait
+    int start(); //!< collective start
+    int wait();  //!< collective wait
 
- private:
-  int append(const MPI_Request& r); //!< implementation of adding the channel (template independent)
+  private:
+    int
+    append(const MPI_Request &r); //!< implementation of adding the channel (template independent)
 
-  std::vector<MPI_Request> m_array; //!< a collection of MPI request held in channels.
-  std::vector<MPI_Status> m_status; //!< a collection of MPI status.
-  unsigned int m_nreq;              //!< number of channels to hold.
+    std::vector<MPI_Request> m_array; //!< a collection of MPI request held in channels.
+    std::vector<MPI_Status> m_status; //!< a collection of MPI status.
+    unsigned int m_nreq;              //!< number of channels to hold.
 };
 #endif /* _CHANNEL_H_ */

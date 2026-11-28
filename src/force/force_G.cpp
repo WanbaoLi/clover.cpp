@@ -21,15 +21,13 @@
 
 #include "force/force_G_Rectangle.h"
 
-bool Force_G::init_factory()
-{
-  bool result = true;
+bool Force_G::init_factory() {
+    bool result = true;
 
-  result &= Force_G_Rectangle::register_factory();
+    result &= Force_G_Rectangle::register_factory();
 
-  return result;
+    return result;
 }
-
 
 #endif /* USE_FACTORY_AUTOREGISTER */
 

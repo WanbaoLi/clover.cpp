@@ -14,13 +14,13 @@
 #ifndef GAMMAMATRIX_INCLUDED
 #define GAMMAMATRIX_INCLUDED
 
-//#include <complex>
+// #include <complex>
 
 #include "runtime/commonParameters.h"
 
 #include "bridge_complex.h"
-//typedef std::complex<double> dcomplex;
-//typedef std::complex<int> icomplex;
+// typedef std::complex<double> dcomplex;
+// typedef std::complex<int> icomplex;
 
 //! Gamma Matrix class.
 
@@ -42,67 +42,52 @@
  [8 May 2012 S. Aoki]
  */
 class GammaMatrix {
- public:
-  static const std::string class_name;
+  public:
+    static const std::string class_name;
 
- private:
-  int m_Nd;
-  std::vector<int> m_gmindex;        // b=m_gmindex[a] if \gamma_{ab} \not=0 (SA)
-  std::vector<icomplex> m_gmval_i;   // \gamma_{ab} in complex<int> (SA)
-  std::vector<dcomplex> m_gmvalue;   // \gamma_{ab} in complex<double> (SA)
-  std::vector<int> m_gmindex_c;      // =1(0) if m_gmval_i[a] is pure imaginary(real)  (SA)
-  std::vector<double> m_gmvalue_r;
-  std::vector<double> m_gmvalue_i;
+  private:
+    int m_Nd;
+    std::vector<int> m_gmindex;      // b=m_gmindex[a] if \gamma_{ab} \not=0 (SA)
+    std::vector<icomplex> m_gmval_i; // \gamma_{ab} in complex<int> (SA)
+    std::vector<dcomplex> m_gmvalue; // \gamma_{ab} in complex<double> (SA)
+    std::vector<int> m_gmindex_c;    // =1(0) if m_gmval_i[a] is pure imaginary(real)  (SA)
+    std::vector<double> m_gmvalue_r;
+    std::vector<double> m_gmvalue_i;
 
- protected:
-  Bridge::VerboseLevel m_vl;
- public:
-  GammaMatrix() : m_vl(CommonParameters::Vlevel())
-  {
-    m_Nd = CommonParameters::Nd();
-    m_gmindex.resize(m_Nd);
-    m_gmval_i.resize(m_Nd);
-    m_gmvalue.resize(m_Nd);
-    m_gmindex_c.resize(m_Nd);
-    m_gmvalue_r.resize(m_Nd);
-    m_gmvalue_i.resize(m_Nd);
-  }
+  protected:
+    Bridge::VerboseLevel m_vl;
 
-  void set(int row, int index, icomplex val_i);
+  public:
+    GammaMatrix() : m_vl(CommonParameters::Vlevel()) {
+        m_Nd = CommonParameters::Nd();
+        m_gmindex.resize(m_Nd);
+        m_gmval_i.resize(m_Nd);
+        m_gmvalue.resize(m_Nd);
+        m_gmindex_c.resize(m_Nd);
+        m_gmvalue_r.resize(m_Nd);
+        m_gmvalue_i.resize(m_Nd);
+    }
 
-  void set_values(int row);
+    void set(int row, int index, icomplex val_i);
 
-  void print();
+    void set_values(int row);
 
-  GammaMatrix mult(GammaMatrix) const;
+    void print();
 
-  GammaMatrix mult_i(GammaMatrix) const;
+    GammaMatrix mult(GammaMatrix) const;
 
-  GammaMatrix mult(int) const;
+    GammaMatrix mult_i(GammaMatrix) const;
 
-  int index(int row) const
-  {
-    return m_gmindex[row];
-  }
+    GammaMatrix mult(int) const;
 
-  dcomplex value(int row) const
-  {
-    return m_gmvalue[row];
-  }
+    int index(int row) const { return m_gmindex[row]; }
 
-  int index_c(int row) const
-  {
-    return m_gmindex_c[row];
-  }
+    dcomplex value(int row) const { return m_gmvalue[row]; }
 
-  double value_r(int row) const
-  {
-    return m_gmvalue_r[row];
-  }
+    int index_c(int row) const { return m_gmindex_c[row]; }
 
-  double value_i(int row) const
-  {
-    return m_gmvalue_i[row];
-  }
+    double value_r(int row) const { return m_gmvalue_r[row]; }
+
+    double value_i(int row) const { return m_gmvalue_i[row]; }
 };
 #endif

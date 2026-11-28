@@ -12,7 +12,6 @@
 
 #include "field/alt_impl.h"
 
-template<typename REALTYPE, Impl IMPL>
-class AField;
+template <typename REALTYPE, Impl IMPL> class AField;
 
 #endif // AFIELD_BASE_INCLUDED

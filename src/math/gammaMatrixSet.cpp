@@ -22,16 +22,14 @@
 #include "math/gammaMatrixSet_Dirac.h"
 #include "math/gammaMatrixSet_Chiral.h"
 
-bool GammaMatrixSet::init_factory()
-{
-  bool result = true;
+bool GammaMatrixSet::init_factory() {
+    bool result = true;
 
-  result &= GammaMatrixSet_Dirac::register_factory();
-  result &= GammaMatrixSet_Chiral::register_factory();
+    result &= GammaMatrixSet_Dirac::register_factory();
+    result &= GammaMatrixSet_Chiral::register_factory();
 
-  return result;
+    return result;
 }
-
 
 #endif /* USE_FACTORY_AUTOREGISTER */
 

@@ -29,10 +29,10 @@
 #include <cstdint>
 
 #if (__WORDSIZE == 64)
-typedef int64_t   long_t;
+typedef int64_t long_t;
 #elif (__WORDSIZE == 32)
 #warning 32bit environment may overflow for int variables
-typedef int32_t   long_t;
+typedef int32_t long_t;
 #else
 #error unknown environment, not 32bit nor 64bit ?
 #endif

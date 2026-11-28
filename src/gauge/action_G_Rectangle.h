@@ -31,93 +31,71 @@ using Bridge::vout;
     YAML is implemented.           [14 Nov 2012 Y.Namekawa]
  */
 
+class Action_G_Rectangle : public Action {
+  public:
+    static const std::string class_name;
 
-class Action_G_Rectangle : public Action
-{
- public:
-  static const std::string class_name;
+  private:
+    Bridge::VerboseLevel m_vl;
 
- private:
-  Bridge::VerboseLevel m_vl;
+    double m_beta;
+    double m_c_plaq;
+    double m_c_rect;
+    std::string m_label;
 
-  double m_beta;
-  double m_c_plaq;
-  double m_c_rect;
-  std::string m_label;
+    Field_G *m_U;
+    Staple_lex m_staple;
+    ShiftField_lex m_shift;
+    Force_G *m_force_G;
 
-  Field_G *m_U;
-  Staple_lex m_staple;
-  ShiftField_lex m_shift;
-  Force_G *m_force_G;
+  public:
+    Action_G_Rectangle() : m_vl(CommonParameters::Vlevel()) {
+        m_force_G = Force_G::New("Force_G_Rectangle");
+    }
 
- public:
-  Action_G_Rectangle()
-    : m_vl(CommonParameters::Vlevel())
-  {
-    m_force_G = Force_G::New("Force_G_Rectangle");
-  }
+    Action_G_Rectangle(const Parameters &params) : m_vl(CommonParameters::Vlevel()) {
+        // m_force_G = Force_G::New("Force_G_Rectangle");
+        m_force_G = new Force_G_Rectangle(params);
+        set_parameters(params);
+    }
 
-  Action_G_Rectangle(const Parameters& params)
-    : m_vl(CommonParameters::Vlevel())
-  {
-    // m_force_G = Force_G::New("Force_G_Rectangle");
-    m_force_G = new Force_G_Rectangle(params);
-    set_parameters(params);
-  }
+    ~Action_G_Rectangle() { delete m_force_G; }
 
-  ~Action_G_Rectangle()
-  {
-    delete m_force_G;
-  }
+    void set_parameters(const Parameters &params);
+    void set_parameters(const double beta, const double c_plaq, const double c_rect);
 
-  void set_parameters(const Parameters& params);
-  void set_parameters(const double beta,
-                      const double c_plaq, const double c_rect);
+    void get_parameters(Parameters &params) const;
 
-  void get_parameters(Parameters& params) const;
+    void set_label(const std::string label) {
+        m_label = label;
+        vout.detailed(m_vl, "  label: %s\n", m_label.c_str());
+    }
 
-  void set_label(const std::string label)
-  {
-    m_label = label;
-    vout.detailed(m_vl, "  label: %s\n", m_label.c_str());
-  }
+    std::string get_label() { return m_label; }
 
-  std::string get_label()
-  {
-    return m_label;
-  }
+    void set_config(Field *U) { m_U = (Field_G *)U; }
 
-  void set_config(Field *U)
-  {
-    m_U = (Field_G *)U;
-  }
+    double langevin(RandomNumbers *);
 
-  double langevin(RandomNumbers *);
+    double calcH();
 
-  double calcH();
-
-  void force(Field&);
+    void force(Field &);
 
 #ifdef USE_FACTORY
- private:
-  static Action *create_object()
-  {
-    return new Action_G_Rectangle();
-  }
+  private:
+    static Action *create_object() { return new Action_G_Rectangle(); }
 
-  static Action *create_object_with_params(const Parameters& params)
-  {
-    return new Action_G_Rectangle(params);
-  }
+    static Action *create_object_with_params(const Parameters &params) {
+        return new Action_G_Rectangle(params);
+    }
 
- public:
-  static bool register_factory()
-  {
-    bool init = true;
-    init &= Action::Factory::Register("Action_G_Rectangle", create_object);
-    init &= Action::Factory_params::Register("Action_G_Rectangle", create_object_with_params);
-    return init;
-  }
+  public:
+    static bool register_factory() {
+        bool init = true;
+        init &= Action::Factory::Register("Action_G_Rectangle", create_object);
+        init &= Action::Factory_params::Register("Action_G_Rectangle", create_object_with_params);
+        return init;
+    }
 #endif
 };
 #endif

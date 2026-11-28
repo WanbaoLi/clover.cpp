@@ -43,77 +43,67 @@ using Bridge::vout;
                                           [23 Jul 2012 H.Matsufuru]
  */
 
-class RandomNumbers_Mseries : public RandomNumbers
-{
-  //  static const double Fnorm = 4.656612870908988e-10;
-  static const double Fnorm;  //!< initialized in .cpp file.
+class RandomNumbers_Mseries : public RandomNumbers {
+    //  static const double Fnorm = 4.656612870908988e-10;
+    static const double Fnorm; //!< initialized in .cpp file.
 
- public:
-  static const std::string class_name;
+  public:
+    static const std::string class_name;
 
- private:
-  // static const int Np = 521, Nq = 32;
-  static constexpr int Np = 521;
-  static constexpr int Nq = 32;
-  int w[Np];
-  int jr, kr;
+  private:
+    // static const int Np = 521, Nq = 32;
+    static constexpr int Np = 521;
+    static constexpr int Nq = 32;
+    int w[Np];
+    int jr, kr;
 
-  double sq2r;
-  double pi, pi2;
+    double sq2r;
+    double pi, pi2;
 
- public:
-  RandomNumbers_Mseries(const int ndelay)
-  {
-    initset(ndelay);
-  }
+  public:
+    RandomNumbers_Mseries(const int ndelay) { initset(ndelay); }
 
-  RandomNumbers_Mseries(const std::string& filename)
-  {
-    read_file(filename);
-  }
+    RandomNumbers_Mseries(const std::string &filename) { read_file(filename); }
 
-  double get()
-  {
-    w[jr] = w[jr] ^ w[kr];
-    double rw = w[jr] * Fnorm;
-    jr = jr + 1;
-    if (jr >= Np) jr = jr - Np;
-    kr = kr + 1;
-    if (kr >= Np) kr = kr - Np;
-    return rw;
-  }
+    double get() {
+        w[jr] = w[jr] ^ w[kr];
+        double rw = w[jr] * Fnorm;
+        jr = jr + 1;
+        if (jr >= Np)
+            jr = jr - Np;
+        kr = kr + 1;
+        if (kr >= Np)
+            kr = kr - Np;
+        return rw;
+    }
 
-  void write_file(const std::string&);
-  void read_file(const std::string&);
+    void write_file(const std::string &);
+    void read_file(const std::string &);
 
-  void reset(unsigned long seed);
+    void reset(unsigned long seed);
 
- private:
+  private:
+    void initset(const int ndelay);
 
-  void initset(const int ndelay);
-
-  void delay3(const int ndelay);
+    void delay3(const int ndelay);
 
 #ifdef USE_FACTORY
- private:
-  static RandomNumbers *create_object_with_int(const int& iseed)
-  {
-    return new RandomNumbers_Mseries(iseed);
-  }
+  private:
+    static RandomNumbers *create_object_with_int(const int &iseed) {
+        return new RandomNumbers_Mseries(iseed);
+    }
 
-  static RandomNumbers *create_object_with_file(const std::string& filename)
-  {
-    return new RandomNumbers_Mseries(filename);
-  }
+    static RandomNumbers *create_object_with_file(const std::string &filename) {
+        return new RandomNumbers_Mseries(filename);
+    }
 
- public:
-  static bool register_factory()
-  {
-    bool init1 = RandomNumbers::Factory_int::Register("Mseries", create_object_with_int);
-    bool init2 = RandomNumbers::Factory_file::Register("Mseries", create_object_with_file);
+  public:
+    static bool register_factory() {
+        bool init1 = RandomNumbers::Factory_int::Register("Mseries", create_object_with_int);
+        bool init2 = RandomNumbers::Factory_file::Register("Mseries", create_object_with_file);
 
-    return init1 && init2;
-  }
+        return init1 && init2;
+    }
 #endif
 };
 #endif

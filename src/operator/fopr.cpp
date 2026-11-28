@@ -23,21 +23,15 @@
 
 #include "operator/fopr_Clover.h"
 
-template<>
-bool Fopr::init_factory()
-{
-  return Fopr_Clover::register_factory();
-}
+template <> bool Fopr::init_factory() { return Fopr_Clover::register_factory(); }
 
 #endif /* USE_FACTORY_AUTOREGISTER */
 
 #endif /* USE_FACTORY */
 
 // explicit instanciation.
-template<>
-const std::string AFopr<Field>::class_name = "Fopr";
+template <> const std::string AFopr<Field>::class_name = "Fopr";
 template class AFopr<Field>;
 
-template<>
-const std::string AFopr_eo<Field>::class_name = "Fopr_eo";
+template <> const std::string AFopr_eo<Field>::class_name = "Fopr_eo";
 template class AFopr_eo<Field>;

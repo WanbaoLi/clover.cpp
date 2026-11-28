@@ -16,39 +16,31 @@
 
 #include "math/gammaMatrixSet.h"
 
-
 //! Set of Gamma Matrix: Dirac representation.
 
 /*!
                                         [4 Feb 2012 H.Matsufuru]
  */
 class GammaMatrixSet_Dirac : public GammaMatrixSet {
- public:
-  static const std::string class_name;
+  public:
+    static const std::string class_name;
 
- public:
-  GammaMatrixSet_Dirac()
-  {
-    init_GM();
-  }
+  public:
+    GammaMatrixSet_Dirac() { init_GM(); }
 
-  void print();
+    void print();
 
- private:
-  void init_GM();
+  private:
+    void init_GM();
 
 #ifdef USE_FACTORY
- private:
-  static GammaMatrixSet *create_object()
-  {
-    return new GammaMatrixSet_Dirac();
-  }
+  private:
+    static GammaMatrixSet *create_object() { return new GammaMatrixSet_Dirac(); }
 
- public:
-  static bool register_factory()
-  {
-    return GammaMatrixSet::Factory::Register("Dirac", create_object);
-  }
+  public:
+    static bool register_factory() {
+        return GammaMatrixSet::Factory::Register("Dirac", create_object);
+    }
 #endif
 };
 #endif

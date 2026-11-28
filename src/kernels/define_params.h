@@ -15,11 +15,10 @@
 #include "kernels/define_params_SU3.h"
 #endif
 
-//#define USE_QXSLIB  // now this macro is defined in Makefile
+// #define USE_QXSLIB  // now this macro is defined in Makefile
 
-//#define USE_QXSLIB  // comment out if QXS library is not used.
+// #define USE_QXSLIB  // comment out if QXS library is not used.
 
-//#define USE_BENCHMARK  // if BridgeQXS library separately complied
+// #define USE_BENCHMARK  // if BridgeQXS library separately complied
 
 #endif
-//============================================================END=====

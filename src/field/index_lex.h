@@ -11,7 +11,6 @@
         @version $LastChangedRevision: 2314 $
 */
 
-
 #ifndef INDEX_LEX_INCLUDED
 #define INDEX_LEX_INCLUDED
 
@@ -32,30 +31,24 @@
                                        [26 May 2012 H.Matsufuru]
 */
 class Index_lex {
- protected:
-  int m_Nx, m_Ny, m_Nz, m_Nt;
-  Bridge::VerboseLevel m_vl;
+  protected:
+    int m_Nx, m_Ny, m_Nz, m_Nt;
+    Bridge::VerboseLevel m_vl;
 
- public:
-  Index_lex() :
-    m_Nx(CommonParameters::Nx()),
-    m_Ny(CommonParameters::Ny()),
-    m_Nz(CommonParameters::Nz()),
-    m_Nt(CommonParameters::Nt()),
-    m_vl(CommonParameters::Vlevel()) { }
+  public:
+    Index_lex()
+        : m_Nx(CommonParameters::Nx()), m_Ny(CommonParameters::Ny()), m_Nz(CommonParameters::Nz()),
+          m_Nt(CommonParameters::Nt()), m_vl(CommonParameters::Vlevel()) {}
 
-  Index_lex(const int Nx, const int Ny, const int Nz, const int Nt)
-  {
-    m_Nx = Nx;
-    m_Ny = Ny;
-    m_Nz = Nz;
-    m_Nt = Nt;
-  }
+    Index_lex(const int Nx, const int Ny, const int Nz, const int Nt) {
+        m_Nx = Nx;
+        m_Ny = Ny;
+        m_Nz = Nz;
+        m_Nt = Nt;
+    }
 
-  int site(const int& x, const int& y, const int& z, const int& t)
-  const
-  {
-    return x + m_Nx * (y + m_Ny * (z + m_Nz * t));
-  }
+    int site(const int &x, const int &y, const int &z, const int &t) const {
+        return x + m_Nx * (y + m_Ny * (z + m_Nz * t));
+    }
 };
 #endif

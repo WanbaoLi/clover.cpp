@@ -45,175 +45,236 @@ class Channel;
 */
 
 // forward declaration
-//class Channel;
+// class Channel;
 
 class Communicator {
- public:
-  //! initialize communicator
+  public:
+    //! initialize communicator
 
-  /**
-     initialize communicator.
-     @param pargc pointer to argc passed from main function.
-     @param pargv pointer to argv passed from main function.
+    /**
+       initialize communicator.
+       @param pargc pointer to argc passed from main function.
+       @param pargv pointer to argv passed from main function.
 
-     they would further be passed to communication library
-     for hints to machine-dependent configurations.
-  */
-  static int init(int *pargc, char ***pargv);
+       they would further be passed to communication library
+       for hints to machine-dependent configurations.
+    */
+    static int init(int *pargc, char ***pargv);
 
-  //! finalize communicator
+    //! finalize communicator
 
-  /**
-     finalize communicator.
-     terminates communication environment.
-  */
-  static int finalize();
+    /**
+       finalize communicator.
+       terminates communication environment.
+    */
+    static int finalize();
 
-  //! terminate communicator
+    //! terminate communicator
 
-  /**
-     terminate communicator immediately
-     at some erroneous situations.
-  */
-  static void abort();
+    /**
+       terminate communicator immediately
+       at some erroneous situations.
+    */
+    static void abort();
 
-  //! setup communicator
+    //! setup communicator
 
-  /**
-     setup communicator environment such as logical layout.
-     called after the parameters are obtained.
-     @param ninstance specifies multiplicity of trivial parallelism.
-     (expects 1 at present).
-   */
-  static int setup(int ninstance = 1);
+    /**
+       setup communicator environment such as logical layout.
+       called after the parameters are obtained.
+       @param ninstance specifies multiplicity of trivial parallelism.
+       (expects 1 at present).
+     */
+    static int setup(int ninstance = 1);
 
-  /**
-     setup communicator environment with lattice size and
-     (hint of) grid size provided.
-     @param grid_size may be incomplete, in that case it is
-     determined from the total number of processes and the
-     lattice size and overwritten.
-   */
+    /**
+       setup communicator environment with lattice size and
+       (hint of) grid size provided.
+       @param grid_size may be incomplete, in that case it is
+       determined from the total number of processes and the
+       lattice size and overwritten.
+     */
 
-  static int setup(const std::vector<int>& lattice_size,
-                   std::vector<int>& grid_size,
-                   int ninstance = 1);
+    static int setup(const std::vector<int> &lattice_size, std::vector<int> &grid_size,
+                     int ninstance = 1);
 
-// info about rank
-  static bool is_primary();        //!< check if the present node is primary in small communicator.
-  static bool is_primary_master(); //!< check if the present node is primary in global communicator.
+    // info about rank
+    static bool is_primary(); //!< check if the present node is primary in small communicator.
+    static bool
+    is_primary_master(); //!< check if the present node is primary in global communicator.
 
-  static int self();               //!< rank within small world.
+    static int self(); //!< rank within small world.
 
-  static int nodeid() { return self(); }  //!< alternative name for self().
-  static int size();   //!< size of small world.
-
-#ifdef ENABLE_MULTI_INSTANCE
-  static int self_global(); //!< rank within global communicator.
-  static int world_id();    //!< id for the current small world.
-#endif
-
-// layout
-  static int ipe(const int dir);                          //!< logical coordinate of current proc.
-  static int npe(const int dir);                          //!< logical grid extent
-
-  static int grid_rank(int *rank, const int *grid_coord); //!< find rank number from grid coordinate.
-  static int grid_coord(int *grid_coord, const int rank); //!< find grid coordinate from rank number.
-  static int grid_dims(int *grid_dims);                   //!< find grid dimensions.
-
-// synchronize
-  static int sync();   //!< synchronize within small world.
-
-// synchronize (w/o busy wait)
-  static int sync_usleep();   //!< synchronize within small world. (slow but no busy wait)
+    static int nodeid() { return self(); } //!< alternative name for self().
+    static int size();                     //!< size of small world.
 
 #ifdef ENABLE_MULTI_INSTANCE
-  static int sync_global();   //!< synchronize all processes.
+    static int self_global(); //!< rank within global communicator.
+    static int world_id();    //!< id for the current small world.
 #endif
 
-// data transfer
-  static int broadcast(int count, dcomplex *data, int sender);                                            //!< broadcast array of dcomplex from sender.
-  static int broadcast(int count, double *data, int sender);                                              //!< broadcast array of double from sender.
-  static int broadcast(int count, float *data, int sender);                                               //!< broadcast array of float from sender.
-  static int broadcast(int count, int *data, int sender);                                                 //!< broadcast array of integer from sender.
-  static int broadcast(int count, string& data, int sender);                                              //!< broadcast a string from sender. count is insignificant.
+    // layout
+    static int ipe(const int dir); //!< logical coordinate of current proc.
+    static int npe(const int dir); //!< logical grid extent
 
-  static int exchange(int count, dcomplex *recv_buf, dcomplex *send_buf, int idir, int ipm, int tag);     //!< receive array of dcomplex from upstream specified by idir and ipm, and send array to downstream.
-  static int exchange(int count, double *recv_buf, double *send_buf, int idir, int ipm, int tag);         //!< receive array of double from upstream specified by idir and ipm, and send array to downstream.
-  static int exchange(int count, float *recv_buf, float *send_buf, int idir, int ipm, int tag);           //!< receive array of float from upstream specified by idir and ipm, and send array to downstream.
-  static int exchange(int count, int *recv_buf, int *send_buf, int idir, int ipm, int tag);               //!< receive array of int from upstream specified by idir and ipm, and send array to downstream.
+    static int grid_rank(int *rank,
+                         const int *grid_coord); //!< find rank number from grid coordinate.
+    static int grid_coord(int *grid_coord,
+                          const int rank); //!< find grid coordinate from rank number.
+    static int grid_dims(int *grid_dims);  //!< find grid dimensions.
 
-  static int send_1to1(int count, dcomplex *recv_buf, dcomplex *send_buf, int p_to, int p_from, int tag); //!< send array of dcomplex from rank p_from to rank p_to. communication distinguished by tag.
-  static int send_1to1(int count, double *recv_buf, double *send_buf, int p_to, int p_from, int tag);     //!< send array of double from rank p_from to rank p_to. communication distinguished by tag.
-  static int send_1to1(int count, float *recv_buf, float *send_buf, int p_to, int p_from, int tag);       //!< send array of float from rank p_from to rank p_to. communication distinguished by tag.
-  static int send_1to1(int count, int *recv_buf, int *send_buf, int p_to, int p_from, int tag);           //!< send array of int from rank p_from to rank p_to. communication distinguished by tag.
+    // synchronize
+    static int sync(); //!< synchronize within small world.
 
-  static int reduce_sum(int count, dcomplex *recv_buf, dcomplex *send_buf, int pattern = 0);              //!< make a global sum of an array of dcomplex over the communicator. pattern specifies the dimensions to be reduced.
-  static int reduce_sum(int count, double *recv_buf, double *send_buf, int pattern     = 0);              //!< make a global sum of an array of double over the communicator. pattern specifies the dimensions to be reduced.
-  static int reduce_sum(int count, float *recv_buf, float *send_buf, int pattern       = 0);              //!< make a global sum of an array of float over the communicator. pattern specifies the dimensions to be reduced.
-  static int reduce_sum(int count, int *recv_buf, int *send_buf, int pattern           = 0);              //!< make a global sum of an array of int over the communicator. pattern specifies the dimensions to be reduced.
+    // synchronize (w/o busy wait)
+    static int sync_usleep(); //!< synchronize within small world. (slow but no busy wait)
 
-  static int reduce_max(int count, double *recv_buf, double *send_buf, int pattern = 0);                  //!< find a global maximum of an array of double over the communicator. pattern specifies the dimensions to be reduced.
-  static int reduce_max(int count, float *recv_buf, float *send_buf, int pattern   = 0);                  //!< find a global maximum of an array of float over the communicator. pattern specifies the dimensions to be reduced.
-  static int reduce_max(int count, int *recv_buf, int *send_buf, int pattern       = 0);                  //!< find a global maximum of an array of int over the communicator. pattern specifies the dimensions to be reduced.
+#ifdef ENABLE_MULTI_INSTANCE
+    static int sync_global(); //!< synchronize all processes.
+#endif
 
-  static int reduce_min(int count, double *recv_buf, double *send_buf, int pattern = 0);                  //!< find a global minimum of an array of double over the communicator. pattern specifies the dimensions to be reduced.
-  static int reduce_min(int count, float *recv_buf, float *send_buf, int pattern   = 0);                  //!< find a global minimum of an array of float over the communicator. pattern specifies the dimensions to be reduced.
-  static int reduce_min(int count, int *recv_buf, int *send_buf, int pattern       = 0);                  //!< find a global minimum of an array of int over the communicator. pattern specifies the dimensions to be reduced.
+    // data transfer
+    static int broadcast(int count, dcomplex *data,
+                         int sender); //!< broadcast array of dcomplex from sender.
+    static int broadcast(int count, double *data,
+                         int sender); //!< broadcast array of double from sender.
+    static int broadcast(int count, float *data,
+                         int sender); //!< broadcast array of float from sender.
+    static int broadcast(int count, int *data,
+                         int sender); //!< broadcast array of integer from sender.
+    static int broadcast(int count, string &data,
+                         int sender); //!< broadcast a string from sender. count is insignificant.
 
-  static dcomplex reduce_sum(dcomplex);                                                                   //!< alternative interface to reduce_sum(). returns the global sum of a dcomplex over the whole communicator.
-  //- NB. no reduce_{max,min} for dcomplex
-  // static dcomplex reduce_max(dcomplex);
-  // static dcomplex reduce_min(dcomplex);
+    static int exchange(int count, dcomplex *recv_buf, dcomplex *send_buf, int idir, int ipm,
+                        int tag); //!< receive array of dcomplex from upstream specified by idir and
+                                  //!< ipm, and send array to downstream.
+    static int exchange(int count, double *recv_buf, double *send_buf, int idir, int ipm,
+                        int tag); //!< receive array of double from upstream specified by idir and
+                                  //!< ipm, and send array to downstream.
+    static int exchange(int count, float *recv_buf, float *send_buf, int idir, int ipm,
+                        int tag); //!< receive array of float from upstream specified by idir and
+                                  //!< ipm, and send array to downstream.
+    static int exchange(int count, int *recv_buf, int *send_buf, int idir, int ipm,
+                        int tag); //!< receive array of int from upstream specified by idir and ipm,
+                                  //!< and send array to downstream.
 
-  static double reduce_sum(double);                                                                   //!< alternative interface to reduce_sum(). returns the global sum of a double over the whole communicator.
-  static double reduce_max(double);                                                                   //!< alternative interface to reduce_max(). returns the global sum of a double over the whole communicator.
-  static double reduce_min(double);                                                                   //!< alternative interface to reduce_min(). returns the global sum of a double over the whole communicator.
+    static int send_1to1(int count, dcomplex *recv_buf, dcomplex *send_buf, int p_to, int p_from,
+                         int tag); //!< send array of dcomplex from rank p_from to rank p_to.
+                                   //!< communication distinguished by tag.
+    static int send_1to1(int count, double *recv_buf, double *send_buf, int p_to, int p_from,
+                         int tag); //!< send array of double from rank p_from to rank p_to.
+                                   //!< communication distinguished by tag.
+    static int send_1to1(int count, float *recv_buf, float *send_buf, int p_to, int p_from,
+                         int tag); //!< send array of float from rank p_from to rank p_to.
+                                   //!< communication distinguished by tag.
+    static int send_1to1(int count, int *recv_buf, int *send_buf, int p_to, int p_from,
+                         int tag); //!< send array of int from rank p_from to rank p_to.
+                                   //!< communication distinguished by tag.
 
-  static float reduce_sum(float);                                                                     //!< alternative interface to reduce_sum(). returns the global sum of a float over the whole communicator.
-  static float reduce_max(float);                                                                     //!< alternative interface to reduce_max(). returns the global sum of a float over the whole communicator.
-  static float reduce_min(float);                                                                     //!< alternative interface to reduce_min(). returns the global sum of a float over the whole communicator.
+    static int
+    reduce_sum(int count, dcomplex *recv_buf, dcomplex *send_buf,
+               int pattern = 0); //!< make a global sum of an array of dcomplex over the
+                                 //!< communicator. pattern specifies the dimensions to be reduced.
+    static int
+    reduce_sum(int count, double *recv_buf, double *send_buf,
+               int pattern = 0); //!< make a global sum of an array of double over the communicator.
+                                 //!< pattern specifies the dimensions to be reduced.
+    static int
+    reduce_sum(int count, float *recv_buf, float *send_buf,
+               int pattern = 0); //!< make a global sum of an array of float over the communicator.
+                                 //!< pattern specifies the dimensions to be reduced.
+    static int
+    reduce_sum(int count, int *recv_buf, int *send_buf,
+               int pattern = 0); //!< make a global sum of an array of int over the communicator.
+                                 //!< pattern specifies the dimensions to be reduced.
 
-  static double get_time();                                                                           //!< obtain a wall-clock time.
+    static int
+    reduce_max(int count, double *recv_buf, double *send_buf,
+               int pattern = 0); //!< find a global maximum of an array of double over the
+                                 //!< communicator. pattern specifies the dimensions to be reduced.
+    static int
+    reduce_max(int count, float *recv_buf, float *send_buf,
+               int pattern = 0); //!< find a global maximum of an array of float over the
+                                 //!< communicator. pattern specifies the dimensions to be reduced.
+    static int
+    reduce_max(int count, int *recv_buf, int *send_buf,
+               int pattern = 0); //!< find a global maximum of an array of int over the
+                                 //!< communicator. pattern specifies the dimensions to be reduced.
 
-  // async communication
-  static Channel *send_init(int count, int idir, int ipm);
-  static Channel *recv_init(int count, int idir, int ipm);
+    static int
+    reduce_min(int count, double *recv_buf, double *send_buf,
+               int pattern = 0); //!< find a global minimum of an array of double over the
+                                 //!< communicator. pattern specifies the dimensions to be reduced.
+    static int
+    reduce_min(int count, float *recv_buf, float *send_buf,
+               int pattern = 0); //!< find a global minimum of an array of float over the
+                                 //!< communicator. pattern specifies the dimensions to be reduced.
+    static int
+    reduce_min(int count, int *recv_buf, int *send_buf,
+               int pattern = 0); //!< find a global minimum of an array of int over the
+                                 //!< communicator. pattern specifies the dimensions to be reduced.
 
-  // async communication with given buffer [2017.09.02 H.Matsufuru]
-  static Channel *send_init(int count, int idir, int ipm, void *buf);
-  static Channel *recv_init(int count, int idir, int ipm, void *buf);
+    static dcomplex reduce_sum(dcomplex); //!< alternative interface to reduce_sum(). returns the
+                                          //!< global sum of a dcomplex over the whole communicator.
+    //- NB. no reduce_{max,min} for dcomplex
+    // static dcomplex reduce_max(dcomplex);
+    // static dcomplex reduce_min(dcomplex);
 
-// debug
-  static int status();
+    static double reduce_sum(double); //!< alternative interface to reduce_sum(). returns the global
+                                      //!< sum of a double over the whole communicator.
+    static double reduce_max(double); //!< alternative interface to reduce_max(). returns the global
+                                      //!< sum of a double over the whole communicator.
+    static double reduce_min(double); //!< alternative interface to reduce_min(). returns the global
+                                      //!< sum of a double over the whole communicator.
 
-//! base case
+    static float reduce_sum(float); //!< alternative interface to reduce_sum(). returns the global
+                                    //!< sum of a float over the whole communicator.
+    static float reduce_max(float); //!< alternative interface to reduce_max(). returns the global
+                                    //!< sum of a float over the whole communicator.
+    static float reduce_min(float); //!< alternative interface to reduce_min(). returns the global
+                                    //!< sum of a float over the whole communicator.
 
-  /**
-     this class defines base case for data exchange that are specified
-     by plain streams of bytes of size.
-   */
-  class Base {
-   public:
-    static int broadcast(size_t size, void *data, int sender);
-    static int exchange(size_t size, void *recv_buf, void *send_buf, int idir, int ipm, int tag);
+    static double get_time(); //!< obtain a wall-clock time.
 
-    static int send_1to1(size_t size, void *recv_buf, void *send_buf, int send_to, int recv_from, int tag);
-  };
+    // async communication
+    static Channel *send_init(int count, int idir, int ipm);
+    static Channel *recv_init(int count, int idir, int ipm);
 
- private:
+    // async communication with given buffer [2017.09.02 H.Matsufuru]
+    static Channel *send_init(int count, int idir, int ipm, void *buf);
+    static Channel *recv_init(int count, int idir, int ipm, void *buf);
 
-//! no instance at all
+    // debug
+    static int status();
 
-/**
-   communicator class is not indented to be instantiated.
-   constructor, copy constroctor, assignment operator, and destructor
-   are defined as private.
-*/
-  Communicator() {}
-  Communicator(const Communicator&) {}
-  Communicator& operator=(const Communicator&);
+    //! base case
 
-  ~Communicator() {}
+    /**
+       this class defines base case for data exchange that are specified
+       by plain streams of bytes of size.
+     */
+    class Base {
+      public:
+        static int broadcast(size_t size, void *data, int sender);
+        static int exchange(size_t size, void *recv_buf, void *send_buf, int idir, int ipm,
+                            int tag);
+
+        static int send_1to1(size_t size, void *recv_buf, void *send_buf, int send_to,
+                             int recv_from, int tag);
+    };
+
+  private:
+    //! no instance at all
+
+    /**
+       communicator class is not indented to be instantiated.
+       constructor, copy constroctor, assignment operator, and destructor
+       are defined as private.
+    */
+    Communicator() {}
+    Communicator(const Communicator &) {}
+    Communicator &operator=(const Communicator &);
+
+    ~Communicator() {}
 };
 #endif /* COMMUNICATOR_INCLUDED */

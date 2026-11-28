@@ -31,9 +31,9 @@
 #include <complex>
 using std::abs;
 
-typedef std::complex<int>      icomplex;
-typedef std::complex<float>    fcomplex;
-typedef std::complex<double>   dcomplex;
+typedef std::complex<int> icomplex;
+typedef std::complex<float> fcomplex;
+typedef std::complex<double> dcomplex;
 // typedef std::complex<long double> lcomplex;
 
 inline icomplex cmplx(const int r, const int i) { return icomplex(r, i); }
@@ -48,73 +48,57 @@ inline dcomplex cmplx(const double r, const double i) { return dcomplex(r, i); }
 #include <complex.h>
 
 class icomplex {
- public:
-  icomplex() : m_r(0), m_i(0) {}
-  icomplex(const int r, const int i = 0) : m_r(r), m_i(i) {}
-  icomplex(const icomplex& rhs) : m_r(rhs.m_r), m_i(rhs.m_i) {}
-  ~icomplex() {}
+  public:
+    icomplex() : m_r(0), m_i(0) {}
+    icomplex(const int r, const int i = 0) : m_r(r), m_i(i) {}
+    icomplex(const icomplex &rhs) : m_r(rhs.m_r), m_i(rhs.m_i) {}
+    ~icomplex() {}
 
-  icomplex& operator=(const icomplex& rhs)
-  {
-    m_r = rhs.m_r;
-    m_i = rhs.m_i;
-    return *this;
-  }
+    icomplex &operator=(const icomplex &rhs) {
+        m_r = rhs.m_r;
+        m_i = rhs.m_i;
+        return *this;
+    }
 
-  icomplex& operator*=(const icomplex& rhs)
-  {
-    double re = m_r;
-    double im = m_i;
+    icomplex &operator*=(const icomplex &rhs) {
+        double re = m_r;
+        double im = m_i;
 
-    m_r = re * rhs.m_r - im * rhs.m_i;
-    m_i = re * rhs.m_i + im * rhs.m_r;
-    return *this;
-  }
+        m_r = re * rhs.m_r - im * rhs.m_i;
+        m_i = re * rhs.m_i + im * rhs.m_r;
+        return *this;
+    }
 
-  friend icomplex operator*(const icomplex& lhs, const icomplex& rhs)
-  {
-    return icomplex(lhs.m_r * rhs.m_r - lhs.m_i * rhs.m_i,
-                    lhs.m_r * rhs.m_i + lhs.m_i * rhs.m_r);
-  }
+    friend icomplex operator*(const icomplex &lhs, const icomplex &rhs) {
+        return icomplex(lhs.m_r * rhs.m_r - lhs.m_i * rhs.m_i,
+                        lhs.m_r * rhs.m_i + lhs.m_i * rhs.m_r);
+    }
 
-  friend int real(const icomplex& z) { return z.m_r; }
-  friend int imag(const icomplex& z) { return z.m_i; }
+    friend int real(const icomplex &z) { return z.m_r; }
+    friend int imag(const icomplex &z) { return z.m_i; }
 
- private:
-  int m_r;
-  int m_i;
+  private:
+    int m_r;
+    int m_i;
 };
 
-inline icomplex cmplx(const int real, const int imag)
-{
-  return icomplex(real, imag);
-}
+inline icomplex cmplx(const int real, const int imag) { return icomplex(real, imag); }
 
+typedef float _Complex fcomplex;
+typedef double _Complex dcomplex;
+// typedef long double _Complex lcomplex;
 
-typedef float _Complex    fcomplex;
-typedef double _Complex   dcomplex;
-//typedef long double _Complex lcomplex;
+inline float real(const fcomplex &z) { return crealf(z); }
+inline float imag(const fcomplex &z) { return cimagf(z); }
+inline float abs(const fcomplex &z) { return cabsf(z); }
+inline fcomplex cmplx(const float real, const float imag) { return real + imag * _Complex_I; }
 
-inline float real(const fcomplex& z) { return crealf(z); }
-inline float imag(const fcomplex& z) { return cimagf(z); }
-inline float abs(const fcomplex& z) { return cabsf(z); }
-inline fcomplex cmplx(const float real, const float imag)
-{
-  return real + imag * _Complex_I;
-}
+inline double real(const dcomplex &z) { return creal(z); }
+inline double imag(const dcomplex &z) { return cimag(z); }
+inline double abs(const dcomplex &z) { return cabs(z); }
+inline dcomplex cmplx(const double real, const double imag) { return real + imag * _Complex_I; }
 
-
-inline double real(const dcomplex& z) { return creal(z); }
-inline double imag(const dcomplex& z) { return cimag(z); }
-inline double abs(const dcomplex& z) { return cabs(z); }
-inline dcomplex cmplx(const double real, const double imag)
-{
-  return real + imag * _Complex_I;
-}
-
-
-inline dcomplex sqrt(const dcomplex& z) { return csqrt(z); }
-
+inline dcomplex sqrt(const dcomplex &z) { return csqrt(z); }
 
 /*
 inline long double real(const lcomplex& z) { return creall(z); }

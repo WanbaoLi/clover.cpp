@@ -12,18 +12,16 @@
 
 #ifdef USE_FACTORY_AUTOREGISTER
 namespace {
-  bool init = Fopr_Smeared::register_factory();
+bool init = Fopr_Smeared::register_factory();
 }
 #endif
 
-//const std::string Fopr_Smeared::class_name = "Fopr_Smeared";
-template<>
-const std::string AFopr_Smeared<Field>::class_name = "Fopr_Smeared";
+// const std::string Fopr_Smeared::class_name = "Fopr_Smeared";
+template <> const std::string AFopr_Smeared<Field>::class_name = "Fopr_Smeared";
 
 template class AFopr_Smeared<Field>;
 
 /*
-//====================================================================
 void Fopr_Smeared::set_parameters(const Parameters& params)
 {
   std::string vlevel;
@@ -33,14 +31,12 @@ void Fopr_Smeared::set_parameters(const Parameters& params)
 }
 
 
-//====================================================================
 void Fopr_Smeared::get_parameters(Parameters& params) const
 {
   params.set_string("verbose_level", vout.get_verbose_level(m_vl));
 }
 
 
-//====================================================================
 void Fopr_Smeared::set_config(Field *U)
 {
   m_dr_smear->set_config(U);
@@ -52,7 +48,6 @@ void Fopr_Smeared::set_config(Field *U)
 }
 
 
-//====================================================================
 double Fopr_Smeared::flop_count()
 {
   //- Counting of floating point operations in giga unit.
@@ -67,7 +62,4 @@ double Fopr_Smeared::flop_count()
 }
 
 
-//====================================================================
 */
-
-//============================================================END=====
