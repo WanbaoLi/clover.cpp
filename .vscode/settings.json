@@ -2,6 +2,18 @@
   "editor.detectIndentation": false,
   "editor.insertSpaces": true,
   "editor.tabSize": 4,
+  "editor.indentSize": 4,
+  "editor.guides.indentation": true,
+  "[c]": {
+    "editor.tabSize": 4,
+    "editor.indentSize": 4,
+    "editor.insertSpaces": true
+  },
+  "[cpp]": {
+    "editor.tabSize": 4,
+    "editor.indentSize": 4,
+    "editor.insertSpaces": true
+  },
   "C_Cpp.formatting": "clangFormat",
   "C_Cpp.clang_format_style": "file",
   "files.exclude": {

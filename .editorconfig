@@ -1,0 +1,10 @@
+root = true
+
+[*.{c,cc,cpp,h,hpp}]
+indent_style = space
+indent_size = 4
+tab_width = 4
+
+[*.py]
+indent_style = space
+indent_size = 4
