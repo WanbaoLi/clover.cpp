@@ -8,22 +8,27 @@ CMake and Ninja.
 ./build.sh
 ```
 
+On a 9755 node, the build script selects AVX-512. With ITP's Conda GCC and
+Open MPI it builds the Zen 5-tuned binaries into
+`build/epyc9755/`. The solver launcher picks that build automatically.
+
 ## cfg3000 point-source propagator
 
 From the repository root on node5001, run this command for source column 0
 (spin 0, color 0). Use a new output directory for each run.
 
 ```bash
-export PATH="/public2/software/mpi/openmpi/4.1.4/gnu/bin:$PATH"
-export OMP_NUM_THREADS=16 OMP_PLACES=cores OMP_PROC_BIND=close OMP_DYNAMIC=false
 cfg="$HOME/Configure_clover/beta6.20_mu-0.2790_ms-0.2400_L24x64/beta6.20_mu-0.2790_ms-0.2400_L24x64_cfg_3000.lime"
 
-mpirun -np 16 --map-by ppr:2:numa:PE=16 --bind-to core --mca pml ob1 --mca btl self,vader \
-  build/clover-solve --method mg --lattice 24,24,24,64 --grid 1,1,2,8 \
-  --threads 16 --gauge "$cfg" --source point --position 0,0,0,0 --rhs 0 \
+solver/run_9755.sh --method mg --lattice 24,24,24,64 --gauge "$cfg" --source point --position 0,0,0,0 --rhs 0 \
   --mass -0.279 --csw 1.160678675188 --rho 0.125 \
   --precision double --tol 1e-9 --accept 1e-9 --fields full --output build/prop-cfg3000
 ```
+
+The 9755 launcher uses one MPI rank per NUMA domain and 32 OpenMP threads
+per rank, with one thread pinned to each core and active OpenMP waiting.
+For MG on 24³×64, the default grid is 1×1×2×4 with 4×4×4×4 SAP blocks,
+16 setup vectors and four setup refinement steps for any column count.
 
 Use `--rhs all` to compute all 12 columns. Check `columns.tsv` for
 `independent_relative` and `accepted`. A successful output includes
@@ -40,19 +45,20 @@ from the Kunshan ensemble. SHA-256 is
 
 The light-quark run follows the C24P34 entry in the supplied PyQUDA input:
 24³×64, mass -0.277, Clover coefficient 1/0.951479³, one stout step at
-rho 0.125, antiperiodic time, t=0 wall source, at most 1000 outer iterations. The script uses SAP blocks 6×6×6×4,
-24 Bridge++ setup vectors, four setup refinement steps and four smoothing
-sweeps. The default outer solver is GCR. All twelve columns share one MG
+rho 0.125, antiperiodic time, t=0 wall source, at most 1000 outer iterations. The script uses SAP blocks 4×4×4×4,
+16 Bridge++ setup vectors, four refinement steps and four smoothing sweeps. The default outer solver is GCR. All twelve columns share one MG
 hierarchy. Results are under `build/mg-c24p34-gcr.*/`.
 
-The benchmark reports one and twelve columns for both precisions. Pass single
+The benchmark reports MG setup, solve, and end-to-end wall time for one and
+twelve columns at both precisions. Pass single
 or double to run one precision. The FP32 and FP64 true residual limits are 1e-6
 and 1e-9. The independent check uses FP64 in both cases. For FP32 the recursive
 stop threshold is 2.5e-7 to allow for rounding error.
 
 ## Wilson–Clover 2+1 ensemble generation
 
-The new build-tree launcher is build/bin/clover-hmc. It needs Python 3.9+
+Use `build/bin/clover-hmc`, or `build/epyc9755/bin/clover-hmc` with the
+Zen 5 build. It needs Python 3.9+
 with NumPy and uses the MPI launcher available on PATH. Set CLOVER_HMC_PYTHON
 to select an interpreter. To run one small test trajectory:
 
