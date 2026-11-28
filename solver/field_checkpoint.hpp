@@ -4,7 +4,16 @@
 #include <cstring>
 #include <string>
 
-// FIPS 180-4 SHA-256 for an already resident native rank-local field.
+// 检查点格式（clover-bicgstab-checkpoint-v1）
+//
+// 每一个未验收的源列会写一组文件：
+//   checkpoint-rhs-<rhs>.ready           manifest：参数签名 + 残差 + 各 rank 的哈希
+//   checkpoint-rhs-<rhs>-<ipe>.f64       各 rank 的解（求解器归一化，未乘 2*kappa）
+// 恢复时先比对签名（算符、质量、csw、rho、格点、网格、源），再校验每个分片的
+// SHA-256，确保读到的是同一次运行、同一份规范场的解。
+//
+// 这里内联了 FIPS 180-4 SHA-256，避免为一个小功能引入外部依赖；
+// 数据已经是本 rank 驻留的本地场，不需要额外拷贝。
 namespace clover_checkpoint {
 inline uint32_t rotate_right(uint32_t x, unsigned n) { return (x >> n) | (x << (32 - n)); }
 
@@ -89,7 +98,7 @@ inline std::string sha256(const void *data, std::size_t size) {
 #include <mpi.h>
 
 namespace clover_checkpoint {
-// Every rank has agreed to this failure through an MPI reduction.
+// 这个失败已经过 MPI 归约，所有 rank 对“要一起退出”达成一致。
 class CollectiveError : public std::runtime_error {
   public:
     using std::runtime_error::runtime_error;

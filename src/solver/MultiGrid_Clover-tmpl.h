@@ -28,7 +28,7 @@ void gramschmidt_in_block_impl(std::vector<AFIELD> &v, AFopr<AFIELD> *afopr,
 #ifdef DEBUG_GS
     {
         double norm2 = v[0].norm2();
-        vout.general("initial: n2[0]=%e\n", norm2);
+        vout.detailed("initial: n2[0]=%e\n", norm2);
     }
 #endif
 
@@ -115,7 +115,7 @@ void gramschmidt_in_block_impl(std::vector<AFIELD> &v, AFopr<AFIELD> *afopr,
 #ifdef DEBUG
     {
         double norm2 = v[0].norm2();
-        vout.general("  after Gramschmidt n2[0]=%e\n", norm2);
+        vout.detailed("  after Gramschmidt n2[0]=%e\n", norm2);
     }
 #endif
 }
@@ -239,7 +239,7 @@ void make_fine_vector_impl(AFIELD2 &fine_vector, const AFIELD1 &coarse_vector,
 template <class AFIELD>
 void set_testvectors_impl_global(std::vector<AFIELD> &testvectors, AFopr<AFIELD> *afopr,
                                  Field &vec_tmp) {
-    vout.general("using global random numbers for the initial testvectors\n");
+    vout.detailed("using global random numbers for the initial testvectors\n");
 
     typedef typename AFIELD::real_t real_t;
     int nvec = testvectors.size();
@@ -283,7 +283,7 @@ void set_testvectors_impl_global(std::vector<AFIELD> &testvectors, AFopr<AFIELD>
 template <class AFIELD>
 void set_testvectors_impl_local(std::vector<AFIELD> &testvectors, AFopr<AFIELD> *afopr,
                                 Field &vec_tmp) {
-    vout.general("using local random numbers for the initial testvectors\n");
+    vout.detailed("using local random numbers for the initial testvectors\n");
 
     typedef typename AFIELD::real_t real_t;
 
@@ -474,7 +474,7 @@ void MultiGrid_Clover<AFIELD1, AFIELD2>::set_coarse_vector(AFIELD1 &coarse_vecto
 template <class AFIELD1, class AFIELD2>
 void MultiGrid_Clover<AFIELD1, AFIELD2>::make_fine_vector(AFIELD2 &fine_vector,
                                                           const AFIELD1 &coarse_vector) const {
-    vout.general("%s: make_fine_vector is called\n", class_name.c_str());
+    vout.detailed("%s: make_fine_vector is called\n", class_name.c_str());
 
     // fine_vec
     // = coarse[ic, ch=-1, block] * P_-  testvecr[ic, block]
@@ -538,7 +538,7 @@ void MultiGrid_Clover<AFIELD1, AFIELD2>::make_fine_vector(AFIELD2 &fine_vector,
 template <class AFIELD1, class AFIELD2>
 void MultiGrid_Clover<AFIELD1, AFIELD2>::make_coarse_vector(AFIELD1 &coarse_vector,
                                                             const AFIELD2 &fine_vector) const {
-    vout.general("%s: make_coarse_vector is called\n", class_name.c_str());
+    vout.detailed("%s: make_coarse_vector is called\n", class_name.c_str());
 
     typedef typename AFIELD1::complex_t complex_t;
     typedef typename AFIELD1::real_t real_t;
@@ -588,7 +588,7 @@ template <class AFIELD1, class AFIELD2> void MultiGrid_Clover<AFIELD1, AFIELD2>:
 
 template <class AFIELD1, class AFIELD2>
 void MultiGrid_Clover<AFIELD1, AFIELD2>::gramschmidt(std::vector<AFIELD2> &vectors) const {
-    vout.general("%s: ::gramschmidt is called\n", class_name.c_str());
+    vout.detailed("%s: ::gramschmidt is called\n", class_name.c_str());
 
     gramschmidt_in_block_impl(vectors, m_afopr_fine, m_block_index, m_tmp1, m_tmp2,
                               &(m_real_array[0]), &(m_complex_array[0]));

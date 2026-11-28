@@ -994,12 +994,7 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::set_list() {
         }
         int size = tmp_list_next[th];
         m_list_boundary[th0].resize(size);
-        vout.general("hoge: setting list: th0=%d/%d, size=%d, load=%d\n", th0, nth0, size,
-                     work[th]);
         for (int i = 0; i < size; i++) {
-            vout.general("                    th0=%d/%d, i=%d site=%d\n", th0, nth0, i,
-                         tmp_list[th][i]);
-
             m_list_boundary[th0][i] = tmp_list[th][i];
         }
     }
@@ -1127,8 +1122,8 @@ void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afop
     {
         double clv2 = m_Clov.norm2();
         double u2 = m_U.norm2();
-        vout.general("%s: |m_Clov|^2 = %23.15e\n", class_name.c_str(), clv2);
-        vout.general("%s: |m_U|^2    = %23.15e\n", class_name.c_str(), u2);
+        vout.detailed("%s: |m_Clov|^2 = %23.15e\n", class_name.c_str(), clv2);
+        vout.detailed("%s: |m_U|^2    = %23.15e\n", class_name.c_str(), u2);
 
 #ifdef DEBUG
         for (int i = 0; i < 2 * num_vectors; ++i) {
@@ -1137,7 +1132,7 @@ void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afop
                 int mu = 3;
                 int idx_r = index_coarse.idx_Gr(j, i, s, mu);
                 int idx_i = index_coarse.idx_Gi(j, i, s, mu);
-                vout.general("i = %d  j = %d  %f  %f\n", i, j, m_U.cmp(idx_r), m_U.cmp(idx_i));
+                vout.detailed("i = %d  j = %d  %f  %f\n", i, j, m_U.cmp(idx_r), m_U.cmp(idx_i));
                 // m_Clov.cmp(idx_r), m_Clov.cmp(idx_i));
             }
         }

@@ -25,7 +25,7 @@ const double RandomNumbers_Mseries::Fnorm = 4.656612870908988e-10;
 void RandomNumbers_Mseries::reset(unsigned long seed) { initset((int)seed); }
 
 void RandomNumbers_Mseries::initset(const int ndelay) {
-    vout.general(m_vl, " Random number init: ndelay =%10d\n", ndelay);
+    vout.detailed(m_vl, " Random number init: ndelay =%10d\n", ndelay);
 
     int IP = Np;
     int IQ = Nq;

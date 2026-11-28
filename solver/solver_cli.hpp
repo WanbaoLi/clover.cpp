@@ -10,6 +10,9 @@
 #include <string>
 #include <vector>
 
+// 求解器的命令行选项与默认值。
+// 这里只负责“收参数”，缺省网格和算法在 select_solver_and_grid() 里补齐，
+// 几何合法性在 validate_geometry() 里检查。
 struct SolveOptions {
     bool plan_layout = false, checkpoint = false, compact_eo = false, profile_mg = false;
     bool gcr_restart_requested = false;
@@ -18,11 +21,12 @@ struct SolveOptions {
     std::vector<int> lattice, grid, position{0, 0, 0, 0}, rhs, sap_block;
     double mass = -0.279, csw = 1.160678675188, rho = 0.125;
     double tolerance = 5e-13, acceptance = 1e-12;
-    int bicg_iterations = 0, bicg_cycles = 0; // Zero selects the method-specific default.
+    int bicg_iterations = 0, bicg_cycles = 0; // 0 表示按求解方法取默认值。
     int mg_max_iters = 0, gcr_restart = 16;
     int threads = 1, vectors = 24, setup_steps = 4, smooth_steps = 4;
 };
 
+// --help 文本；新增选项时这里和 solve_options() 要同步。
 inline const char *solve_usage() {
     return "clover-solve --gauge FILE|unit --lattice X,Y,Z,T [--grid auto|PX,PY,PZ,PT] --output "
            "NEW_DIRECTORY\n"
@@ -64,6 +68,8 @@ inline std::vector<int> solve_list(const std::string &s) {
         result.push_back(solve_int(item));
     return result;
 }
+// 逐个读取 --name value；每个选项只允许出现一次，未知或重复直接报错。
+// 不带值的开关（--plan-layout/--profile-mg/--compact-eo/--checkpoint）单独处理。
 inline SolveOptions solve_options(int argc, char **argv) {
     SolveOptions o;
     const char *env = std::getenv("OMP_NUM_THREADS");
@@ -165,6 +171,7 @@ inline SolveOptions solve_options(int argc, char **argv) {
         } else
             throw std::runtime_error("unknown option: " + k);
     }
+    // 解析完再集中检查一次，避免把非法组合带进求解阶段。
     if (o.rhs.empty())
         for (int c = 0; c < 12; ++c)
             o.rhs.push_back(c);
@@ -199,7 +206,9 @@ inline std::string solve_join(const std::vector<int> &v) {
     return s.str();
 }
 
+// MPI 网格选择。只在 --plan-layout 和 select_solver_and_grid() 里用到。
 namespace clover_layout {
+// 网格必须整除格点，且每个 rank 的局部尺寸还要能被打包宽度整除。
 inline bool compatible(const std::vector<int> &shape, const std::vector<int> &grid,
                        const std::vector<int> &packing) {
     for (int d = 0; d < 4; ++d)
@@ -220,8 +229,8 @@ inline std::vector<int> divisors(int value) {
     return result;
 }
 
-// For equal local volumes, summed face/volume is proportional to halo traffic.
-// Ties keep x/y as contiguous as possible for the packed kernels.
+// 网格选择：等局部体积时，面/体积之和正比于 halo 通信量；
+// 代价相同时优先让 x/y 保持连续，便于打包内核。
 inline std::vector<int> choose(const std::vector<int> &shape, int ranks,
                                const std::vector<int> &packing) {
     if (shape.size() != 4 || packing.size() != 4 || ranks <= 0)

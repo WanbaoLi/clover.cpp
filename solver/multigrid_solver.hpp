@@ -16,8 +16,7 @@ struct MultigridResult {
     double seconds = 0;
 };
 
-// The public interface uses ordinary fields. Only the implementation knows
-// how the selected precision is packed or how the MG hierarchy is stored.
+// 对外接口只用普通场；精度打包方式和 MG 层级如何存储都藏在实现里。
 class MultigridSolver {
   public:
     virtual ~MultigridSolver() = default;

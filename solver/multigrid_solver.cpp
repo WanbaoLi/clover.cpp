@@ -19,11 +19,12 @@ namespace {
 using DoubleField = AField<double, QXS>;
 using FloatField = AField<float, QXS>;
 
-// Apply both representations to the same deterministic field before setup.
+// 用同一个确定性源分别作用打包算符和标量算符，返回相对差。
+// 这是 MG 结果可信的前提：打包路径的打包/还原不能改变算符本身。
 template <class FineField>
-static double check_operator(AFopr_Clover<FineField> &fine_operator, Fopr &scalar, Field_F &source,
-                             Field_F &solution, Field_F &ref, FineField &packed_source,
-                             FineField &packed_solution, const std::vector<int> &L) {
+double check_operator(AFopr_Clover<FineField> &fine_operator, Fopr &scalar, Field_F &source,
+                      Field_F &solution, Field_F &ref, FineField &packed_source,
+                      FineField &packed_solution, const std::vector<int> &L) {
     const int nx = CommonParameters::Nx(), ny = CommonParameters::Ny(), nz = CommonParameters::Nz(),
               nt = CommonParameters::Nt();
     const int x0 = Communicator::ipe(0) * nx, y0 = Communicator::ipe(1) * ny,
@@ -51,11 +52,47 @@ static double check_operator(AFopr_Clover<FineField> &fine_operator, Fopr &scala
     axpy(solution, -1.0, ref);
     return std::sqrt(solution.norm2() / ref.norm2());
 }
+
+// 把选定的精度打包成 QXS 场，并持有 MG 层级。
+// 对外的 solve() 只接收普通 Field_F，打包和还原都在这里完成。
 template <class FineField> class PackedMultigridSolver : public MultigridSolver {
     AFopr_Clover<FineField> fine_operator;
     FineField packed_source, packed_solution;
     std::unique_ptr<AFopr_Clover_dd<FloatField>> block_operator;
     ASolver_MG<FineField> hierarchy;
+
+    Parameters outer_settings(const SolveOptions &options) const {
+        Parameters settings;
+        settings.set_int("maximum_number_of_iteration",
+                         options.mg_max_iters ? options.mg_max_iters : 500);
+        settings.set_int("maximum_number_of_restart", options.mg_max_iters ? 1 : 10);
+        // FP32 的内层残差会在刷新前受舍入限制，给真实残差留出余量。
+        const double inner_tolerance =
+            options.precision == "single" ? 0.25 * options.tolerance : options.tolerance;
+        settings.set_double("convergence_criterion_squared", inner_tolerance * inner_tolerance);
+        settings.set_int("gcr_restart", options.gcr_restart);
+        // 刷新后的 FP32 真实残差同样受算符舍入限制。
+        const double verified_tolerance =
+            options.precision == "single" ? 0.8 * options.tolerance : options.tolerance;
+        settings.set_double("gcr_verified_criterion_squared",
+                            verified_tolerance * verified_tolerance);
+        settings.set_string("verbose_level", "General");
+        return settings;
+    }
+
+    Parameters coarse_settings(const SolveOptions &options) const {
+        Parameters settings;
+        settings.set_int_vector("sap_block", block);
+        settings.set_int("setup_number_of_vectors", options.vectors);
+        settings.set_int("setup_number_of_step", options.setup_steps);
+        settings.set_int("maximum_number_of_iteration", 200);
+        settings.set_int("maximum_number_of_restart", 1);
+        settings.set_double("convergence_criterion_squared", 2e-2);
+        settings.set_int("smoother_number_of_iteration", options.smooth_steps);
+        settings.set_double("smoother_convergence_criterion_squared", 1e-3);
+        settings.set_string("verbose_level", "Crucial");
+        return settings;
+    }
 
   public:
     PackedMultigridSolver(const SolveOptions &options, const Parameters &op, Field_G &gauge,
@@ -70,43 +107,22 @@ template <class FineField> class PackedMultigridSolver : public MultigridSolver 
             sizeof(typename FineField::real_t) == sizeof(float) ? 1e-6 : 1e-12;
         if (!std::isfinite(operator_error) || operator_error >= operator_tolerance)
             throw std::runtime_error("independent scalar/QXS operator check failed");
-        Parameters outer_settings, coarse_settings;
+
         std::vector<int> local(4);
         for (int axis = 0; axis < 4; ++axis)
             local[axis] = options.lattice[axis] / options.grid[axis];
         block = options.sap_block.empty() ? clover_qxs::sap_blocks(local, VLENXS, VLENYS)
                                           : options.sap_block;
-        outer_settings.set_int("maximum_number_of_iteration",
-                               options.mg_max_iters ? options.mg_max_iters : 500);
-        outer_settings.set_int("maximum_number_of_restart", options.mg_max_iters ? 1 : 10);
-        // Reserve room for roundoff between the recursive FP32 residual and the true residual.
-        const double inner_tolerance =
-            options.precision == "single" ? 0.25 * options.tolerance : options.tolerance;
-        outer_settings.set_double("convergence_criterion_squared",
-                                  inner_tolerance * inner_tolerance);
-        outer_settings.set_int("gcr_restart", options.gcr_restart);
-        // The FP32 true residual may be limited by operator rounding after refresh.
-        const double verified_tolerance =
-            options.precision == "single" ? 0.8 * options.tolerance : options.tolerance;
-        outer_settings.set_double("gcr_verified_criterion_squared",
-                                  verified_tolerance * verified_tolerance);
-        outer_settings.set_string("verbose_level", "General");
-        coarse_settings.set_int_vector("sap_block", block);
-        coarse_settings.set_int("setup_number_of_vectors", options.vectors);
-        coarse_settings.set_int("setup_number_of_step", options.setup_steps);
-        coarse_settings.set_int("maximum_number_of_iteration", 200);
-        coarse_settings.set_int("maximum_number_of_restart", 1);
-        coarse_settings.set_double("convergence_criterion_squared", 2e-2);
-        coarse_settings.set_int("smoother_number_of_iteration", options.smooth_steps);
-        coarse_settings.set_double("smoother_convergence_criterion_squared", 1e-3);
-        coarse_settings.set_string("verbose_level", "Crucial");
-        outer_settings.set_Parameters("MultiGrid_Level1", coarse_settings);
+
+        Parameters settings = outer_settings(options);
+        settings.set_Parameters("MultiGrid_Level1", coarse_settings(options));
         Parameters block_settings = op;
         block_settings.set_int_vector("sap_block", block);
         block_settings.set_int_vector("block_size", block);
         block_operator.reset(new AFopr_Clover_dd<FloatField>(block_settings));
         block_operator->set_config(&gauge);
-        hierarchy.set_parameters(outer_settings);
+
+        hierarchy.set_parameters(settings);
         hierarchy.set_foprD(&fine_operator);
         hierarchy.set_foprF(block_operator.get());
         hierarchy.init_solver();
@@ -116,6 +132,7 @@ template <class FineField> class PackedMultigridSolver : public MultigridSolver 
         setup.stop();
         setup_seconds = setup.elapsed_sec();
     }
+
     MultigridResult solve(Field_F &solution, const Field_F &source, bool profile,
                           int rhs) override {
         MultigridResult result;
@@ -151,6 +168,7 @@ template <class FineField> class PackedMultigridSolver : public MultigridSolver 
 } // namespace
 
 std::vector<int> multigrid_packing(const SolveOptions &options) {
+    // 粗格点每维都要装下完整的 SIMD 向量：x/y 取两倍向量长度，z/t 取 4。
     std::vector<int> mg_packing{2 * VLENXS, 2 * VLENYS, 4, 4};
     if (!options.sap_block.empty()) {
         const int lanes[] = {VLENXS, VLENYS, 1, 1};
@@ -168,6 +186,7 @@ std::unique_ptr<MultigridSolver> make_multigrid_solver(const SolveOptions &optio
                                                        const Parameters &parameters, Field_G &gauge,
                                                        Fopr &reference, Field_F &source,
                                                        Field_F &solution, Field_F &scratch) {
+    // 外层 GCR 和精细算符用同一种精度；粗层固定为 single。
     if (options.precision == "single") {
         return std::unique_ptr<MultigridSolver>(new PackedMultigridSolver<FloatField>(
             options, parameters, gauge, reference, source, solution, scratch));

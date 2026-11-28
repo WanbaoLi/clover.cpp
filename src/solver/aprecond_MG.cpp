@@ -269,7 +269,7 @@ void APrecond_MG<FineField, WorkingField>::mult_single(WorkingField &v, const Wo
 #ifdef DEBUG
     {
         double r2 = m_fine_r.norm2();
-        vout.general("%s:  after the coarse solver, r2=%15.7e\n", class_name.c_str(), r2);
+        vout.detailed("%s:  after the coarse solver, r2=%15.7e\n", class_name.c_str(), r2);
     }
 #endif
     timer.stop();
@@ -302,7 +302,7 @@ void APrecond_MG<FineField, WorkingField>::mult_single(WorkingField &v, const Wo
         m_afoprF->mult(m_fine_r, v);
         sub(m_fine_r, w);
         double r2 = m_fine_r.norm2();
-        vout.general("%s:  after the smoother, r2=%15.7e\n", class_name.c_str(), r2);
+        vout.detailed("%s:  after the smoother, r2=%15.7e\n", class_name.c_str(), r2);
     }
 #endif
     timer.stop();
@@ -359,8 +359,8 @@ void APrecond_MG<FineField, WorkingField>::update_flop_count() {
         m_accum_flop_float += tmp;
         m_accum_flop_restrict += flop_restrict_site * static_cast<double>(Lvol);
         m_accum_flop_prolong += flop_prolong_site * static_cast<double>(Lvol);
-        vout.general("update_flop_count: flop_other_float=%e, m_accum_flop_float=%e, tmp=%e\n",
-                     flop_other_float, m_accum_flop_float, tmp);
+        vout.detailed("update_flop_count: flop_other_float=%e, m_accum_flop_float=%e, tmp=%e\n",
+                      flop_other_float, m_accum_flop_float, tmp);
     }
 }
 
@@ -389,33 +389,33 @@ void APrecond_MG<FineField, WorkingField>::reset_flop_count() {
 
 template <typename FineField, typename WorkingField>
 void APrecond_MG<FineField, WorkingField>::report_timer() {
-    vout.general("%s: time budget\n", class_name.c_str());
-    vout.general("Elapsed time:  restriction        : total %14.6e\n", m_time_restriction);
-    vout.general("Elapsed time:  coarse solver      : total %14.6e\n", m_time_coarse_solver);
-    vout.general("Elapsed time:  prolongation       : total %14.6e\n", m_time_prolongation);
-    vout.general("Elapsed time:  smoother           : total %14.6e\n", m_time_smoother);
-    vout.general("Elapsed time:  resudial(+lin.alg) : total %14.6e\n", m_time_residual);
-    vout.general("Elapsed time:  convert(f2d)       : total %14.6e\n", m_time_f2d);
-    vout.general("Elapsed time:  convert(d2f)       : total %14.6e\n", m_time_d2f);
-    vout.general("Elapsed time:  double             : total %14.6e\n", m_time_double);
-    vout.general("Elapsed time:  mult_single(total) : total %14.6e\n", m_time_mult_single_total);
-    vout.general("Elapsed time:  mult (total)       : total %14.6e\n", m_time_mult_total);
-    vout.general("  number of mult call : %d\n", m_num_mult_called);
+    vout.detailed("%s: time budget\n", class_name.c_str());
+    vout.detailed("Elapsed time:  restriction        : total %14.6e\n", m_time_restriction);
+    vout.detailed("Elapsed time:  coarse solver      : total %14.6e\n", m_time_coarse_solver);
+    vout.detailed("Elapsed time:  prolongation       : total %14.6e\n", m_time_prolongation);
+    vout.detailed("Elapsed time:  smoother           : total %14.6e\n", m_time_smoother);
+    vout.detailed("Elapsed time:  resudial(+lin.alg) : total %14.6e\n", m_time_residual);
+    vout.detailed("Elapsed time:  convert(f2d)       : total %14.6e\n", m_time_f2d);
+    vout.detailed("Elapsed time:  convert(d2f)       : total %14.6e\n", m_time_d2f);
+    vout.detailed("Elapsed time:  double             : total %14.6e\n", m_time_double);
+    vout.detailed("Elapsed time:  mult_single(total) : total %14.6e\n", m_time_mult_single_total);
+    vout.detailed("Elapsed time:  mult (total)       : total %14.6e\n", m_time_mult_total);
+    vout.detailed("  number of mult call : %d\n", m_num_mult_called);
 
     double flop_restrict = get_flop_restrict_site(m_coarse_ncol) * m_num_mult_single_called *
                            static_cast<double>(CommonParameters::Lvol());
     double flop_prolong = get_flop_prolong_site(m_coarse_ncol) * m_num_mult_single_called *
                           static_cast<double>(CommonParameters::Lvol());
 
-    vout.general("  Flops: smoother (float)       : %14.6e GFlop/s\n",
+    vout.detailed("  Flops: smoother (float)       : %14.6e GFlop/s\n",
                  flop_count_smoother() / m_time_smoother * 1.0e-9);
-    vout.general("  Flops: coarse solver (float)  : %14.6e GFlop/s\n",
+    vout.detailed("  Flops: coarse solver (float)  : %14.6e GFlop/s\n",
                  flop_count_coarse() / m_time_coarse_solver * 1.0e-9);
-    vout.general("  Flops: float total            : %14.6e GFlop/s\n",
+    vout.detailed("  Flops: float total            : %14.6e GFlop/s\n",
                  m_accum_flop_float / m_time_mult_single_total * 1.0e-9);
-    vout.general("  Flops: restrict (float)       : %14.6e GFlop/s\n",
+    vout.detailed("  Flops: restrict (float)       : %14.6e GFlop/s\n",
                  flop_restrict / m_time_restriction * 1.0e-9);
-    vout.general("  Flops: prolong (float)        : %14.6e GFlop/s\n",
+    vout.detailed("  Flops: prolong (float)        : %14.6e GFlop/s\n",
                  flop_prolong / m_time_prolongation * 1.0e-9);
 }
 

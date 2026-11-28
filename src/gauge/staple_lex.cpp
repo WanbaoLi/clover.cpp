@@ -73,7 +73,6 @@ double Staple_lex::plaquette(const Field_G &U) {
         vout.init(m_filename_output, rank_io, std::ios::app);
     }
 
-    vout.general(m_vl, "plaq = %20.16e\n", result);
 
     if (use_outputfile) {
         vout.unset();

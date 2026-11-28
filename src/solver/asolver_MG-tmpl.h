@@ -167,7 +167,7 @@ template <typename FineField> void ASolver_MG<FineField>::init_coarse_grid() {
     afopr_coarse->set_mode(m_mode);
     m_afopr_coarse.reset(afopr_coarse);
 
-    vout.general(m_vl, "afopr_coarse version is created\n");
+    vout.detailed(m_vl, "afopr_coarse version is created\n");
 
     // initialize coarse grid solver
     CoarseSolver_t *asolver_coarse = new CoarseSolver_t(m_afopr_coarse.get());
@@ -251,7 +251,7 @@ void ASolver_MG<FineField>::run_setup(std::vector<SetupField> &testvec_work) {
         m_prec_mg->reset_flop_count();
         timer_setup.report();
     }
-    vout.general("setup is done!\n");
+    vout.detailed("setup is done!\n");
 }
 
 template <typename FineField> void ASolver_MG<FineField>::run_setup() {
@@ -315,7 +315,7 @@ void ASolver_MG<FineField>::run_setup_initial(std::vector<SetupField> &testvec_w
             m_timer_gramschmidt->stop();
         }
         m_multigrid->set_testvectors(testvec_work); // update the testvectors
-        vout.general("initial testvectors are ready\n");
+        vout.detailed("initial testvectors are ready\n");
         FoprCoarse_t *afopr_coarse = static_cast<FoprCoarse_t *>(m_afopr_coarse.get());
 #pragma omp master
         {
@@ -326,7 +326,7 @@ void ASolver_MG<FineField>::run_setup_initial(std::vector<SetupField> &testvec_w
         {
             m_timer_generate_coarse_op->stop();
         }
-        vout.general(m_vl, "afopr_coarse version is ready\n");
+        vout.detailed(m_vl, "afopr_coarse version is ready\n");
 
 #pragma omp master
         {

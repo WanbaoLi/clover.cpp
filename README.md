@@ -4,6 +4,9 @@ CPU package based on Bridge++ 2.1.3 for Wilson–Clover propagator solves and HM
 configuration generation. Build on ITP node5001 with Open MPI 4.1.4, GCC,
 CMake and Ninja.
 
+中文阅读指南见 [docs/阅读指南.md](docs/阅读指南.md)。它给出文件地图、调用链、术语表和推荐阅读顺序；
+`references/` 是第三方参考实现，已在 VS Code 中隐藏。
+
 ```bash
 ./build.sh
 ```

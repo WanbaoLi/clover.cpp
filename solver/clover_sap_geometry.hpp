@@ -3,8 +3,8 @@
 #include <vector>
 
 namespace clover_qxs {
-// The packed coarse lattice needs a full SIMD vector in x and y. Use
-// four-site SAP blocks when possible and the two-site kernel otherwise.
+// 打包场要求 x、y 方向各占满一个 SIMD 向量，所以 SAP 块默认取 4；
+// 格点尺寸不够时退到 2（两站点内核）。
 inline std::vector<int> sap_blocks(const std::vector<int> &local, int vx, int vy) {
     if (local.size() != 4)
         throw std::invalid_argument("QXS requires four local extents");

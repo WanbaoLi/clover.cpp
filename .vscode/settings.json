@@ -3,5 +3,24 @@
   "editor.insertSpaces": true,
   "editor.tabSize": 4,
   "C_Cpp.formatting": "clangFormat",
-  "C_Cpp.clang_format_style": "file"
+  "C_Cpp.clang_format_style": "file",
+  "files.exclude": {
+    "build": true,
+    "references": true,
+    ".git": true,
+    "**/__pycache__": true
+  },
+  "search.exclude": {
+    "build": true,
+    "references": true,
+    "**/__pycache__": true
+  },
+  "files.watcherExclude": {
+    "build/**": true,
+    "references/**": true
+  },
+  "python.analysis.exclude": [
+    "references",
+    "build"
+  ]
 }
