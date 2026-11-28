@@ -1,3 +1,20 @@
+// clover-solve：Wilson–Clover 传播子求解器。
+//
+// 建议按下面的顺序阅读本文件：
+//   main()                     命令行入口，只负责 Bridge 初始化和异常边界
+//   solve_propagator()         求解前的一次性准备：布局、输出目录、Bridge 环境
+//   PropagatorRun::run()       主流程：读规范场 → 建算符 → 逐列求解 → 收尾
+//
+// 每一列（spin, color）都走同样的三步：
+//   prepare_column()  准备源，必要时从检查点恢复初始解
+//   solve_column()    调用 MG / EO-BiCGStab / BiCGStab
+//   publish_column()  独立残差校验、写场、写表格
+//
+// 三种求解方式的字段生命周期不同：
+//   - mg：一直使用全尺寸场，MG 层级自带粗格点存储；
+//   - bicgstab：一直使用全尺寸场；
+//   - eo-bicgstab：使用半格点 Schur 系统，compact 模式下按列临时创建以省内存。
+
 #include "solver_cli.hpp"
 #include "field_checkpoint.hpp"
 #include "multigrid_solver.hpp"
@@ -23,16 +40,22 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <memory>
+#include <utility>
 
-static void require_all(bool local, const std::string &message) {
+namespace {
+
+// 所有 rank 共同判断成败：任一 rank 失败就抛出，保证 MPI 程序一致退出。
+void require_all(bool local, const std::string &message) {
     int bad = local ? 0 : 1, any = 0;
     MPI_Allreduce(&bad, &any, 1, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
     if (any)
         throw clover_checkpoint::CollectiveError(message);
 }
-static void validate_geometry(const SolveOptions &options, int ranks,
-                              const std::vector<int> &packing) {
+
+// 在分配任何格点场之前检查几何、MPI 网格与索引上限。
+void validate_geometry(const SolveOptions &options, int ranks, const std::vector<int> &packing) {
     long long volume = 1, local = 1, grid_volume = 1;
     for (int i = 0; i < 4; ++i) {
         if (options.grid[i] < 1 || options.lattice[i] < 1 || options.lattice[i] % options.grid[i] ||
@@ -50,7 +73,7 @@ static void validate_geometry(const SolveOptions &options, int ranks,
         volume *= options.lattice[i];
         local *= n;
         grid_volume *= options.grid[i];
-        // Field::ntot() stores a signed int; an SU(3) gauge has 18 reals in four directions.
+        // Field::ntot() 用有符号 int；每条 SU(3) 规范链存 4 个方向 × 18 个实数。
         if (volume > std::numeric_limits<int>::max() ||
             local > std::numeric_limits<int>::max() / 72)
             throw std::runtime_error("global or local lattice exceeds Bridge++ field indexing; use "
@@ -59,11 +82,14 @@ static void validate_geometry(const SolveOptions &options, int ranks,
     if (grid_volume != ranks)
         throw std::runtime_error("MPI process count differs from the product of --grid");
 }
-static std::ofstream open_output(const std::string &path) {
+
+std::ofstream open_output(const std::string &path) {
     std::ofstream f(path.c_str());
     f << std::setprecision(17);
     return f;
 }
+
+// 偶奇预条件 BiCGStab。半格点 Schur 系统由 Fopr_Clover_eo 提供。
 class EvenOddBiCGStab {
     Fopr_Clover_eo op;
     Solver_BiCGStab_Cmplx solver;
@@ -90,6 +116,7 @@ class EvenOddBiCGStab {
         solver.set_parameters(settings);
     }
 
+    // 从全尺寸解中取出偶分量，并由源构造奇分量。
     void load_even(const Field &solution, const Field &source) {
 #pragma omp parallel
         {
@@ -98,12 +125,12 @@ class EvenOddBiCGStab {
         }
     }
 
+    // 用源和当前偶分量重建完整的解。
     void restore(Field &solution, const Field &source) {
 #pragma omp parallel
         {
             op.extract_even(even_solution, solution);
             op.preProp(even_source, odd_source, source);
-            // The odd component is fixed by the source and the current even field.
             op.postProp(solution, even_solution, odd_source);
         }
     }
@@ -133,8 +160,8 @@ class EvenOddBiCGStab {
     }
 };
 
-// Resolve auto before allocating any lattice fields.
-static void select_solver_and_grid(SolveOptions &options, int ranks, int &iterations, int &cycles) {
+// 在分配格点场之前先定下算法和 MPI 布局：auto 会挑一个与 QXS 打包兼容的网格。
+void select_solver_and_grid(SolveOptions &options, int ranks, int &iterations, int &cycles) {
     const std::vector<int> scalar_packing(4, 1);
     const auto mg_packing = multigrid_packing(options);
     if (options.method == "mg" || options.method == "auto") {
@@ -151,6 +178,7 @@ static void select_solver_and_grid(SolveOptions &options, int ranks, int &iterat
     }
     if (options.method == "auto")
         options.method = "bicgstab";
+    // 下面这些选项只对特定求解器有意义，混用时直接报错而不是默默忽略。
     if ((options.profile_mg || options.mg_max_iters || !options.sap_block.empty() ||
          options.gcr_restart_requested) &&
         options.method != "mg")
@@ -164,7 +192,7 @@ static void select_solver_and_grid(SolveOptions &options, int ranks, int &iterat
     iterations = options.bicg_iterations ? options.bicg_iterations
                                          : (options.method == "eo-bicgstab" ? 12000 : 1000);
     cycles = options.bicg_cycles ? options.bicg_cycles : (options.method == "eo-bicgstab" ? 2 : 10);
-    // The EO diagnostic counts both half-lattice applications per Schur multiplication.
+    // EO 诊断把每次 Schur 乘法记作两次半格点应用，计数器范围要按这个换算。
     const long long maximum_count =
         std::numeric_limits<int>::max() / (options.method == "eo-bicgstab" ? 2 : 1);
     if (2LL * iterations * cycles + 1 > maximum_count)
@@ -178,118 +206,492 @@ static void select_solver_and_grid(SolveOptions &options, int ranks, int &iterat
     validate_geometry(options, ranks, mg_packing);
 }
 
-struct GaugeDiagnostics {
+// 规范场的诊断量：用于 run.tsv 和检查点校验。
+struct GaugeData {
     double raw = 0;
     double stout = 0;
-    std::string gauge_hash;
+    std::string hash;
     std::string coordinates;
 };
 
-static GaugeDiagnostics read_and_smear_gauge(const SolveOptions &options,
-                                             std::uint64_t gauge_offset, Field_G &smeared) {
-    const int volume = smeared.nvol(), nd = smeared.nex();
-    Parameters pp, sp;
-    pp.set_string("verbose_level", "Crucial");
-    sp.set_string("verbose_level", "Crucial");
-    sp.set_double("rho_uniform", options.rho);
-    GaugeDiagnostics gauges;
-    {
-        Field_G U(volume, nd);
-        if (options.gauge == "unit")
-            U.set_unit();
+// 一列求解的统计量。
+struct ColumnResult {
+    int applications = 0;
+    int outer_loops = 0;
+    double solver_error = 0;
+    double seconds = 0;
+    bool converged = true;
+};
+
+// 一次求解任务的全部状态。方法按执行顺序排列，run() 是唯一的顶层入口。
+// 这样每个方法只做一件事，规范场、算符和输出表格也不必在函数之间传来传去。
+class PropagatorRun {
+  public:
+    PropagatorRun(SolveOptions options, std::string requested_method, int iterations, int cycles,
+                  int rank, int ranks, std::uint64_t gauge_offset)
+        : options_(std::move(options)), requested_method_(std::move(requested_method)),
+          iterations_(iterations), cycles_(cycles), rank_(rank), ranks_(ranks),
+          gauge_offset_(gauge_offset), smeared_(CommonParameters::Nvol(), CommonParameters::Ndim()),
+          source_(first_volume(), 1), solution_(first_volume(), 1), residual_(first_volume(), 1),
+          kappa_(1.0 / (2.0 * (4.0 + options_.mass))), dir_(options_.output + "/") {
+        summed_.assign(options_.lattice[3], 0.0);
+    }
+
+    int run() {
+        read_and_smear_gauge();
+        build_operators();
+        open_result_files();
+        for (int rhs : options_.rhs) {
+            const double source_norm = prepare_column(rhs);
+            const ColumnResult result = solve_column(rhs);
+            publish_column(rhs, source_norm, result);
+        }
+        close_result_files();
+        return all_accepted_ ? 0 : 1;
+    }
+
+  private:
+    // compact 模式下第一次分配场用 0 卷，逐列再按需扩展。
+    int first_volume() const { return options_.compact_eo ? 0 : CommonParameters::Nvol(); }
+    int volume() const { return CommonParameters::Nvol(); }
+    int nt() const { return CommonParameters::Nt(); }
+    int lt() const { return options_.lattice[3]; }
+
+    // 读规范场并做一步 stout 涂抹。检查点哈希对应涂抹前的原始规范场。
+    void read_and_smear_gauge() {
+        const int nd = smeared_.nex();
+        Parameters projection_params, smear_params;
+        projection_params.set_string("verbose_level", "Crucial");
+        smear_params.set_string("verbose_level", "Crucial");
+        smear_params.set_double("rho_uniform", options_.rho);
+
+        Field_G gauge(volume(), nd);
+        if (options_.gauge == "unit")
+            gauge.set_unit();
         else
-            read_ildg_gauge(U, options.gauge, gauge_offset);
-        if (options.checkpoint) {
-            gauges.gauge_hash =
-                clover_checkpoint::sha256(U.ptr(0), std::size_t(U.size()) * sizeof(double));
+            read_ildg_gauge(gauge, options_.gauge, gauge_offset_);
+        if (options_.checkpoint) {
+            gauge_.hash =
+                clover_checkpoint::sha256(gauge.ptr(0), std::size_t(gauge.size()) * sizeof(double));
             std::vector<int> site(4);
             for (int d = 0; d < 4; ++d)
                 site[d] = Communicator::ipe(d);
-            gauges.coordinates = solve_join(site);
+            gauge_.coordinates = solve_join(site);
         }
-        Projection_Stout_SU3 proj(pp);
-        Smear_APE smear(&proj, sp);
-        smear.smear(smeared, U);
+
+        Projection_Stout_SU3 projection(projection_params);
+        Smear_APE smearing(&projection, smear_params);
+        smearing.smear(smeared_, gauge);
+
         Staple_lex staple;
-        gauges.raw = staple.plaquette(U);
-        gauges.stout = staple.plaquette(smeared);
+        gauge_.raw = staple.plaquette(gauge);
+        gauge_.stout = staple.plaquette(smeared_);
     }
-    return gauges;
-}
 
-static void write_run_metadata(std::ostream &meta, const SolveOptions &options,
-                               const std::string &requested_method, const GaugeDiagnostics &gauges,
-                               double kappa, const std::string &operator_check,
-                               const std::string &sap_block, double setup_seconds, int iterations,
-                               int cycles) {
-    meta << "key\tvalue\n"
-         << "gauge\t" << options.gauge << "\nlattice\t" << solve_join(options.lattice) << "\ngrid\t"
-         << solve_join(options.grid) << "\nposition\t" << solve_join(options.position)
-         << "\nsource\t" << options.source << "\nrhs\t" << solve_join(options.rhs) << "\nmass\t"
-         << options.mass << "\nkappa\t" << kappa << "\ncsw\t" << options.csw << "\nrho\t"
-         << options.rho << "\nrequested_relative_tolerance\t" << options.tolerance
-         << "\nindependent_acceptance_strict\t" << options.acceptance
-         << "\nscalar_qxs_relative_l2\t" << operator_check << "\nraw_plaquette\t" << gauges.raw
-         << "\nstout_plaquette\t" << gauges.stout << "\nprecision\t" << options.precision
-         << "\nrequested_method\t" << requested_method << "\nsolver\t" << options.method
-         << "\nsap_block\t" << sap_block << "\nthreads_per_rank\t" << options.threads << "\nnvec\t"
-         << options.vectors << "\nsetup_steps\t" << options.setup_steps << "\nsmoother_iters\t"
-         << options.smooth_steps << "\nmg_max_iters\t"
-         << (options.mg_max_iters ? options.mg_max_iters : 5000) << "\nmg_outer\t"
-         << (options.method == "mg" ? "gcr" : "NA") << "\ngcr_restart\t"
-         << (options.method == "mg" ? options.gcr_restart : 0) << "\nsetup_seconds\t"
-         << setup_seconds << "\nfields\t" << options.fields
-         << "\nbasis\tBridge Dirac\nnormalization\t2*kappa\n";
-    if (options.compact_eo)
-        meta << "compact_eo\t1\n";
-    if (options.method != "mg")
-        meta << "initial_guess\t"
-             << (!options.resume_from.empty()      ? "checkpoint"
-                 : options.method == "eo-bicgstab" ? "zero"
-                                                   : "source")
-             << "\nbicg_max_iterations_per_cycle\t" << iterations << "\nbicg_max_cycles\t" << cycles
-             << '\n';
-    if (options.checkpoint)
-        meta << "checkpoint_format\tclover-bicgstab-checkpoint-v1\n";
-    if (!options.resume_from.empty())
-        meta << "resume_from\t" << options.resume_from << '\n';
-    if (options.method == "eo-bicgstab")
-        meta << "schur_max_iterations_per_cycle\t" << iterations << "\nschur_max_cycles\t" << cycles
-             << "\nschur_omega_tolerance\t0\n";
-}
+    // 建立 Wilson–Clover 算符与选定的求解器。三种方法的公共部分只在这里出现一次。
+    void build_operators() {
+        op_.set_string("fermion_type", "Clover");
+        op_.set_string("gamma_matrix_type", "Dirac");
+        op_.set_double("hopping_parameter", kappa_);
+        op_.set_double("clover_coefficient", options_.csw);
+        op_.set_int_vector("boundary_condition", {1, 1, 1, -1});
+        op_.set_string("verbose_level", "Crucial");
 
-static int solve_propagator(SolveOptions options, int rank, int ranks) {
-    const std::string requested_method = options.method;
-    int iterations = 0, cycles = 0;
-    select_solver_and_grid(options, ranks, iterations, cycles);
-    std::vector<int> local(4);
-    for (int d = 0; d < 4; ++d)
-        local[d] = options.lattice[d] / options.grid[d];
+        if (!options_.compact_eo)
+            make_full_operator();
+        eo_parameters_ = op_;
+        if (options_.compact_eo)
+            eo_parameters_.set_bool("compact_eo_inverse", true);
+
+        if (options_.method == "mg") {
+            multigrid_ = make_multigrid_solver(options_, op_, smeared_, *full_operator_, source_,
+                                               solution_, residual_);
+            setup_seconds_ = multigrid_->setup_seconds;
+            sap_block_ = solve_join(multigrid_->block);
+            std::ostringstream value;
+            value << std::setprecision(17) << multigrid_->operator_error;
+            operator_check_ = value.str();
+        } else if (options_.method == "eo-bicgstab") {
+            // compact 模式把 EO 算符的建立推迟到每一列，这里不做。
+            if (!options_.compact_eo)
+                setup_seconds_ = make_eo_operator();
+        } else {
+            bicg_.reset(new Solver_BiCGStab_Cmplx(full_operator_.get()));
+            bicg_->set_parameters(iterations_, cycles_, options_.tolerance * options_.tolerance,
+                                  !options_.resume_from.empty(), 0.7);
+        }
+
+        Parameters source_params;
+        source_params.set_int_vector("source_position", options_.position);
+        source_params.set_string("verbose_level", "Crucial");
+        if (options_.source == "point")
+            source_builder_.reset(new Source_Local(source_params));
+        else
+            source_builder_.reset(new Source_Wall(source_params));
+    }
+
+    void make_full_operator() {
+        full_operator_.reset(new Fopr_Clover(op_));
+        full_operator_->set_config(&smeared_);
+        full_operator_->set_mode("D");
+    }
+
+    // 计时只用于 run.tsv 里的 even_odd_setup 一项。
+    double make_eo_operator() {
+        Timer setup("even_odd_setup");
+        setup.start();
+        eo_.reset(
+            new EvenOddBiCGStab(eo_parameters_, smeared_, options_.tolerance, iterations_, cycles_));
+        setup.stop();
+        return setup.elapsed_sec();
+    }
+
+    void open_result_files() {
+        // 结果表格只由 rank 0 写，其他 rank 不能碰同一个文件。
+        if (!rank_) {
+            meta_ = open_output(dir_ + "run.tsv");
+            columns_ = open_output(dir_ + "columns.tsv");
+            times_ = open_output(dir_ + "timeslices.tsv");
+            write_metadata();
+            columns_ << "rhs\tspin\tcolor\tsource_norm2\tnconv\touter_loops\tsolver_"
+                        "relative\tindependent_relative\tsolve_seconds\taccepted\n";
+            times_ << "rhs\tt\tdensity\n";
+            meta_.flush();
+            columns_.flush();
+            times_.flush();
+        }
+        require_all(rank_ || (meta_ && columns_ && times_), "cannot create result tables");
+        if (options_.fields == "full") {
+            std::ostringstream name;
+            name << dir_ << "field";
+            for (int mu = 0; mu < 4; ++mu)
+                name << '_' << Communicator::ipe(mu);
+            name << ".f64";
+            field_.open(name.str().c_str(), std::ios::binary);
+            require_all(bool(field_),
+                        "cannot create all rank-local field shards on the output filesystem");
+        }
+    }
+
+    // run.tsv 是本次运行的完整参数快照，便于之后复现。
+    void write_metadata() {
+        meta_ << "key\tvalue\n"
+              << "gauge\t" << options_.gauge << "\nlattice\t" << solve_join(options_.lattice)
+              << "\ngrid\t" << solve_join(options_.grid) << "\nposition\t"
+              << solve_join(options_.position) << "\nsource\t" << options_.source << "\nrhs\t"
+              << solve_join(options_.rhs) << "\nmass\t" << options_.mass << "\nkappa\t" << kappa_
+              << "\ncsw\t" << options_.csw << "\nrho\t" << options_.rho
+              << "\nrequested_relative_tolerance\t" << options_.tolerance
+              << "\nindependent_acceptance_strict\t" << options_.acceptance
+              << "\nscalar_qxs_relative_l2\t" << operator_check_ << "\nraw_plaquette\t"
+              << gauge_.raw << "\nstout_plaquette\t" << gauge_.stout << "\nprecision\t"
+              << options_.precision << "\nrequested_method\t" << requested_method_ << "\nsolver\t"
+              << options_.method << "\nsap_block\t" << sap_block_ << "\nthreads_per_rank\t"
+              << options_.threads << "\nnvec\t" << options_.vectors << "\nsetup_steps\t"
+              << options_.setup_steps << "\nsmoother_iters\t" << options_.smooth_steps
+              << "\nmg_max_iters\t" << (options_.mg_max_iters ? options_.mg_max_iters : 5000)
+              << "\nmg_outer\t" << (options_.method == "mg" ? "gcr" : "NA") << "\ngcr_restart\t"
+              << (options_.method == "mg" ? options_.gcr_restart : 0) << "\nsetup_seconds\t"
+              << setup_seconds_ << "\nfields\t" << options_.fields
+              << "\nbasis\tBridge Dirac\nnormalization\t2*kappa\n";
+        if (options_.compact_eo)
+            meta_ << "compact_eo\t1\n";
+        if (options_.method != "mg")
+            meta_ << "initial_guess\t"
+                  << (!options_.resume_from.empty()      ? "checkpoint"
+                      : options_.method == "eo-bicgstab" ? "zero"
+                                                         : "source")
+                  << "\nbicg_max_iterations_per_cycle\t" << iterations_ << "\nbicg_max_cycles\t"
+                  << cycles_ << '\n';
+        if (options_.checkpoint)
+            meta_ << "checkpoint_format\tclover-bicgstab-checkpoint-v1\n";
+        if (!options_.resume_from.empty())
+            meta_ << "resume_from\t" << options_.resume_from << '\n';
+        if (options_.method == "eo-bicgstab")
+            meta_ << "schur_max_iterations_per_cycle\t" << iterations_ << "\nschur_max_cycles\t"
+                  << cycles_ << "\nschur_omega_tolerance\t0\n";
+    }
+
+    void set_source(int rhs) {
+        source_builder_->set(source_, rhs);
+        // 墙源按空间体积归一化，保证 source_norm2 与点源可比。
+        if (options_.source == "wall")
+            scal(source_, double(options_.lattice[0]) * options_.lattice[1] * options_.lattice[2]);
+    }
+
+    // 为第 rhs 列准备初始解。返回源的范数，供残差归一化使用。
+    double prepare_column(int rhs) {
+        compact_setup_ = 0.0;
+        if (options_.compact_eo) {
+            if (options_.resume_from.empty()) {
+                compact_setup_ += make_eo_operator();
+            } else {
+                // 恢复检查点需要全尺寸算符，先临时分配。
+                make_full_operator();
+                residual_.reset(volume(), 1);
+            }
+            source_.reset(volume(), 1);
+            solution_.reset(volume(), 1);
+        }
+        set_source(rhs);
+        const double source_norm = source_.norm2();
+        if (!options_.resume_from.empty())
+            resume_column(rhs, source_norm);
+        if (options_.compact_eo && !rank_) {
+            meta_ << "compact_eo_setup_seconds_rhs_" << rhs << '\t' << compact_setup_ << '\n';
+            meta_.flush();
+        }
+        return source_norm;
+    }
+
+    // 从检查点恢复一列：先独立复算残差，再转换到求解器使用的表示。
+    // compact 模式下这一步会在全尺寸算符与半格点算符之间来回切换，因此单独成函数。
+    void resume_column(int rhs, double source_norm) {
+        const double saved =
+            clover_checkpoint::read(options_, rhs, rank_, ranks_, gauge_.coordinates, gauge_.hash,
+                                    solution_.ptr(0), solution_.size());
+        full_operator_->mult(residual_, solution_);
+        axpy(residual_, -1.0, source_);
+        const double initial = std::sqrt(residual_.norm2() / source_norm);
+        // 归约顺序不同会改变重算出的范数，这里给出 128*eps 的舍入余量。
+        const double allowance = 128 * std::numeric_limits<double>::epsilon() *
+                                 (1 + std::sqrt(solution_.norm2() / source_norm) + saved);
+        require_all(std::isfinite(initial) && std::isfinite(allowance) &&
+                        std::abs(initial - saved) <= allowance,
+                    "checkpoint residual differs from independently reapplying this full Dirac "
+                    "operator");
+        if (!rank_) {
+            meta_ << "resume_initial_relative_rhs_" << rhs << '\t' << initial << '\n';
+            meta_.flush();
+            std::cout << "RESUME_COLUMN " << rhs
+                      << " independent_relative=" << std::setprecision(17) << initial << std::endl;
+        }
+
+        if (options_.compact_eo) {
+            // 校验完立刻释放全尺寸存储，换成省内存的 EO 算符。
+            full_operator_.reset();
+            residual_.reset(0, 0);
+            source_.reset(0, 0);
+            compact_setup_ += make_eo_operator();
+            source_.reset(volume(), 1);
+            set_source(rhs);
+        }
+
+        if (eo_) {
+            // 把检查点里的解投影成 EO 初值，然后用全尺寸算符独立校验投影误差。
+            eo_->restore(solution_, source_);
+            if (options_.compact_eo) {
+                eo_.reset();
+                make_full_operator();
+                residual_.reset(volume(), 1);
+            }
+            full_operator_->mult(residual_, solution_);
+            axpy(residual_, -1.0, source_);
+            const double projected = std::sqrt(residual_.norm2() / source_norm);
+            require_all(std::isfinite(projected),
+                        "non-finite full residual after reconstructing the EO initial guess");
+            if (!rank_) {
+                meta_ << "resume_eo_projected_relative_rhs_" << rhs << '\t' << projected << '\n';
+                meta_.flush();
+            }
+            if (options_.compact_eo) {
+                // 校验通过后再次切回 EO，并以恢复出的偶分量为初值。
+                full_operator_.reset();
+                residual_.reset(0, 0);
+                source_.reset(0, 0);
+                compact_setup_ += make_eo_operator();
+                source_.reset(volume(), 1);
+                set_source(rhs);
+                eo_->load_even(solution_, source_);
+            }
+        }
+    }
+
+    ColumnResult solve_column(int rhs) {
+        ColumnResult result;
+        if (multigrid_) {
+            const auto mg = multigrid_->solve(solution_, source_, options_.profile_mg, rhs);
+            result.applications = mg.applications;
+            result.outer_loops = mg.iterations;
+            result.solver_error = mg.relative_residual;
+            result.seconds = mg.seconds;
+            return result;
+        }
+
+        Timer solve("source_column");
+        solve.start();
+        if (eo_) {
+            result.converged = eo_->solve(solution_, source_, result.applications,
+                                          result.solver_error, !options_.resume_from.empty());
+        } else {
+#pragma omp parallel
+            {
+                const bool ok =
+                    bicg_->try_solve(solution_, source_, result.applications, result.solver_error);
+#pragma omp master
+                {
+                    result.converged = ok;
+                }
+            }
+        }
+        solve.stop();
+        result.seconds = solve.elapsed_sec();
+        result.outer_loops =
+            eo_ ? (result.applications / 2 - 1) / 2 : result.applications / 2;
+        return result;
+    }
+
+    // 求解结束后统一做独立残差校验、检查点、归一化和输出。
+    void publish_column(int rhs, double source_norm, const ColumnResult &result) {
+        if (options_.compact_eo) {
+            // 独立校验必须用全尺寸算符，这里临时把 EO 状态换掉。
+            eo_.reset();
+            make_full_operator();
+            residual_.reset(volume(), 1);
+        }
+        full_operator_->mult(residual_, solution_);
+        axpy(residual_, -1.0, source_);
+        const double true_error = std::sqrt(residual_.norm2() / source_norm);
+        const bool accept =
+            result.converged && std::isfinite(true_error) && true_error < options_.acceptance;
+        all_accepted_ = all_accepted_ && accept;
+
+        // 只保存没达到验收标准的列，恢复时才能继续迭代。
+        if (options_.checkpoint && !accept && std::isfinite(true_error))
+            clover_checkpoint::write(options_, rhs, rank_, ranks_, gauge_.coordinates, gauge_.hash,
+                                     solution_.ptr(0), solution_.size(), true_error);
+
+        // 检查点保存求解器归一化；对外发布的场乘 2*kappa。
+        scal(solution_, 2.0 * kappa_);
+        if (options_.fields == "full") {
+            field_.write(reinterpret_cast<const char *>(solution_.ptr(0)),
+                         std::streamsize(solution_.size()) * sizeof(double));
+            field_.flush();
+            require_all(bool(field_), "error writing full field shards");
+        }
+
+        // 时间切片密度：先本 rank 求和，再跨 rank 归约。
+        // 注意 local/global 的下标是全局时间 t0+t，长度取全局时间轴 lt。
+        std::vector<double> local(lt(), 0.0), global(lt(), 0.0);
+        const int slice_doubles = (volume() / nt()) * solution_.nin(), t0 = Communicator::ipe(3) * nt();
+#pragma omp parallel for schedule(static)
+        for (int t = 0; t < nt(); ++t) {
+            const double *values = solution_.ptr(t * slice_doubles);
+            double density = 0;
+            for (int i = 0; i < slice_doubles; ++i)
+                density += values[i] * values[i];
+            local[t0 + t] = density;
+        }
+        Communicator::reduce_sum(lt(), global.data(), local.data());
+
+        if (!rank_) {
+            columns_ << rhs << '\t' << rhs / 3 << '\t' << rhs % 3 << '\t' << source_norm << '\t'
+                     << result.applications << '\t' << result.outer_loops << '\t'
+                     << result.solver_error << '\t' << true_error << '\t' << result.seconds << '\t'
+                     << accept << '\n';
+            columns_.flush();
+            for (int t = 0; t < lt(); ++t) {
+                times_ << rhs << '\t' << t << '\t' << global[t] << '\n';
+                summed_[t] += global[t];
+            }
+            times_.flush();
+            std::cout << "COLUMN " << rhs << " independent_relative=" << std::setprecision(17)
+                      << true_error << " accepted=" << accept << std::endl;
+        }
+
+        if (options_.compact_eo) {
+            // 为下一列腾出内存；下一列的 prepare_column() 会重新建立 EO 算符。
+            full_operator_.reset();
+            source_.reset(0, 0);
+            solution_.reset(0, 0);
+            residual_.reset(0, 0);
+        }
+    }
+
+    void close_result_files() {
+        if (options_.fields == "full")
+            field_.close();
+        if (!rank_) {
+            for (int t = 0; t < nt(); ++t)
+                times_ << "sum\t" << t << '\t' << summed_[t] << '\n';
+            meta_.close();
+            columns_.close();
+            times_.close();
+        }
+        require_all((options_.fields != "full" || bool(field_)) &&
+                        (rank_ || (meta_ && columns_ && times_)),
+                    "error finalizing result files");
+        if (!rank_) {
+            std::ofstream status = open_output(dir_ + (all_accepted_ ? "COMPLETE" : "FAILED"));
+            status << options_.rhs.size() << " source columns\n";
+            status.close();
+            if (!status)
+                throw std::runtime_error("cannot write result status");
+        }
+    }
+
+    SolveOptions options_;
+    const std::string requested_method_;
+    const int iterations_;
+    const int cycles_;
+    const int rank_;
+    const int ranks_;
+    const std::uint64_t gauge_offset_;
+
+    GaugeData gauge_;
+    Field_G smeared_;
+    Parameters op_;
+    std::unique_ptr<Fopr> full_operator_;
+    Parameters eo_parameters_;
+    std::unique_ptr<EvenOddBiCGStab> eo_;
+    std::unique_ptr<Solver_BiCGStab_Cmplx> bicg_;
+    std::unique_ptr<MultigridSolver> multigrid_;
+    std::unique_ptr<Source> source_builder_;
+
+    Field_F source_, solution_, residual_;
+    const double kappa_;
+    const std::string dir_;
+
+    double compact_setup_ = 0;
+    std::string operator_check_ = "NA";
+    std::string sap_block_ = "NA";
+    double setup_seconds_ = 0;
+
+    std::ofstream meta_, columns_, times_, field_;
+    std::vector<double> summed_;
+    bool all_accepted_ = true;
+};
+
+// 检查检查点是否齐全（只有 rank 0 读文件系统，再集体判定）。
+void check_resume_inputs(const SolveOptions &options, int rank) {
+    if (options.resume_from.empty())
+        return;
+    bool available = true;
     if (!rank)
-        std::cout << "LAYOUT grid=" << solve_join(options.grid) << " local=" << solve_join(local)
-                  << " ranks=" << ranks << " threads_per_rank=" << options.threads
-                  << " method=" << options.method << std::endl;
-    if (options.plan_layout)
+        for (int rhs : options.rhs)
+            available = available &&
+                        std::ifstream(clover_checkpoint::prefix(options.resume_from, rhs) + ".ready")
+                            .good();
+    require_all(available, "a requested source has no committed checkpoint");
+}
+
+// 每个 rank 都要能打开规范场文件；ILDG 负载偏移由 rank 0 解析后广播。
+std::uint64_t locate_gauge_payload(const SolveOptions &options, int rank) {
+    if (options.gauge == "unit")
         return 0;
-    if (!options.resume_from.empty()) {
-        bool available = true;
-        if (!rank)
-            for (int rhs : options.rhs)
-                available =
-                    available &&
-                    std::ifstream(clover_checkpoint::prefix(options.resume_from, rhs) + ".ready")
-                        .good();
-        require_all(available, "a requested source has no committed checkpoint");
-    }
-    std::uint64_t gauge_offset = 0;
-    if (options.gauge != "unit") {
-        std::ifstream input(options.gauge.c_str(), std::ios::binary);
-        require_all(bool(input), "cannot open ILDG gauge file on every rank");
-        if (!rank)
-            gauge_offset = ildg_payload_offset(options.gauge, options.lattice);
-    }
+    std::ifstream input(options.gauge.c_str(), std::ios::binary);
+    require_all(bool(input), "cannot open ILDG gauge file on every rank");
+    if (rank)
+        return 0;
+    return ildg_payload_offset(options.gauge, options.lattice);
+}
+
+void create_output_directory(const SolveOptions &options, int rank) {
     require_all(rank || ::mkdir(options.output.c_str(), 0770) == 0,
                 "output must be a new directory with an existing writable parent");
+}
+
+void initialize_bridge(const SolveOptions &options) {
     Parameters main;
     main.set_int_vector("lattice_size", options.lattice);
     main.set_int_vector("grid_size", options.grid);
@@ -299,284 +701,36 @@ static int solve_propagator(SolveOptions options, int rank, int ranks) {
     main.set_string("ildg_log_filename", "stdout");
     main.set_string("verbose_level", "General");
     bridge_setup(main);
-    const int volume = CommonParameters::Nvol(), nd = CommonParameters::Ndim(),
-              nt = CommonParameters::Nt(), lt = options.lattice[3];
-    Field_G smeared(volume, nd);
-    const auto gauges = read_and_smear_gauge(options, gauge_offset, smeared);
-    const double kappa = 1.0 / (2.0 * (4.0 + options.mass));
-    Parameters op;
-    op.set_string("fermion_type", "Clover");
-    op.set_string("gamma_matrix_type", "Dirac");
-    op.set_double("hopping_parameter", kappa);
-    op.set_double("clover_coefficient", options.csw);
-    op.set_int_vector("boundary_condition", {1, 1, 1, -1});
-    op.set_string("verbose_level", "Crucial");
-    std::unique_ptr<Fopr> reference_operator;
-    auto make_full_operator = [&]() {
-        reference_operator.reset(new Fopr_Clover(op));
-        reference_operator->set_config(&smeared);
-        reference_operator->set_mode("D");
-    };
-    if (!options.compact_eo)
-        make_full_operator();
-    const int initial_volume = options.compact_eo ? 0 : volume;
-    Field_F source(initial_volume, 1), solution(initial_volume, 1), residual(initial_volume, 1);
-    double setup_seconds = 0;
-    std::string operator_check = "NA";
-    std::string sap_block = "NA";
-    std::unique_ptr<Solver_BiCGStab_Cmplx> bicg;
-    std::unique_ptr<EvenOddBiCGStab> eo;
-    Parameters eo_parameters = op;
-    if (options.compact_eo)
-        eo_parameters.set_bool("compact_eo_inverse", true);
-    auto make_eo_operator = [&]() {
-        Timer setup("even_odd_setup");
-        setup.start();
-        eo.reset(
-            new EvenOddBiCGStab(eo_parameters, smeared, options.tolerance, iterations, cycles));
-        setup.stop();
-        return setup.elapsed_sec();
-    };
-    std::unique_ptr<MultigridSolver> multigrid;
-    if (options.method == "mg") {
-        multigrid = make_multigrid_solver(options, op, smeared, *reference_operator, source,
-                                          solution, residual);
-        setup_seconds = multigrid->setup_seconds;
-        sap_block = solve_join(multigrid->block);
-        std::ostringstream value;
-        value << std::setprecision(17) << multigrid->operator_error;
-        operator_check = value.str();
-    } else if (options.method == "eo-bicgstab") {
-        if (!options.compact_eo)
-            setup_seconds = make_eo_operator();
-    } else {
-        bicg.reset(new Solver_BiCGStab_Cmplx(reference_operator.get()));
-        bicg->set_parameters(iterations, cycles, options.tolerance * options.tolerance,
-                             !options.resume_from.empty(), 0.7);
-    }
-    Parameters source_params;
-    source_params.set_int_vector("source_position", options.position);
-    source_params.set_string("verbose_level", "Crucial");
-    std::unique_ptr<Source> source_builder;
-    if (options.source == "point")
-        source_builder.reset(new Source_Local(source_params));
-    else
-        source_builder.reset(new Source_Wall(source_params));
-    const std::string dir = options.output + "/";
-    std::ofstream meta, columns, times, field;
-    if (!rank) {
-        meta = open_output(dir + "run.tsv");
-        columns = open_output(dir + "columns.tsv");
-        times = open_output(dir + "timeslices.tsv");
-        write_run_metadata(meta, options, requested_method, gauges, kappa, operator_check,
-                           sap_block, setup_seconds, iterations, cycles);
-        columns << "rhs\tspin\tcolor\tsource_norm2\tnconv\touter_loops\tsolver_"
-                   "relative\tindependent_relative\tsolve_seconds\taccepted\n";
-        times << "rhs\tt\tdensity\n";
-        meta.flush();
-        columns.flush();
-        times.flush();
-    }
-    require_all(rank || (meta && columns && times), "cannot create result tables");
-    if (options.fields == "full") {
-        std::ostringstream name;
-        name << dir << "field";
-        for (int mu = 0; mu < 4; ++mu)
-            name << '_' << Communicator::ipe(mu);
-        name << ".f64";
-        field.open(name.str().c_str(), std::ios::binary);
-        require_all(bool(field),
-                    "cannot create all rank-local field shards on the output filesystem");
-    }
-    std::vector<double> summed(lt, 0.0);
-    bool all_columns_accepted = true;
-    auto set_source = [&](int rhs) {
-        source_builder->set(source, rhs);
-        if (options.source == "wall")
-            scal(source, double(options.lattice[0]) * options.lattice[1] * options.lattice[2]);
-    };
-    // Reuse the smeared links and MG hierarchy for each spin-color source.
-    for (int rhs : options.rhs) {
-        double compact_setup = 0.0;
-        if (options.compact_eo) {
-            if (options.resume_from.empty())
-                compact_setup += make_eo_operator();
-            else {
-                make_full_operator();
-                residual.reset(volume, 1);
-            }
-            source.reset(volume, 1);
-            solution.reset(volume, 1);
-        }
-        set_source(rhs);
-        const double source_norm = source.norm2();
-        if (!options.resume_from.empty()) {
-            const double saved =
-                clover_checkpoint::read(options, rhs, rank, ranks, gauges.coordinates,
-                                        gauges.gauge_hash, solution.ptr(0), solution.size());
-            reference_operator->mult(residual, solution);
-            axpy(residual, -1.0, source);
-            const double initial = std::sqrt(residual.norm2() / source_norm);
-            // Grouping floating-point reductions differently may change the recomputed norm.
-            const double allowance = 128 * std::numeric_limits<double>::epsilon() *
-                                     (1 + std::sqrt(solution.norm2() / source_norm) + saved);
-            require_all(std::isfinite(initial) && std::isfinite(allowance) &&
-                            std::abs(initial - saved) <= allowance,
-                        "checkpoint residual differs from independently reapplying this full Dirac "
-                        "operator");
-            if (!rank) {
-                meta << "resume_initial_relative_rhs_" << rhs << '\t' << initial << '\n';
-                meta.flush();
-                std::cout << "RESUME_COLUMN " << rhs
-                          << " independent_relative=" << std::setprecision(17) << initial
-                          << std::endl;
-            }
-            if (options.compact_eo) {
-                reference_operator.reset();
-                residual.reset(0, 0);
-                source.reset(0, 0);
-                compact_setup += make_eo_operator();
-                source.reset(volume, 1);
-                set_source(rhs);
-            }
-            if (eo) {
-                eo->restore(solution, source);
-                if (options.compact_eo) {
-                    eo.reset();
-                    make_full_operator();
-                    residual.reset(volume, 1);
-                }
-                reference_operator->mult(residual, solution);
-                axpy(residual, -1.0, source);
-                const double projected = std::sqrt(residual.norm2() / source_norm);
-                require_all(std::isfinite(projected),
-                            "non-finite full residual after reconstructing the EO initial guess");
-                if (!rank) {
-                    meta << "resume_eo_projected_relative_rhs_" << rhs << '\t' << projected << '\n';
-                    meta.flush();
-                }
-                if (options.compact_eo) {
-                    // Rebuild the Schur system after the full operator verified the projected
-                    // field.
-                    reference_operator.reset();
-                    residual.reset(0, 0);
-                    source.reset(0, 0);
-                    compact_setup += make_eo_operator();
-                    source.reset(volume, 1);
-                    set_source(rhs);
-                    eo->load_even(solution, source);
-                }
-            }
-        }
-        if (options.compact_eo && !rank) {
-            meta << "compact_eo_setup_seconds_rhs_" << rhs << '\t' << compact_setup << '\n';
-            meta.flush();
-        }
-        int operator_applications = 0;
-        double solver_error = 0, seconds = 0;
-        bool solver_converged = true;
-        int outer_loops = 0;
-        if (multigrid) {
-            const auto result = multigrid->solve(solution, source, options.profile_mg, rhs);
-            operator_applications = result.applications;
-            outer_loops = result.iterations;
-            solver_error = result.relative_residual;
-            seconds = result.seconds;
-        } else {
-            Timer solve("source_column");
-            solve.start();
-            if (eo)
-                solver_converged = eo->solve(solution, source, operator_applications, solver_error,
-                                             !options.resume_from.empty());
-            else {
-#pragma omp parallel
-                {
-                    const bool ok =
-                        bicg->try_solve(solution, source, operator_applications, solver_error);
-#pragma omp master
-                    {
-                        solver_converged = ok;
-                    }
-                }
-            }
-            solve.stop();
-            seconds = solve.elapsed_sec();
-            outer_loops = eo ? (operator_applications / 2 - 1) / 2 : operator_applications / 2;
-        }
-        if (options.compact_eo) {
-            eo.reset();
-            make_full_operator();
-            residual.reset(volume, 1);
-        }
-        reference_operator->mult(residual, solution);
-        axpy(residual, -1.0, source);
-        const double true_error = std::sqrt(residual.norm2() / source_norm);
-        const bool accept =
-            solver_converged && std::isfinite(true_error) && true_error < options.acceptance;
-        all_columns_accepted = all_columns_accepted && accept;
-        if (options.checkpoint && !accept && std::isfinite(true_error))
-            clover_checkpoint::write(options, rhs, rank, ranks, gauges.coordinates,
-                                     gauges.gauge_hash, solution.ptr(0), solution.size(),
-                                     true_error);
-        // Checkpoints store the solver normalization. Published fields use 2*kappa.
-        scal(solution, 2.0 * kappa);
-        if (options.fields == "full") {
-            field.write(reinterpret_cast<const char *>(solution.ptr(0)),
-                        std::streamsize(solution.size()) * sizeof(double));
-            field.flush();
-            require_all(bool(field), "error writing full field shards");
-        }
-        std::vector<double> local(lt, 0.0), global(lt, 0.0);
-        const int slice_doubles = (volume / nt) * solution.nin(), t0 = Communicator::ipe(3) * nt;
-#pragma omp parallel for schedule(static)
-        for (int t = 0; t < nt; ++t) {
-            const double *values = solution.ptr(t * slice_doubles);
-            double density = 0;
-            for (int i = 0; i < slice_doubles; ++i)
-                density += values[i] * values[i];
-            local[t0 + t] = density;
-        }
-        Communicator::reduce_sum(lt, global.data(), local.data());
-        if (!rank) {
-            columns << rhs << '\t' << rhs / 3 << '\t' << rhs % 3 << '\t' << source_norm << '\t'
-                    << operator_applications << '\t' << outer_loops << '\t' << solver_error << '\t'
-                    << true_error << '\t' << seconds << '\t' << accept << '\n';
-            columns.flush();
-            for (int t = 0; t < lt; ++t) {
-                times << rhs << '\t' << t << '\t' << global[t] << '\n';
-                summed[t] += global[t];
-            }
-            times.flush();
-            std::cout << "COLUMN " << rhs << " independent_relative=" << std::setprecision(17)
-                      << true_error << " accepted=" << accept << std::endl;
-        }
-        if (options.compact_eo) {
-            reference_operator.reset();
-            source.reset(0, 0);
-            solution.reset(0, 0);
-            residual.reset(0, 0);
-        }
-    }
-    if (options.fields == "full")
-        field.close();
-    if (!rank) {
-        for (int t = 0; t < lt; ++t)
-            times << "sum\t" << t << '\t' << summed[t] << '\n';
-        meta.close();
-        columns.close();
-        times.close();
-    }
-    require_all((options.fields != "full" || bool(field)) && (rank || (meta && columns && times)),
-                "error finalizing result files");
-    if (!rank) {
-        std::ofstream status = open_output(dir + (all_columns_accepted ? "COMPLETE" : "FAILED"));
-        status << options.rhs.size() << " source columns\n";
-        status.close();
-        if (!status)
-            throw std::runtime_error("cannot write result status");
-    }
-    return all_columns_accepted ? 0 : 1;
 }
+
+int solve_propagator(SolveOptions options, int rank, int ranks) {
+    const std::string requested_method = options.method;
+    int iterations = 0, cycles = 0;
+    select_solver_and_grid(options, ranks, iterations, cycles);
+
+    if (!rank) {
+        std::vector<int> local(4);
+        for (int d = 0; d < 4; ++d)
+            local[d] = options.lattice[d] / options.grid[d];
+        std::cout << "LAYOUT grid=" << solve_join(options.grid) << " local=" << solve_join(local)
+                  << " ranks=" << ranks << " threads_per_rank=" << options.threads
+                  << " method=" << options.method << std::endl;
+    }
+    if (options.plan_layout)
+        return 0;
+
+    check_resume_inputs(options, rank);
+    const std::uint64_t gauge_offset = locate_gauge_payload(options, rank);
+    create_output_directory(options, rank);
+    initialize_bridge(options);
+
+    PropagatorRun run(std::move(options), requested_method, iterations, cycles, rank, ranks,
+                      gauge_offset);
+    return run.run();
+}
+
+} // namespace
+
 int main(int argc, char **argv) {
     if (argc == 2 && std::string(argv[1]) == "--help") {
         std::cout << solve_usage();
