@@ -12,7 +12,7 @@ const std::string AFopr_Clover_dd<AFIELD>::class_name = "AFopr_Clover_dd";
 template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::init(const Parameters &params) {
     ThreadManager::assert_single_thread(class_name);
 
-    int req_comm = 1; // set 1 if communication forced any time
+    int req_comm = 1; // 若任何时候都强制通信，则设为 1
     // int req_comm = 0;  // set 0 if communication called in necessary
 
     std::string vlevel;
@@ -24,7 +24,7 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::init(const Parameters &
 
     vout.general(m_vl, "%s: construction\n", class_name.c_str());
 
-    m_repr = "Dirac"; // now only the Dirac repr is available.
+    m_repr = "Dirac"; // 目前仅支持 Dirac 表示。
 
     std::string repr;
     if (!params.fetch_string("gamma_matrix_type", repr)) {
@@ -92,7 +92,7 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::init(const Parameters &
     //  m_fopr_csw = new Fopr_CloverTerm("Chiral");
 #else
     //  m_fopr_csw = new Fopr_CloverTerm(m_repr);
-    // constructed here because Chiral repr is not implemented.
+    // 在此构造，因为 Chiral 表示尚未实现。
 #endif
     m_fopr_csw = new Fopr_CloverTerm(params_ct);
 
@@ -100,20 +100,20 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::init(const Parameters &
 
     vout.decrease_indent();
 
-    // gauge configuration.
+    // 规范场配置。
     m_U.reset(NDF, m_Nst, m_Ndim);
 
-    // gauge configuration with block condition.
+    // 带块条件的规范场配置。
     m_Ublock.reset(NDF, m_Nst, m_Ndim);
 
-    // working vectors.
+    // 工作向量。
     int NinF = 2 * m_Nc * m_Nd;
     m_v2.reset(NinF, m_Nst, 1);
 
     int Ndm2 = m_Nd * m_Nd / 2;
 
 #ifdef CHIRAL_ROTATION
-    m_T.reset(NDF * Ndm2, m_Nst, 1); // to do: reduce the size to 1/2
+    m_T.reset(NDF * Ndm2, m_Nst, 1); // 待办：将大小减半
 #else
     m_T.reset(NDF * Ndm2, m_Nst, 1);
 #endif
@@ -161,7 +161,7 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::set_parameters(const Pa
     const string str_vlevel = params.get_string("verbose_level");
     m_vl = vout.set_verbose_level(str_vlevel);
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     double kappa, csw;
     std::vector<int> bc;
     std::vector<int> block_size;
@@ -226,7 +226,7 @@ void AFopr_Clover_dd<AFIELD>::set_parameters(const real_t CKs, const real_t csw,
     }
 
     if (ith == 0) {
-        // note that m_block_sizev is simple array
+        // 注意 m_block_sizev 是简单数组
         m_block_sizev[0] = m_block_size[0] / VLENX;
         m_block_sizev[1] = m_block_size[1] / VLENY;
         m_block_sizev[2] = m_block_size[2];
@@ -362,12 +362,12 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::set_block_config(AFIELD
 }
 
 template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::set_csw() {
-    // The Dirac representation is assumed.
-    // Current implementation makes use of the corelib Fopr_CloverTerm
-    // that requires change of the gamma-matrix convention from
-    // Bridge++ to QXS (BQCD) by multiplying gamma_4 before and after
-    // m_fopr_csw->mult().
-    // For numerical efficiency, proper implementation is necessaty.
+    // 假定采用 Dirac 表示。
+    // 当前实现复用 corelib 的 Fopr_CloverTerm，
+    // 它要求把 gamma 矩阵的约定从 Bridge++ 改为
+    // QXS (BQCD)，具体做法是在 m_fopr_csw->mult()
+    // 前后各乘一次 gamma_4。
+    // 从数值效率考虑，应当实现专门的版本。
     //                                        [08 Mar 2021 H.Matsufuru]
 
 #pragma omp barrier
@@ -434,7 +434,7 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::set_csw() {
                     m_T.set(idx_r, vt_r);
                     m_T.set(idx_i, vt_i);
                 }
-            } // site loop
+            } // 格点循环
 #pragma omp barrier
         }
     }
@@ -447,11 +447,11 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::set_csw() {
 }
 
 template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::set_csw_chrot() {
-    // This method set the clover term matrix assuming the chiral
-    // representation for gamma-matrix in Bridge++ convention.
-    // The conversion from the Bridge++ to QWS convention and
-    // from Dirac to chiral representations are assumed to be cared
-    // in BridgeQXS functions.
+    // 本方法构建 clover 项矩阵，假定 gamma 矩阵采用
+    // Bridge++ 约定下的手征表示。
+    // 从 Bridge++ 约定到 QWS 约定的转换，以及从 Dirac 表示
+    // 到手征表示的转换，假定由 BridgeQXS 中的函数
+    // 负责处理。
     //                                        [17 Jul 2021 H.Matsufuru]
 
     AIndex_lex<real_t, AFIELD::IMPL> index;
@@ -507,7 +507,7 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::set_csw_chrot() {
                         }
                     }
                 }
-            } // site loop
+            } // 格点循环
 #pragma omp barrier
         }
     }
@@ -658,7 +658,7 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::mult_gm5(AFIELD &v, con
 }
 
 template <typename AFIELD>
-void AFopr_Clover_dd<AFIELD>::mult_gm5(real_t *v, real_t *w) { // Dirac representation.
+void AFopr_Clover_dd<AFIELD>::mult_gm5(real_t *v, real_t *w) { // Dirac 表示。
 #ifdef USE_QXS_ACLE
     BridgeQXS::mult_wilson_gm5_dirac(v, w, m_Nsize);
 #else
@@ -671,7 +671,7 @@ void AFopr_Clover_dd<AFIELD>::mult_gm5(real_t *v, real_t *w) { // Dirac represen
             for (int id = 0; id < ND; ++id) {
                 int idx1 = 2 * (id + ND * ic) + NVCD * site;
                 load_vec(wt, &w[VLEN * idx1], 2);
-                // sign flip is needed for unitray equivalent gamma5
+                // 对于酉等价的 gamma5，需要翻转符号
                 scal_vec(wt, (real_t)(-1.0), 2);
                 int id2 = (id + 2) % ND;
                 int idx2 = 2 * (id2 + ND * ic) + NVCD * site;
@@ -726,7 +726,7 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::mult_gm4(AFIELD &v, con
 }
 
 template <typename AFIELD>
-void AFopr_Clover_dd<AFIELD>::mult_csw(real_t *v2, real_t *v1) { // Dirac representation is assumed.
+void AFopr_Clover_dd<AFIELD>::mult_csw(real_t *v2, real_t *v1) { // 假定采用 Dirac 表示。
     real_t *u = m_T.ptr(0);
 
     int ith, nth, is, ns;
@@ -837,8 +837,8 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::mult_D(AFIELD &v, const
 template <typename AFIELD>
 void AFopr_Clover_dd<AFIELD>::mult_sap(AFIELD &v, const AFIELD &w, const int ieo) {
     if (m_block_size[0] % VLENX || m_block_size[1] % VLENY) {
-        // Internal interfaces have zero links in m_Ublock. A whole-domain DD
-        // multiply therefore gives D restricted to every SAP block at once.
+        // 内部界面的链接变量在 m_Ublock 中为零，因此一次整域的 DD
+        // 乘法可同时给出限制到每个 SAP 块上的 D。
         mult_dd(m_v2, w);
         int tid, nth, begin, end;
         set_threadtask_mult(tid, nth, begin, end, m_Nst);
@@ -897,7 +897,7 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::mult_dd(AFIELD &v, cons
                                     -1);
 #endif
 
-    // vector varialbes at the boundary of the domain are not treated here...
+    // 这里不处理域边界上的向量变量……
     //  BridgeQXS::mult_clover_bulk_dirac(v2, up, ct, v1,
     //                         m_CKs, &m_boundary[0], m_Nsize, do_comm);
 
@@ -1577,9 +1577,9 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::mult_tm(real_t *v2, rea
 }
 
 template <typename AFIELD> double AFopr_Clover_dd<AFIELD>::flop_count(const std::string mode) {
-    // The following counting explicitly depends on the implementation.
-    // It will be recalculated when the code is modified.
-    // The present counting is based on rev.1107. [24 Aug 2014 H.Matsufuru]
+    // 以下计数显式依赖于具体实现。
+    // 代码修改后需要重新计算。
+    // 当前计数基于 rev.1107。[24 Aug 2014 H.Matsufuru]
 
     int Lvol = CommonParameters::Lvol();
     double flop_wilson, flop_clover, flop_site, flop;
@@ -1587,20 +1587,20 @@ template <typename AFIELD> double AFopr_Clover_dd<AFIELD>::flop_count(const std:
     if (m_repr == "Dirac") {
         flop_wilson = static_cast<double>(m_Nc * m_Nd *
                                           (4                       // aypx
-                                           + 6 * (4 * m_Nc + 2)    // spatial hopping
-                                           + 2 * (4 * m_Nc + 1))); // temporal hopping
+                                           + 6 * (4 * m_Nc + 2)    // 空间跳跃
+                                           + 2 * (4 * m_Nc + 1))); // 时间跳跃
 
         flop_clover = static_cast<double>(m_Nc * m_Nd *
-                                          (2                                 // Dirac -> chiral
-                                           + 2 * (2 * (m_Nc * m_Nd - 1) + 1) // clover term mult
-                                           + 2                               // chiral -> Dirac
-                                           + 2));                            // addition to vector
+                                          (2                                 // Dirac -> 手征
+                                           + 2 * (2 * (m_Nc * m_Nd - 1) + 1) // clover 项乘法
+                                           + 2                               // 手征 -> Dirac
+                                           + 2));                            // 加到向量
     } else if (m_repr == "Chiral") {
         flop_wilson = static_cast<double>(m_Nc * m_Nd * (4 + 8 * (4 * m_Nc + 2)));
 
         flop_clover = static_cast<double>(m_Nc * m_Nd *
-                                          (2 * (2 * (m_Nc * m_Nd - 1) + 1) // clover term mult
-                                           + 2));                          // addition to vector
+                                          (2 * (2 * (m_Nc * m_Nd - 1) + 1) // clover 项乘法
+                                           + 2));                          // 加到向量
     } else {
         vout.crucial(m_vl, "%s: input repr is undefined.\n");
         abort();
@@ -1616,8 +1616,8 @@ template <typename AFIELD> double AFopr_Clover_dd<AFIELD>::flop_count(const std:
 }
 
 template <typename AFIELD> double AFopr_Clover_dd<AFIELD>::flop_count_sap() {
-    // The following implentastion was copied from SIMD implementation
-    // by Kanamori-san. To be confirmed. [08 May 2021 H.Matsufuru]
+    // 以下实现复制自 Kanamori 先生的 SIMD 实现，
+    // 尚待确认。[08 May 2021 H.Matsufuru]
 
     int NPE = CommonParameters::NPE();
     int Nc = CommonParameters::Nc();
@@ -1653,13 +1653,13 @@ template <typename AFIELD> double AFopr_Clover_dd<AFIELD>::flop_count_sap() {
         double flop_t =
             2.0 * static_cast<double>(hop_t_site * block_x * block_y * block_z * (block_t - 1));
 
-        // colver term mult assumes rotation to chiral repr.
+        // clover 项乘法假定已旋转到手征表示。
         double flop_clover =
             static_cast<double>(m_Nc * m_Nd *
-                                (2                                 // Dirac -> chiral
-                                 + 2 * (2 * (m_Nc * m_Nd - 1) + 1) // clover term mult
-                                 + 2                               // chiral -> Dirac
-                                 + 2));                            // addition to vector
+                                (2                                 // Dirac -> 手征
+                                 + 2 * (2 * (m_Nc * m_Nd - 1) + 1) // clover 项乘法
+                                 + 2                               // 手征 -> Dirac
+                                 + 2));                            // 加到向量
 
         double flop_aypx = static_cast<double>(accum_site);
 

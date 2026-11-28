@@ -42,7 +42,7 @@ class Fopr_Smeared : public Fopr
   Director_Smear *m_dr_smear;
 
  public:
-  //! constructor requires Fopr and Director_Smear objects
+  //! 构造函数需要 Fopr 和 Director_Smear 对象
   Fopr_Smeared(Fopr *fopr, Director_Smear *dr_smear)
     : m_vl(CommonParameters::Vlevel()), m_fopr(fopr), m_dr_smear(dr_smear) {}
 
@@ -56,22 +56,22 @@ class Fopr_Smeared : public Fopr
 
   void get_parameters(Parameters&) const;
 
-  //! set pointer to original thin link variable
+  //! 设置指向原始细链接变量的指针
   void set_config(Field *U);
 
-  //! multiply smeared fermion operator
+  //! 乘以涂抹后的费米子算符
   void mult(Field& v, const Field& f)
   {
     m_fopr->mult(v, f);
   }
 
-  //! multiply smeared fermion operator
+  //! 乘以涂抹后的费米子算符
   void mult_dag(Field& v, const Field& f)
   {
     m_fopr->mult_dag(v, f);
   }
 
-  //! set the mode of fermion operator
+  //! 设置费米子算符的模式
   void set_mode(const std::string mode)
   {
     m_fopr->set_mode(mode);
@@ -96,7 +96,7 @@ class Fopr_Smeared : public Fopr
   int field_nin() { return m_fopr->field_nin(); }
   int field_nex() { return m_fopr->field_nex(); }
 
-  //! this returns the number of floating point operations.
+  //! 返回浮点运算次数。
   double flop_count();
 
 #ifdef USE_FACTORY

@@ -4,7 +4,6 @@
         @brief   随机数生成器基类的公共方法实现。
 
         @author  Hideo Matsufuru (matsufuru)
-
 */
 
 #include "runtime/randomNumbers.h"

@@ -4,8 +4,6 @@
         @brief   费米子力基类 Force_F 的实现与显式实例化。
 
         @author  Hideo Matsufuru (matufuru)
-
-
 */
 
 #include "force/force_F.h"

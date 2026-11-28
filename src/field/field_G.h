@@ -4,8 +4,6 @@
         @brief   SU(N) 规范场的声明。
 
         @author  Hideo Matsufuru (matsufuru)
-
-
 */
 
 #ifndef FIELD_G_INCLUDED

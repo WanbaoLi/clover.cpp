@@ -4,8 +4,6 @@
         @brief   Index_eo 的成员函数实现。
 
         @author  Hideo Matsufuru (matufuru)
-
-
 */
 
 #include <assert.h>

@@ -14,7 +14,7 @@
 #include "math/gammaMatrixSet.h"
 
 #include "field/field_thread-inc.h"
-// because of no communication in mult, threading for Field is applied.
+// 由于 mult 中没有通信，因此采用按 Field 的线程划分。
 
 #include "operator/fopr_Wilson_impl_SU3-inc.h"
 
@@ -35,7 +35,7 @@ void Fopr_CloverTerm_eo::init(const Parameters &params) {
     if (!params.fetch_string("gamma_matrix_type", repr)) {
         m_repr = repr;
     } else {
-        m_repr = "Dirac"; // default
+        m_repr = "Dirac"; // 默认值
         vout.general(m_vl, "gamma_matrix_type is not given: defalt = %s\n", m_repr.c_str());
     }
     if ((m_repr != "Dirac") && (m_repr != "Chiral")) {
@@ -85,8 +85,8 @@ void Fopr_CloverTerm_eo::setup() {
     m_Ndm2 = m_Nd * m_Nd / 2;
     m_GM.resize(m_Ndim + 1);
     m_SG.resize(m_Ndim * m_Ndim);
-    // CG configuration is serial and is valid for every subsequent gauge.
-    // setup solver
+    // CG 配置是串行的，对之后每次设置的规范场都有效。
+    // 设置求解器
     Parameters params_solver;
     params_solver.set_string("solver_type", "CG");
     params_solver.set_int("maximum_number_of_iteration", 100);
@@ -94,7 +94,7 @@ void Fopr_CloverTerm_eo::setup() {
     params_solver.set_double("convergence_criterion_squared", 1.0e-30);
     params_solver.set_string("use_initial_guess", "false");
     params_solver.set_string("verbose_level", "Crucial");
-    // NB. set VerboseLevel to CRUCIAL to suppress frequent messages.
+    // 注意：将 VerboseLevel 设为 CRUCIAL 以抑制频繁的消息输出。
 
     m_solver = new Solver_CG(this);
     m_solver->set_parameters(params_solver);
@@ -134,8 +134,8 @@ void Fopr_CloverTerm_eo::release_fieldstrength_workspace() {
 }
 
 void Fopr_CloverTerm_eo::allocate_inverse_workspace() {
-    // mult_csw_inv_dirac uses the first two source spins for both output
-    // halves, permuting the input spin on the second half.
+    // mult_csw_inv_dirac 对两个输出半区都使用前两个源自旋，
+    // 并在后半区置换输入自旋。
     const int columns = m_Nc * (m_inverse_only ? m_Nd / 2 : m_Nd);
     m_Fee_inv.reset(m_Nvol2, columns);
     m_Foo_inv.reset(m_Nvol2, columns);
@@ -158,7 +158,7 @@ void Fopr_CloverTerm_eo::set_parameters(const Parameters &params) {
             m_vl = vout.set_verbose_level(vlevel);
     }
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     double kappa, cSW;
     std::vector<int> bc;
 
@@ -232,7 +232,7 @@ void Fopr_CloverTerm_eo::setup_gamma_matrices() {
     m_SG[sg_index(1, 1)] = gmset->get_GM(gmset->UNITY);
     m_SG[sg_index(2, 2)] = gmset->get_GM(gmset->UNITY);
     m_SG[sg_index(3, 3)] = gmset->get_GM(gmset->UNITY);
-    // these 4 gamma matrices are actually not used.
+    // 这 4 个 gamma 矩阵实际上并未使用。
 
     delete gmset;
 }
@@ -263,7 +263,7 @@ void Fopr_CloverTerm_eo::set_config_impl(Field *U) {
     if (m_inverse_only) {
 #pragma omp master
         {
-            // A new gauge replaces both previously committed parity inverses.
+            // 新的规范场会替换此前提交的两个宇称逆矩阵。
             m_Fee_inv.reset(0, 0);
             m_Foo_inv.reset(0, 0);
             allocate_fieldstrength_workspace();
@@ -303,7 +303,7 @@ void Fopr_CloverTerm_eo::set_mode(const std::string mode) {
 }
 
 void Fopr_CloverTerm_eo::mult(Field &v, const Field &w) {
-    // multiplies 1-csw kappa sigma_{mu nu} F_{mu nu}
+    // 乘以 1-csw kappa sigma_{mu nu} F_{mu nu}
     if (m_mode == "even") {
         D(v, w, 0);
     } else if (m_mode == "odd") {
@@ -315,7 +315,7 @@ void Fopr_CloverTerm_eo::mult(Field &v, const Field &w) {
 }
 
 void Fopr_CloverTerm_eo::mult_dag(Field &v, const Field &w) {
-    // multiplies 1-csw kappa sigma_{mu nu} F_{mu nu}
+    // 乘以 1-csw kappa sigma_{mu nu} F_{mu nu}
     mult(v, w);
 }
 
@@ -361,7 +361,7 @@ void Fopr_CloverTerm_eo::solve_csw_inv() {
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, m_Nvol2);
 
-    // redefine the inverse matrix with its dagger.
+    // 用其共轭转置（dagger）重新定义逆矩阵。
     for (int ics = 0; ics < m_Fee_inv.nex(); ++ics) {
         for (int site = is; site < ns; ++site) {
             for (int id = 0; id < m_Nd; ++id) {
@@ -383,7 +383,7 @@ void Fopr_CloverTerm_eo::solve_csw_inv() {
 }
 
 void Fopr_CloverTerm_eo::mult_csw_inv(Field &v, const Field &w, const int ieo) {
-    // multiplies [ 1 - csw kappa sigma_{mu nu} F_{mu nu} ]^{-1}
+    // 乘以 [ 1 - csw kappa sigma_{mu nu} F_{mu nu} ]^{-1}
     if (m_repr == "Dirac") {
         mult_csw_inv_dirac(v, w, ieo);
     } else if (m_repr == "Chiral") {
@@ -392,7 +392,7 @@ void Fopr_CloverTerm_eo::mult_csw_inv(Field &v, const Field &w, const int ieo) {
 }
 
 void Fopr_CloverTerm_eo::mult_csw_inv_dirac(Field &v, const Field &w, const int ieo) {
-    // multiplies [ 1 - csw kappa sigma_{mu nu} F_{mu nu} ]^{-1}
+    // 乘以 [ 1 - csw kappa sigma_{mu nu} F_{mu nu} ]^{-1}
     const int Nvc = 2 * m_Nc;
 
     const double *v1 = w.ptr(0);
@@ -444,7 +444,7 @@ void Fopr_CloverTerm_eo::mult_csw_inv_dirac(Field &v, const Field &w, const int 
 }
 
 void Fopr_CloverTerm_eo::mult_csw_inv_chiral(Field &v, const Field &w, const int ieo) {
-    // multiplies [ 1 - csw kappa sigma_{mu nu} F_{mu nu} ]^{-1}
+    // 乘以 [ 1 - csw kappa sigma_{mu nu} F_{mu nu} ]^{-1}
     const int Nvc = 2 * m_Nc;
 
     const double *v1 = w.ptr(0);
@@ -498,7 +498,7 @@ void Fopr_CloverTerm_eo::mult_csw_inv_chiral(Field &v, const Field &w, const int
 }
 
 void Fopr_CloverTerm_eo::D(Field &v, const Field &w, const int ieo) {
-    // multiplies [ 1 - csw kappa sigma_{mu nu} F_{mu nu} ]
+    // 乘以 [ 1 - csw kappa sigma_{mu nu} F_{mu nu} ]
 
     assert(w.check_size(m_NinF, m_Nvol2, 1));
     assert(v.check_size(m_NinF, m_Nvol2, 1));
@@ -511,7 +511,7 @@ void Fopr_CloverTerm_eo::D(Field &v, const Field &w, const int ieo) {
 }
 
 void Fopr_CloverTerm_eo::D_dirac(Field &v, const Field &w, const int ieo) {
-    // multiplies [ 1 - csw kappa sigma_{mu nu} F_{mu nu} ]
+    // 乘以 [ 1 - csw kappa sigma_{mu nu} F_{mu nu} ]
 
     const double *wp = w.ptr(0);
     double *vp = v.ptr(0);
@@ -562,7 +562,7 @@ void Fopr_CloverTerm_eo::D_dirac(Field &v, const Field &w, const int ieo) {
 }
 
 void Fopr_CloverTerm_eo::D_chiral(Field &v, const Field &w, const int ieo) {
-    // multiplies [ 1 - csw kappa sigma_{mu nu} F_{mu nu} ]
+    // 乘以 [ 1 - csw kappa sigma_{mu nu} F_{mu nu} ]
 
     const double *wp = w.ptr(0);
     double *vp = v.ptr(0);
@@ -631,18 +631,18 @@ void Fopr_CloverTerm_eo::set_csw() {
 }
 
 void Fopr_CloverTerm_eo::set_csw_dirac() {
-    // The clover term in the Dirac representation is as spin-space
-    // matrix
+    // Dirac 表示下的 clover 项是自旋空间中的
+    // 矩阵：
     //   [ P Q ]
     //   [ Q P ],
-    // where P and Q are 2x2 block matrices as
+    // 其中 P、Q 是 2x2 分块矩阵：
     //   P =  [          iF(1,2)   F(3,1) + iF(2,3) ]
     //        [-F(3,1) + iF(2,3)          - iF(1,2) ]
     // and
     //   Q =  [        - iF(4,3)  -F(4,2) - iF(4,1) ]
     //        [ F(4,2) - iF(4,1)            iF(4,3) ]
-    // up to the coefficient.
-    // in the following what defined is
+    // 精确到系数。
+    // 下面定义的是
     // [ P Q ] = [ T(0) T(1)  T(2) T(3) ]
     //           [ T(4) T(5)  T(6) T(7) ].
 
@@ -702,11 +702,11 @@ void Fopr_CloverTerm_eo::set_csw_dirac() {
 }
 
 void Fopr_CloverTerm_eo::set_csw_chiral() {
-    // The clover term in the Dirac representation is
-    // as spin-space matrix
+    // Dirac 表示下的 clover 项
+    // 是自旋空间中的矩阵：
     //  [ P+Q  0  ]
     //  [ 0   P-Q ],
-    // where P and Q are 2x2 block matrices as
+    // 其中 P、Q 是 2x2 分块矩阵：
     //        [          iF(1,2) |  F(3,1) + iF(2,3) ]
     //   P =  [ -----------------+------------------ ]
     //        [-F(3,1) + iF(2,3) |         - iF(1,2) ]
@@ -714,8 +714,8 @@ void Fopr_CloverTerm_eo::set_csw_chiral() {
     //        [        - iF(4,3) | -F(4,2) - iF(4,1) ]
     //   Q =  [ -----------------+------------------ ]
     //        [ F(4,2) - iF(4,1) |           iF(4,3) ]
-    // up to the coefficient.
-    // in the following what defined is
+    // 精确到系数。
+    // 下面定义的是
     //        [ T(0) | T(1) ]          [ T(4) | T(5) ]
     //  P+Q = [ -----+----- ]  P - Q = [ -----+----- ]
     //        [ T(2) | T(3) ]          [ T(6) | T(7) ]
@@ -846,14 +846,14 @@ void Fopr_CloverTerm_eo::set_fieldstrength(Field_G &Fst, const int mu, const int
 }
 
 double Fopr_CloverTerm_eo::flop_count() {
-    // Counting of floating point operations in giga unit.
-    // The following counting explicitly depends on the implementation
-    // and to be recalculated when the code is modified.
-    // Present counting is based on rev.1107. [24 Aug 2014 H.Matsufuru]
+    // 以十亿次为单位统计浮点运算次数。
+    // 以下计数显式依赖于具体实现，
+    // 代码修改后需要重新计算。
+    // 当前计数基于 rev.1107。[24 Aug 2014 H.Matsufuru]
 
     const int NPE = CommonParameters::NPE();
 
-    int flop_site = 0; // superficial initialization
+    int flop_site = 0; // 形式上的初始化
 
     if (m_repr == "Dirac") {
         flop_site = 8 * m_Nc * m_Nc * m_Nd * m_Nd;

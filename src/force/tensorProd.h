@@ -4,8 +4,6 @@
         @brief   两个费米子场张量积的声明。
 
         @author  Yusuke Namekawa (namekawa)
-
-
 */
 
 #ifndef TENSORPROD_INCLUDED

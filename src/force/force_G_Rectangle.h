@@ -4,8 +4,6 @@
         @brief   矩形规范作用量的 HMC 力类。
 
         @author  Hideo Matsufuru (matsufuru)
-
-
 */
 
 #ifndef FORCE_G_RECTANGLE_INCLUDED

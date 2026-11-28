@@ -4,8 +4,6 @@
         @brief   费米子力计算基类的声明。
 
         @author  Hideo Matsufuru (matufuru)
-
-
 */
 
 #ifndef FORCE_F_INCLUDED

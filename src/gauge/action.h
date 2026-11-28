@@ -4,8 +4,6 @@
         @brief   HMC 作用量类族的基类。
 
         @author  Hideo Matsufuru (matsufuru)
-
-
 */
 
 #ifndef ACTION_INCLUDED

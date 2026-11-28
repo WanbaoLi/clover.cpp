@@ -4,8 +4,6 @@
         @brief   奇偶规范场的 staple 构造实现。
 
         @author  Hideo Matsufuru (matufuru)
-
-
 */
 
 #include "gauge/staple_eo.h"

@@ -4,7 +4,6 @@
         @brief   数学表达式求值器的声明。
 
         @author  Tatsumi Aoyama (aoym)
-
 */
 
 #ifndef EVALEXPR_INCLUDED

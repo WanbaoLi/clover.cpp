@@ -4,7 +4,6 @@
         @brief   随机数管理器的声明。
 
         @author  Tatsumi Aoyama (aoym)
-
 */
 
 #ifndef RANDOMNUMBER_MANAGER_INCLUDED

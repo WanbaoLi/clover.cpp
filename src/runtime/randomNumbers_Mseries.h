@@ -4,7 +4,6 @@
         @brief   M 序列随机数生成器的声明。
 
         @author  Hideo Matsufuru (matufuru)
-
 */
 
 #ifndef RANDOMNUMBERS_MSERIES_INCLUDED

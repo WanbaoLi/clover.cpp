@@ -40,7 +40,7 @@ void Fopr_CloverTerm::init(const Parameters &params) {
     if (!params.fetch_string("gamma_matrix_type", repr)) {
         m_repr = repr;
     } else {
-        m_repr = "Dirac"; // default
+        m_repr = "Dirac"; // 默认值
         vout.general(m_vl, "gamma_matrix_type is not given: defalt = %s\n", m_repr.c_str());
     }
     if ((m_repr != "Dirac") && (m_repr != "Chiral")) {
@@ -101,7 +101,7 @@ void Fopr_CloverTerm::set_parameters(const Parameters &params) {
     }
 #pragma omp barrier
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     double kappa, cSW;
     std::vector<int> bc;
 
@@ -172,7 +172,7 @@ void Fopr_CloverTerm::setup_gamma_matrices() {
     m_SG[sg_index(1, 1)] = gmset->get_GM(gmset->UNITY);
     m_SG[sg_index(2, 2)] = gmset->get_GM(gmset->UNITY);
     m_SG[sg_index(3, 3)] = gmset->get_GM(gmset->UNITY);
-    // these 4 gamma matrices are actually not used.
+    // 这 4 个 gamma 矩阵实际上并未使用。
 
     delete gmset;
 }
@@ -250,7 +250,7 @@ void Fopr_CloverTerm::gm5_dirac(Field &w, const Field &f) {
     const int id3 = Nvc * 2;
     const int id4 = Nvc * 3;
 
-    // threadding applied.
+    // 已施加线程化。
     const int Nthread = ThreadManager::get_num_threads();
     const int i_thread = ThreadManager::get_thread_id();
 
@@ -282,7 +282,7 @@ void Fopr_CloverTerm::gm5_chiral(Field &w, const Field &f) {
     const int id3 = Nvc * 2;
     const int id4 = Nvc * 3;
 
-    // threadding applied.
+    // 已施加线程化。
     const int Nthread = ThreadManager::get_num_threads();
     const int i_thread = ThreadManager::get_thread_id();
 
@@ -308,15 +308,15 @@ void Fopr_CloverTerm::mult_isigma(Field_F &v, const Field_F &w, const int mu, co
 }
 
 void Fopr_CloverTerm::mult_sigmaF(Field &v, const Field &f) {
-    // multiplies csw kappa sigma_{mu nu} F_{mu nu}
-    // NOTE: this is NOT  1 - csw kappa sigma_{mu nu} F_{mu nu}
+    // 乘以 csw kappa sigma_{mu nu} F_{mu nu}
+    // 注意：这不是 1 - csw kappa sigma_{mu nu} F_{mu nu}
 
     mult_csw(v, f);
 }
 
 void Fopr_CloverTerm::mult_csw(Field &v, const Field &w) {
-    // multiplies csw kappa sigma_{mu nu} F_{mu nu}
-    // NOTE: this is NOT  1 - csw kappa sigma_{mu nu} F_{mu nu}
+    // 乘以 csw kappa sigma_{mu nu} F_{mu nu}
+    // 注意：这不是 1 - csw kappa sigma_{mu nu} F_{mu nu}
 
     if (m_repr == "Dirac") {
         mult_csw_dirac(v, w);
@@ -326,8 +326,8 @@ void Fopr_CloverTerm::mult_csw(Field &v, const Field &w) {
 }
 
 void Fopr_CloverTerm::mult_csw_dirac(Field &v, const Field &w) {
-    // multiplies csw kappa sigma_{mu nu} F_{mu nu}
-    // NOTE: this is NOT  1 - csw kappa sigma_{mu nu} F_{mu nu}
+    // 乘以 csw kappa sigma_{mu nu} F_{mu nu}
+    // 注意：这不是 1 - csw kappa sigma_{mu nu} F_{mu nu}
     assert(w.nex() == 1);
 
     const int Nc = CommonParameters::Nc();
@@ -353,7 +353,7 @@ void Fopr_CloverTerm::mult_csw_dirac(Field &v, const Field &w) {
     double *Ey = m_Ey.ptr(0);
     double *Ez = m_Ez.ptr(0);
 
-    // threading applied.
+    // 已施加线程化。
     const int Nthread = ThreadManager::get_num_threads();
     const int i_thread = ThreadManager::get_thread_id();
 
@@ -461,8 +461,8 @@ void Fopr_CloverTerm::mult_csw_dirac(Field &v, const Field &w) {
 }
 
 void Fopr_CloverTerm::mult_csw_chiral(Field &v, const Field &w) {
-    // multiplies csw kappa sigma_{mu nu} F_{mu nu}
-    // NOTE: this is NOT  1 - csw kappa sigma_{mu nu} F_{mu nu}
+    // 乘以 csw kappa sigma_{mu nu} F_{mu nu}
+    // 注意：这不是 1 - csw kappa sigma_{mu nu} F_{mu nu}
     assert(w.nex() == 1);
 
     const int Nc = CommonParameters::Nc();
@@ -606,8 +606,8 @@ void Fopr_CloverTerm::set_csw() {
 void Fopr_CloverTerm::set_fieldstrength(Field_G &Fst, const int mu, const int nu) {
 #pragma omp barrier
 
-    m_staple.upper(m_Cup, *m_U, mu, nu); // these staple constructions
-    m_staple.lower(m_Cdn, *m_U, mu, nu); // are multi-threaded.
+    m_staple.upper(m_Cup, *m_U, mu, nu); // 这些 staple 构造
+    m_staple.lower(m_Cdn, *m_U, mu, nu); // 是多线程的。
 
     mult_Field_Gnd(Fst, 0, *m_U, mu, m_Cup, 0);
     multadd_Field_Gnd(Fst, 0, *m_U, mu, m_Cdn, 0, -1.0);
@@ -628,10 +628,10 @@ void Fopr_CloverTerm::set_fieldstrength(Field_G &Fst, const int mu, const int nu
 }
 
 double Fopr_CloverTerm::flop_count() {
-    // Counting of floating point operations in giga unit.
-    // The following counting explicitly depends on the implementation
-    // and to be recalculated when the code is modified.
-    // Present counting is based on rev.1107. [24 Aug 2014 H.Matsufuru]
+    // 以十亿次为单位统计浮点运算次数。
+    // 以下计数显式依赖于具体实现，
+    // 代码修改后需要重新计算。
+    // 当前计数基于 rev.1107。[24 Aug 2014 H.Matsufuru]
 
     const int Nvol = CommonParameters::Nvol();
     const int NPE = CommonParameters::NPE();

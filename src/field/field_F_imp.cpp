@@ -4,8 +4,6 @@
         @brief   Field_F 的成员函数实现。
 
         @author  Hideo Matsufuru (matsufuru)
-
-
 */
 
 #include "field/field_F.h"

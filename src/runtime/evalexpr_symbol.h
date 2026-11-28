@@ -4,7 +4,6 @@
         @brief   表达式符号表的声明。
 
         @author  Tatsumi Aoyama  (aoym)
-
 */
 
 #ifndef EVALEXPR_SYMBOL_INCLUDED

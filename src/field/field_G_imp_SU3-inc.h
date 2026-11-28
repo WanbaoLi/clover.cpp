@@ -4,8 +4,6 @@
         @brief   Field_G 的 SU(3) 专用实现片段。
 
         @author  Hideo Matsufuru (matufuru)
-
-
 */
 
 #define NC 3

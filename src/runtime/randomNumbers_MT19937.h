@@ -4,7 +4,6 @@
         @brief   MT19937 随机数生成器的声明。
 
         @author  Satoru Ueda  (maintained by kanamori)
-
 */
 
 #ifndef RANDOMNUMBERS_MT19937_INCLUDED

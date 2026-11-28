@@ -4,8 +4,6 @@
         @brief   奇偶场移位的声明。
 
         @author  Hideo Matsufuru (matufuru)
-
-
 */
 
 #ifndef SHIFTFIELD_EO_INCLUDED

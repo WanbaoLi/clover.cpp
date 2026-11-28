@@ -5,8 +5,8 @@
 */
 
 /*!
-    This file provides definitions of VLEN for QXS branch
-    of alternative code in Bridge++.
+    本文件给出 Bridge++ 中替代代码的 QXS 分支
+    所需的 VLEN 定义。
                                  [H.Matsufuru 23 Feb 2021]
 */
 

@@ -4,7 +4,6 @@
         @brief   MT19937 随机数生成器的实现。
 
         @author  Satoru Ueda  (maintained by kanamori)
-
 */
 
 #include "runtime/randomNumbers_MT19937.h"

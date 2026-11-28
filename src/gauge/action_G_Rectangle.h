@@ -4,8 +4,6 @@
         @brief   矩形规范作用量的 HMC 作用量类。
 
         @author  Hideo Matsufuru (matsufuru)
-
-
 */
 
 #ifndef ACTION_G_RECTANGLE_INCLUDED

@@ -4,8 +4,6 @@
         @brief   规范力计算基类的声明。
 
         @author  Yusuke Namekawa (namekawa)
-
-
 */
 
 #ifndef FORCE_G_INCLUDED

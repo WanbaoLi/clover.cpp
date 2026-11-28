@@ -4,8 +4,6 @@
         @brief   奇偶规范场的 staple 构造声明。
 
         @author  Hideo Matsufuru (matufuru)
-
-
 */
 
 #ifndef STAPLE_EO_INCLUDED

@@ -4,8 +4,6 @@
         @brief   线性求解器源项类（基类、局部源、壁源）的声明。
 
         @author  Tatsumi Aoyama  (aoym)
-
-
 */
 
 #ifndef SOURCE_INCLUDED
@@ -82,8 +80,6 @@ class Source {
         @brief   局部源向量的声明。
 
         @author  Hideo Matsufuru (matsufuru)
-
-
 */
 
 #include "field/index_lex.h"
@@ -155,8 +151,6 @@ class Source_Local : public Source {
         @brief   壁源向量的声明。
 
         @author  Yusuke Namekawa (namekawa)
-
-
 */
 
 #include "field/index_lex.h"

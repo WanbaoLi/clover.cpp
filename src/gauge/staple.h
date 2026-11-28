@@ -4,8 +4,6 @@
         @brief   staple 构造的基类。
 
         @author  Yusuke Namekawa (namekawa)
-
-
 */
 
 #ifndef STAPLE_INCLUDED

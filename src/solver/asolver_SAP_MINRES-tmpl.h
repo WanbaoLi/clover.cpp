@@ -176,7 +176,7 @@ template <typename AFIELD> void ASolver_SAP_MINRES<AFIELD>::calc_flop_each() {
     constexpr int hop_t_site= Nc*Nd*(4*Nc+1);
     constexpr int accum_site= 4*Nc*Nd;
 
-    // assumes Dirac rep.
+    // 假定使用 Dirac 表示
     // todo move flop_fopr to the Clover (or Clover_SAP?)
     double flop_x=2.0*static_cast<double>(hop_x_site)*(block_x-1)*block_y*block_z*block_t*nvol2*NPE;
     double flop_y=2.0*static_cast<double>(hop_y_site)*block_x*(block_y-1)*block_z*block_t*nvol2*NPE;

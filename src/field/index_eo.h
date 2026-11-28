@@ -4,8 +4,6 @@
         @brief   奇偶格点索引的声明。
 
         @author  Hideo Matsufuru (matufuru)
-
-
 */
 
 #ifndef INDEX_EO_INCLUDED

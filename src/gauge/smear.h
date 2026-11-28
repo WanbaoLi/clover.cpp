@@ -4,8 +4,6 @@
         @brief   链接变量涂抹的基类。
 
         @author  Hideo Matsufuru (matsufuru)
-
-
 */
 
 #ifndef SMEAR_INCLUDED

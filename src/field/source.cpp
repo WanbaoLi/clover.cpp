@@ -6,8 +6,6 @@
         @brief   局部源向量的实现。
 
         @author  Hideo Matsufuru (matsufuru)
-
-
 */
 
 const std::string Source_Local::class_name = "Source_Local";
@@ -176,8 +174,6 @@ void Source_Local::set_all_color_spin(Field &src) {
         @brief   壁源向量的实现。
 
         @author  Yusuke Namekawa (namekawa)
-
-
 */
 
 const std::string Source_Wall::class_name = "Source_Wall";

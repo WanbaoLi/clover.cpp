@@ -4,8 +4,6 @@
         @brief   规范力基类 Force_G 的实现与工厂注册。
 
         @author  Yusuke Namekawa (namekawa)
-
-
 */
 
 #include "force/force_G.h"

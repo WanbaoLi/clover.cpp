@@ -4,8 +4,6 @@
         @brief   词典序场移位的声明。
 
         @author  Hideo Matsufuru (matufuru)
-
-
 */
 
 #ifndef SHIFTFIELD_LEX_INCLUDED

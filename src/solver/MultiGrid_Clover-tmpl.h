@@ -35,7 +35,7 @@ void gramschmidt_in_block_impl(std::vector<AFIELD> &v, AFopr<AFIELD> *afopr,
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, coarse_nvol);
 
-    // make <v[j]|v[i]> = 0 for j < i
+    // 使 j < i 时 <v[j]|v[i]> = 0
     for (int i = 0; i < nvector; i++) {
         // vout.general("i = %d  norm2 = %f\n", i, v[i].norm2());
 
@@ -93,7 +93,7 @@ void gramschmidt_in_block_impl(std::vector<AFIELD> &v, AFopr<AFIELD> *afopr,
         axpy(tmp1, real_t(1.0), tmp2); // 作用 P
 #pragma omp barrier                    // 细格点上的操作完成
 
-        // linear algebra with blocks
+        // 分块线性代数运算
         block_norm2(block_norm, tmp1, block_index);
 #pragma omp barrier // 块上的操作完成
 
@@ -493,7 +493,7 @@ void MultiGrid_Clover<AFIELD1, AFIELD2>::make_fine_vector(AFIELD2 &fine_vector,
 
     const int num_vectors = m_testvectors.size();
     assert(coarse_vector.nin() == 4 * num_vectors);
-    // 4: 2 for complex * 2 for chirality
+    // 4：2 表示复数，2 表示手征
 
     const int coarse_nvol = m_block_index.coarse_nvol();
 

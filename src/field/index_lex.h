@@ -4,8 +4,6 @@
         @brief   词典序格点索引的声明。
 
         @author  Hideo Matsufuru (matsufuru)
-
-
 */
 
 #ifndef INDEX_LEX_INCLUDED

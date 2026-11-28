@@ -4,8 +4,6 @@
         @brief   Field 类：场型容器的声明。
 
         @author  Hideo Matsufuru (matufuru)
-
-
 */
 
 #ifndef FIELD_INCLUDED

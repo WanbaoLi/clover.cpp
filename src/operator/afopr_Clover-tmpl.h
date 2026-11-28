@@ -11,9 +11,9 @@ template <typename AFIELD> const std::string AFopr_Clover<AFIELD>::class_name = 
 template <typename AFIELD> void AFopr_Clover<AFIELD>::init(const Parameters &params) {
     ThreadManager::assert_single_thread(class_name);
 
-    // switch of coomunication
+    // 通信开关
     // int req_comm = 1;  // set 1 if communication forced any time
-    int req_comm = 0; // set 0 if communication called in necessary
+    int req_comm = 0; // 若仅在必要时通信，则设为 0
 
     std::string vlevel;
     if (!params.fetch_string("verbose_level", vlevel)) {
@@ -24,7 +24,7 @@ template <typename AFIELD> void AFopr_Clover<AFIELD>::init(const Parameters &par
 
     vout.general(m_vl, "%s: construction\n", class_name.c_str());
 
-    m_repr = "Dirac"; // now only the Dirac repr is available.
+    m_repr = "Dirac"; // 目前仅支持 Dirac 表示。
 
     std::string repr;
     if (!params.fetch_string("gamma_matrix_type", repr)) {
@@ -107,10 +107,10 @@ template <typename AFIELD> void AFopr_Clover<AFIELD>::init(const Parameters &par
 
     vout.decrease_indent();
 
-    // gauge configuration.
+    // 规范场配置。
     m_U.reset(NDF, m_Nst, m_Ndim);
 
-    // working vectors.
+    // 工作向量。
     int NinF = 2 * m_Nc * m_Nd;
     m_v2.reset(NinF, m_Nst, 1);
 
@@ -264,12 +264,12 @@ template <typename AFIELD> void AFopr_Clover<AFIELD>::set_config_impl(Field *u) 
 }
 
 template <typename AFIELD> void AFopr_Clover<AFIELD>::set_csw() {
-    // The Dirac representation is assumed.
-    // Current implementation makes use of the corelib Fopr_CloverTerm
-    // that requires change of the gamma-matrix convention from
-    // Bridge++ to QXS (BQCD) by multiplying gamma_4 before and after
-    // m_fopr_csw->mult().
-    // For numerical efficiency, proper implementation is necessaty.
+    // 假定采用 Dirac 表示。
+    // 当前实现复用 corelib 的 Fopr_CloverTerm，
+    // 它要求把 gamma 矩阵的约定从 Bridge++ 改为
+    // QXS (BQCD)，具体做法是在 m_fopr_csw->mult()
+    // 前后各乘一次 gamma_4。
+    // 从数值效率考虑，应当实现专门的版本。
     //                                        [08 Mar 2021 H.Matsufuru]
 
 #pragma omp barrier
@@ -336,7 +336,7 @@ template <typename AFIELD> void AFopr_Clover<AFIELD>::set_csw() {
                     m_T.set(idx_r, vt_r);
                     m_T.set(idx_i, vt_i);
                 }
-            } // site loop
+            } // 格点循环
 #pragma omp barrier
         }
     }
@@ -349,11 +349,11 @@ template <typename AFIELD> void AFopr_Clover<AFIELD>::set_csw() {
 }
 
 template <typename AFIELD> void AFopr_Clover<AFIELD>::set_csw_chrot() {
-    // This method set the clover term matrix assuming the chiral
-    // representation for gamma-matrix in Bridge++ convention.
-    // The conversion from the Bridge++ to QWS convention and
-    // from Dirac to chiral representations are assumed to be cared
-    // in BridgeQXS functions.
+    // 本方法构建 clover 项矩阵，假定 gamma 矩阵采用
+    // Bridge++ 约定下的手征表示。
+    // 从 Bridge++ 约定到 QWS 约定的转换，以及从 Dirac 表示
+    // 到手征表示的转换，假定由 BridgeQXS 中的函数
+    // 负责处理。
     //                                        [17 Jul 2021 H.Matsufuru]
 
     AIndex_lex<real_t, AFIELD::IMPL> index;
@@ -409,7 +409,7 @@ template <typename AFIELD> void AFopr_Clover<AFIELD>::set_csw_chrot() {
                         }
                     }
                 }
-            } // site loop
+            } // 格点循环
 #pragma omp barrier
         }
     }
@@ -574,7 +574,7 @@ template <typename AFIELD> void AFopr_Clover<AFIELD>::mult_gm4(AFIELD &v, const 
 }
 
 template <typename AFIELD>
-void AFopr_Clover<AFIELD>::mult_csw(real_t *v2, real_t *v1) { // Dirac representation is assumed.
+void AFopr_Clover<AFIELD>::mult_csw(real_t *v2, real_t *v1) { // 假定采用 Dirac 表示。
     real_t *u = m_T.ptr(0);
 
     int ith, nth, is, ns;
@@ -1236,8 +1236,8 @@ template <typename AFIELD> void AFopr_Clover<AFIELD>::mult_tm(real_t *v2, real_t
 }
 
 template <typename AFIELD> double AFopr_Clover<AFIELD>::flop_count(const std::string mode) {
-    // The following counting explicitly depends on the implementation.
-    // It will be recalculated when the code is modified.
+    // 以下计数显式依赖于具体实现。
+    // 代码修改后需要重新计算。
 
     int Lvol = CommonParameters::Lvol();
     double flop_wilson, flop_clover, flop_site, flop;
@@ -1245,21 +1245,21 @@ template <typename AFIELD> double AFopr_Clover<AFIELD>::flop_count(const std::st
     if (m_repr == "Dirac") {
         flop_wilson = static_cast<double>(m_Nc * m_Nd *
                                           (4                       // aypx
-                                           + 6 * (4 * m_Nc + 2)    // spatial hopping
-                                           + 2 * (4 * m_Nc + 1))); // temporal hopping
+                                           + 6 * (4 * m_Nc + 2)    // 空间跳跃
+                                           + 2 * (4 * m_Nc + 1))); // 时间跳跃
 
-        // clover term mult assumes rotation to chiral repr.
+        // clover 项乘法假定已旋转到手征表示。
         flop_clover = static_cast<double>(m_Nc * m_Nd *
-                                          (2                                 // Dirac -> chiral
-                                           + 2 * (2 * (m_Nc * m_Nd - 1) + 1) // clover term mult
-                                           + 2                               // chiral -> Dirac
-                                           + 2));                            // addition to vector
+                                          (2                                 // Dirac -> 手征
+                                           + 2 * (2 * (m_Nc * m_Nd - 1) + 1) // clover 项乘法
+                                           + 2                               // 手征 -> Dirac
+                                           + 2));                            // 加到向量
     } else if (m_repr == "Chiral") {
         flop_wilson = static_cast<double>(m_Nc * m_Nd * (4 + 8 * (4 * m_Nc + 2)));
 
         flop_clover = static_cast<double>(m_Nc * m_Nd *
-                                          (2 * (2 * (m_Nc * m_Nd - 1) + 1) // clover term mult
-                                           + 2));                          // addition to vector
+                                          (2 * (2 * (m_Nc * m_Nd - 1) + 1) // clover 项乘法
+                                           + 2));                          // 加到向量
     } else {
         vout.crucial(m_vl, "%s: input repr is undefined.\n");
         exit(EXIT_FAILURE);

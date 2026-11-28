@@ -4,7 +4,6 @@
         @brief   M 序列随机数生成器的实现。
 
         @author  Hideo Matsufuru (matufuru)
-
 */
 
 #include "runtime/randomNumbers_Mseries.h"

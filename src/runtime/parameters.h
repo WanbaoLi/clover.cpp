@@ -4,7 +4,6 @@
         @brief   参数类与结构化参数集的基础定义。
 
         @author  Hideo Matsufuru (matsufuru)
-
  */
 
 #ifndef PARAMETERS_INCLUDED

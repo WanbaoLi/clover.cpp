@@ -4,8 +4,6 @@
         @brief   ShiftField_lex 的成员函数实现。
 
         @author  Hideo Matsufuru (matufuru)
-
-
 */
 
 #include "field/shiftField_lex.h"

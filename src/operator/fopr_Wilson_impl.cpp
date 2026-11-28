@@ -38,7 +38,7 @@ void Fopr_Wilson::init(const Parameters &params) {
     if (!params.fetch_string("gamma_matrix_type", repr)) {
         m_repr = repr;
     } else {
-        m_repr = "Dirac"; // default gamma-matrix type
+        m_repr = "Dirac"; // 默认的 gamma 矩阵类型
         vout.general(m_vl, "gamma_matrix_type is not given: defalt = %s\n", m_repr.c_str());
     }
     if ((m_repr != "Dirac") && (m_repr != "Chiral")) {
@@ -152,7 +152,7 @@ void Fopr_Wilson::set_parameters(const Parameters &params) {
     }
 #pragma omp barrier
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     double kappa;
     std::vector<int> bc;
 
@@ -2191,10 +2191,10 @@ void Fopr_Wilson::mult_tm_chiral(Field &v, const Field &w) {
 }
 
 double Fopr_Wilson::flop_count() {
-    // Counting of floating point operations in giga unit.
-    // The following counting explicitly depends on the implementation.
-    // It will be recalculated when the code is modified.
-    // The present counting is based on rev.1107. [24 Aug 2014 H.Matsufuru]
+    // 以十亿次为单位统计浮点运算次数。
+    // 以下计数显式依赖于具体实现。
+    // 代码修改后需要重新计算。
+    // 当前计数基于 rev.1107。[24 Aug 2014 H.Matsufuru]
 
     const int Nvol = CommonParameters::Nvol();
     const int NPE = CommonParameters::NPE();

@@ -114,7 +114,7 @@ static inline void accum_mult_u_yp_i(Vsimd_t *out, real_t *in1, real_t *in2, rea
     for (int j = 0; j < nh; j++) {
         Vsimd_t vu[4], vin[4];
         load_vec(vu, &u[VLEN * 4 * j], 4);
-        // shifted input vector
+        // 移位后的输入向量
         real_t in[VLEN * 4];
         shift_vec2_ybw(in, &in1[VLEN * 4 * j], &in2[VLEN * 4 * j], 4);
 
@@ -146,7 +146,7 @@ static inline void accum_mult_u_yp_i(Vsimd_t *out, real_t *in1, real_t *in2, rea
 }
 
 static inline void accum_mult_u(real_t *out, real_t *in, real_t *u0,
-                                const int ncol) { // simple implementation
+                                const int ncol) { // 简单实现
     /*
     for(int i=0; i<ncol; i++){
       for(int j=0; j<ncol; j++){
@@ -214,16 +214,16 @@ static inline void accum_mult_udag_xm_i(Vsimd_t *out, real_t *in, real_t *u1, re
         real_t *uu1 = u1 + VLEN * 4 * j * ncol;
         real_t *uu2 = u2 + VLEN * 4 * j * ncol;
 
-        // work area for field shifting
+        // 用于场移位的工作区
         real_t u[VLEN * 4];
 
-        // vector variables: treat shifted varaibles
+        // 向量变量：处理移位后的变量
         Vsimd_t vu[4], vin[4];
 
-        // shifted input vector
+        // 移位后的输入向量
         load_vec(vin, &in[VLEN * 4 * j], 4);
 
-        // shifted gauge field: for ch -*
+        // 移位后的规范场：用于 ch -*
         shift_vec2_xfw(u, &uu1[VLEN * 4 * i], &uu2[VLEN * 4 * i], 4);
         load_vec(vu, u, 4);
 
@@ -239,7 +239,7 @@ static inline void accum_mult_udag_xm_i(Vsimd_t *out, real_t *in, real_t *u1, re
         sub_dot_vec(&out[e2i], &vu[e2r], &vin[e1i], 1);
         add_dot_vec(&out[e2i], &vu[e2i], &vin[e1r], 1);
 
-        // shifted gauge field: for ch +*
+        // 移位后的规范场：用于 ch +*
         shift_vec2_xfw(u, &uu1[VLEN * (2 * ncol + 4 * i)], &uu2[VLEN * (2 * ncol + 4 * i)], 4);
         load_vec(vu, u, 4);
 
@@ -267,18 +267,18 @@ static inline void accum_mult_udag_ym_i(Vsimd_t *out, real_t *in1, real_t *in2, 
         real_t *uu1 = u1 + VLEN * 4 * j * ncol;
         real_t *uu2 = u2 + VLEN * 4 * j * ncol;
 
-        // work area for field shifting
+        // 用于场移位的工作区
         real_t u[VLEN * 4];
         real_t in[VLEN * 4];
 
-        // vector variables: treat shifted varaibles
+        // 向量变量：处理移位后的变量
         Vsimd_t vu[4], vin[4];
 
-        // shifted input vector
+        // 移位后的输入向量
         shift_vec2_yfw(in, &in1[VLEN * 4 * j], &in2[VLEN * 4 * j], 4);
         load_vec(vin, in, 4);
 
-        // shifted gauge field: for ch -*
+        // 移位后的规范场：用于 ch -*
         shift_vec2_yfw(u, &uu1[VLEN * 4 * i], &uu2[VLEN * 4 * i], 4);
         load_vec(vu, u, 4);
 
@@ -294,7 +294,7 @@ static inline void accum_mult_udag_ym_i(Vsimd_t *out, real_t *in1, real_t *in2, 
         sub_dot_vec(&out[e2i], &vu[e2r], &vin[e1i], 1);
         add_dot_vec(&out[e2i], &vu[e2i], &vin[e1r], 1);
 
-        // shifted gauge field: for ch +*
+        // 移位后的规范场：用于 ch +*
         shift_vec2_yfw(u, &uu1[VLEN * (2 * ncol + 4 * i)], &uu2[VLEN * (2 * ncol + 4 * i)], 4);
         load_vec(vu, u, 4);
 
@@ -322,16 +322,16 @@ static inline void accum_mult_udag_ym_i(Vsimd_t *out, real_t *in, real_t *u1, re
         real_t *uu1 = u1 + VLEN * 4 * j * ncol;
         real_t *uu2 = u2 + VLEN * 4 * j * ncol;
 
-        // work area for field shifting
+        // 用于场移位的工作区
         real_t u[VLEN * 4];
 
-        // vector variables: treat shifted varaibles
+        // 向量变量：处理移位后的变量
         Vsimd_t vu[4], vin[4];
 
-        // shifted input vector
+        // 移位后的输入向量
         load_vec(vin, &in[VLEN * 4 * j], 4);
 
-        // shifted gauge field: for ch -*
+        // 移位后的规范场：用于 ch -*
         shift_vec2_yfw(u, &uu1[VLEN * 4 * i], &uu2[VLEN * 4 * i], 4);
         load_vec(vu, u, 4);
 
@@ -347,7 +347,7 @@ static inline void accum_mult_udag_ym_i(Vsimd_t *out, real_t *in, real_t *u1, re
         sub_dot_vec(&out[e2i], &vu[e2r], &vin[e1i], 1);
         add_dot_vec(&out[e2i], &vu[e2i], &vin[e1r], 1);
 
-        // shifted gauge field: for ch +*
+        // 移位后的规范场：用于 ch +*
         shift_vec2_yfw(u, &uu1[VLEN * (2 * ncol + 4 * i)], &uu2[VLEN * (2 * ncol + 4 * i)], 4);
         load_vec(vu, u, 4);
 
@@ -401,7 +401,7 @@ static inline void set_mult_udag(real_t *out, real_t *in, real_t *u, const int n
 static inline void accum_buf(real_t *out, real_t *in, const int ncol) {
     Vsimd_t vin;
     Vsimd_t vout;
-    for (int i = 0; i < 2 * ncol; i++) { // 2 for complex
+    for (int i = 0; i < 2 * ncol; i++) { // 2 表示复数
         load_vec(&vin, &in[VLEN * i], 1);
         load_vec(&vout, &out[VLEN * i], 1);
         add_vec(&vout, &vin, 1);
@@ -410,7 +410,7 @@ static inline void accum_buf(real_t *out, real_t *in, const int ncol) {
 }
 
 static inline void copy_buf(real_t *out, real_t *in, const int ncol) {
-    for (int i = 0; i < VLEN * 2 * ncol; i++) { // 2 for complex
+    for (int i = 0; i < VLEN * 2 * ncol; i++) { // 2 表示复数
         out[i] = in[i];
     }
     //    Vsimd_t vin;
@@ -421,7 +421,7 @@ static inline void copy_buf(real_t *out, real_t *in, const int ncol) {
 }
 
 ////////////////////////////////////////////////////////////////////////
-// for mult_xp
+// 用于 mult_xp
 ////////////////////////////////////////////////////////////////////////
 static inline void mult_coarse_xp1(real_t *buf, real_t *in, const int ncol) {
     const int nh = ncol / 2;
@@ -436,11 +436,11 @@ static inline void mult_coarse_xp2(real_t *out, real_t *u0, real_t *in0, real_t 
                                    const int ncol, real_t *work) {
     const int nh = ncol / 2;
     real_t *in = work;
-    shift_vec0_xbw(in, in0, 2 * ncol); // 2 for complex
+    shift_vec0_xbw(in, in0, 2 * ncol); // 2 表示复数
 
     for (int i = 0; i < nh; i++) {
         Vsimd_t vin[4], buf[4];
-        // merge the buffer
+        // 合并缓冲区
         shift_vec1_xbw(buf, &buf0[VLENY * 4 * i], 4);
         load_vec(vin, &in[VLEN * 4 * i], 4);
         add_vec(vin, buf, 4);
@@ -452,12 +452,12 @@ static inline void mult_coarse_xp2(real_t *out, real_t *u0, real_t *in0, real_t 
 static inline void mult_coarse_xpb(real_t *out, real_t *u, real_t *in1, real_t *in2, const int ncol,
                                    real_t *work) {
     real_t *in = work;
-    shift_vec2_xbw(in, in1, in2, 2 * ncol); // 2 for complex
+    shift_vec2_xbw(in, in1, in2, 2 * ncol); // 2 表示复数
     accum_mult_u(out, in, u, ncol);
 }
 
 ////////////////////////////////////////////////////////////////////////
-// for mult_xm
+// 用于 mult_xm
 ////////////////////////////////////////////////////////////////////////
 static inline void mult_coarse_xm1(real_t *buf, real_t *u, real_t *in, const int ncol) {
     const int nh = ncol / 2;
@@ -475,21 +475,21 @@ static inline void mult_coarse_xm2(real_t *out, real_t *u0, real_t *in0, real_t 
     for (int i = 0; i < nh; i++) {
         Vsimd_t vtmp[4], buf[4];
 
-        // multipliy udag
+        // 乘以 udag
         clear_vec(vtmp, 4);
         accum_mult_udag_i(vtmp, in0, u0, i, ncol);
 
-        // shift the result
+        // 移位结果
         real_t tmp1[4 * VLEN], tmp2[4 * VLEN];
         save_vec(tmp1, vtmp, 4);
         shift_vec0_xfw(tmp2, tmp1, 4);
         load_vec(vtmp, tmp2, 4);
 
-        // merge the buffer
+        // 合并缓冲区
         shift_vec1_xfw(buf, &buf0[VLENY * 4 * i], 4);
         add_vec(vtmp, buf, 4);
 
-        // accumulate to the output
+        // 累加到输出
         Vsimd_t tmpout[4];
         load_vec(tmpout, &out[VLEN * 4 * i], 4);
         add_vec(tmpout, vtmp, 4);
@@ -500,7 +500,7 @@ static inline void mult_coarse_xm2(real_t *out, real_t *u0, real_t *in0, real_t 
 static inline void mult_coarse_xmb(real_t *out, real_t *u1, real_t *u2, real_t *in1, real_t *in2,
                                    const int ncol, real_t *work) {
     real_t *in = work;
-    shift_vec2_xfw(in, in1, in2, 2 * ncol); // 2 for complex
+    shift_vec2_xfw(in, in1, in2, 2 * ncol); // 2 表示复数
 
     const int nh = ncol / 2;
     for (int i = 0; i < nh; i++) {
@@ -512,7 +512,7 @@ static inline void mult_coarse_xmb(real_t *out, real_t *u1, real_t *u2, real_t *
 }
 
 ////////////////////////////////////////////////////////////////////////
-// for mult_yp
+// 用于 mult_yp
 ////////////////////////////////////////////////////////////////////////
 static inline void mult_coarse_yp1(real_t *buf, real_t *in, const int ncol) {
     const int nh = ncol / 2;
@@ -527,11 +527,11 @@ static inline void mult_coarse_yp2(real_t *out, real_t *u0, real_t *in0, real_t 
                                    const int ncol, real_t *work) {
     const int nh = ncol / 2;
     real_t *in = work;
-    shift_vec0_ybw(in, in0, 2 * ncol); // 2 for complex
+    shift_vec0_ybw(in, in0, 2 * ncol); // 2 表示复数
 
     for (int i = 0; i < nh; i++) {
         Vsimd_t vin[4], buf[4];
-        // merge the buffer
+        // 合并缓冲区
         shift_vec1_ybw(buf, &buf0[VLENX * 4 * i], 4);
         load_vec(vin, &in[VLEN * 4 * i], 4);
         add_vec(vin, buf, 4);
@@ -548,7 +548,7 @@ static inline void mult_coarse_yp2(real_t *out, real_t *u0, real_t *in0, real_t 
 static inline void mult_coarse_ypb(real_t *out, real_t *u, real_t *in1, real_t *in2, const int ncol,
                                    real_t *work) {
     real_t *in = work;
-    shift_vec2_ybw(in, in1, in2, 2 * ncol); // 2 for complex
+    shift_vec2_ybw(in, in1, in2, 2 * ncol); // 2 表示复数
     const int nh = ncol / 2;
     for (int i = 0; i < nh; i++) {
         Vsimd_t tmp[4];
@@ -559,7 +559,7 @@ static inline void mult_coarse_ypb(real_t *out, real_t *u, real_t *in1, real_t *
 }
 
 ////////////////////////////////////////////////////////////////////////
-// for mult_ym
+// 用于 mult_ym
 ////////////////////////////////////////////////////////////////////////
 static inline void mult_coarse_ym1(real_t *buf, real_t *u, real_t *in, const int ncol) {
     const int nh = ncol / 2;
@@ -577,21 +577,21 @@ static inline void mult_coarse_ym2(real_t *out, real_t *u0, real_t *in0, real_t 
     for (int i = 0; i < nh; i++) {
         Vsimd_t vtmp[4], buf[4];
 
-        // multipliy udag
+        // 乘以 udag
         clear_vec(vtmp, 4);
         accum_mult_udag_i(vtmp, in0, u0, i, ncol);
 
-        // shift the result
+        // 移位结果
         real_t tmp1[4 * VLEN], tmp2[4 * VLEN];
         save_vec(tmp1, vtmp, 4);
         shift_vec0_yfw(tmp2, tmp1, 4);
         load_vec(vtmp, tmp2, 4);
 
-        // merge the buffer
+        // 合并缓冲区
         shift_vec1_yfw(buf, &buf0[VLENX * 4 * i], 4);
         add_vec(vtmp, buf, 4);
 
-        // accumulate to the output
+        // 累加到输出
         Vsimd_t tmpout[4];
         load_vec(tmpout, &out[VLEN * 4 * i], 4);
         add_vec(tmpout, vtmp, 4);
@@ -602,7 +602,7 @@ static inline void mult_coarse_ym2(real_t *out, real_t *u0, real_t *in0, real_t 
 static inline void mult_coarse_ymb(real_t *out, real_t *u1, real_t *u2, real_t *in1, real_t *in2,
                                    const int ncol, real_t *work) {
     real_t *in = work;
-    shift_vec2_yfw(in, in1, in2, 2 * ncol); // 2 for complex
+    shift_vec2_yfw(in, in1, in2, 2 * ncol); // 2 表示复数
 
     const int nh = ncol / 2;
     for (int i = 0; i < nh; i++) {
@@ -614,7 +614,7 @@ static inline void mult_coarse_ymb(real_t *out, real_t *u1, real_t *u2, real_t *
 }
 
 ////////////////////////////////////////////////////////////////////////
-// for mult_zp
+// 用于 mult_zp
 ////////////////////////////////////////////////////////////////////////
 static inline void mult_coarse_zp1(real_t *out, real_t *in, const int ncol) {
     copy_buf(out, in, ncol);
@@ -629,7 +629,7 @@ static inline void mult_coarse_zpb(real_t *out, real_t *u, real_t *in, const int
 }
 
 ////////////////////////////////////////////////////////////////////////
-// for mult_zm
+// 用于 mult_zm
 ////////////////////////////////////////////////////////////////////////
 static inline void mult_coarse_zm1(real_t *out, real_t *u, real_t *buf, const int ncol) {
     set_mult_udag(out, buf, u, ncol);
@@ -644,7 +644,7 @@ static inline void mult_coarse_zmb(real_t *out, real_t *u, real_t *in, const int
 }
 
 ////////////////////////////////////////////////////////////////////////
-// for mult_tp
+// 用于 mult_tp
 ////////////////////////////////////////////////////////////////////////
 static inline void mult_coarse_tp1(real_t *out, real_t *in, const int ncol) {
     copy_buf(out, in, ncol);
@@ -659,7 +659,7 @@ static inline void mult_coarse_tpb(real_t *out, real_t *u, real_t *in, const int
 }
 
 ////////////////////////////////////////////////////////////////////////
-// for mult_tm
+// 用于 mult_tm
 ////////////////////////////////////////////////////////////////////////
 static inline void mult_coarse_tm1(real_t *out, real_t *u, real_t *buf, const int ncol) {
     set_mult_udag(out, buf, u, ncol);
@@ -672,7 +672,7 @@ static inline void mult_coarse_tm2(real_t *out, real_t *buf, const int ncol) {
 static inline void mult_coarse_tmb(real_t *out, real_t *u, real_t *in, const int ncol) {
     accum_mult_udag(out, in, u, ncol);
 }
-} // anonymous namespace
+} // 匿名命名空间
 
 template <typename AFIELD>
 const std::string AFopr_Clover_coarse<AFIELD>::class_name = "AFopr_Clover_coarse";
@@ -680,9 +680,9 @@ const std::string AFopr_Clover_coarse<AFIELD>::class_name = "AFopr_Clover_coarse
 template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::init() {
     ThreadManager::assert_single_thread(class_name);
 
-    m_repr = "Dirac"; // now only the Dirac repr is available.
+    m_repr = "Dirac"; // 目前仅支持 Dirac 表示。
 
-    int req_comm = 1; // set 1 if communication forced any time
+    int req_comm = 1; // 若任何时候都强制通信，则设为 1
     // int req_comm = 0;  // set 0 if communication called in necessary
 
     int Ndim = CommonParameters::Ndim();
@@ -706,7 +706,7 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::init() {
     workvec2.reset(NinF, fine_nvol, 1);
     workvec3.reset(NinF, fine_nvol, 1);
 
-    // rest the timers
+    // 重置计时器
 #ifdef AFOPR_CLOVER_COARSE_TIMER
     timer_mult.reset(new Timer("afopr_Clover_coarse: mult           "));
     timer_pack.reset(new Timer("afopr_Clover_coarse: pack           "));
@@ -783,7 +783,7 @@ void AFopr_Clover_coarse<AFIELD>::set_parameters(const Parameters &params) {
     const string str_vlevel = params.get_string("verbose_level");
     m_vl = vout.set_verbose_level(str_vlevel);
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     int num_testvectors;
     std::vector<int> coarse_lattice;
 
@@ -807,11 +807,11 @@ void AFopr_Clover_coarse<AFIELD>::set_parameters(const int num_testvectors,
     assert(coarse_lattice.size() == Ndim);
 
     m_num_testvectors = num_testvectors;
-    m_ncol = 2 * num_testvectors; // number of chirality is multplied.
+    m_ncol = 2 * num_testvectors; // 已乘上手征度数。
     m_Nc = m_ncol;
     m_Nc2 = m_ncol * m_ncol;
-    m_Nvc = 2 * m_Nc;        // 2 for complex
-    m_Ndf = 2 * m_Nc * m_Nc; // 2 for complex
+    m_Nvc = 2 * m_Nc;        // 2 表示复数
+    m_Ndf = 2 * m_Nc * m_Nc; // 2 表示复数
     int Nc2 = m_ncol * m_ncol;
 
     m_Nx = coarse_lattice[0];
@@ -823,7 +823,7 @@ void AFopr_Clover_coarse<AFIELD>::set_parameters(const int num_testvectors,
     m_Nxv = m_Nx / VLENX;
     m_Nyv = m_Ny / VLENY;
 
-    // sanity check
+    // 合理性检查
     if (m_Nxv * VLENX != m_Nx) {
         vout.crucial(
             "%s: bad coarse lattice size in x-direction: must be a multiple of %d (given: %d)\n",
@@ -847,8 +847,8 @@ void AFopr_Clover_coarse<AFIELD>::set_parameters(const int num_testvectors,
     size_t coarse_nvol = m_Nst;
     m_coarse_lvol = coarse_nvol * CommonParameters::NPE();
 
-    m_U.reset(m_Ndf, m_Nst, Ndim); // hopping term
-    m_Clov.reset(m_Ndf, m_Nst, 1); // on-site term
+    m_U.reset(m_Ndf, m_Nst, Ndim); // 跳跃项
+    m_Clov.reset(m_Ndf, m_Nst, 1); // 在位项
 
     tmp_buffer1.resize(coarse_nvol);
     tmp_buffer2.resize(coarse_nvol);
@@ -936,7 +936,7 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::set_list() {
     int nth = nth0;
     if (nth > 2) {
         nth--;
-    } // do not use master thread
+    } // 不使用主线程
 
     std::vector<std::vector<int>> tmp_list;
     std::vector<int> work(nth);
@@ -953,7 +953,7 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::set_list() {
     }
     int th_min_work = 0;
     while (1) {
-        // find the next site, which has the maximum laod
+        // 查找工作量最大的下一个格点
         int max_work = 0;
         int max_work_site = -1;
         for (int site = 0; site < m_Nstv; site++) {
@@ -962,16 +962,16 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::set_list() {
                 max_work_site = site;
             }
         }
-        if (max_work == 0) { // no work is left
+        if (max_work == 0) { // 没有剩余工作
             break;
         }
-        // assign the work a thread with the minnum works so far
+        // 把该工作分配给当前工作量最小的线程
         tmp_list[th_min_work][tmp_list_next[th_min_work]] = max_work_site;
         tmp_list_next[th_min_work]++;
         work[th_min_work] += max_work;
         workload[max_work_site] = 0;
 
-        // look for the next thread to work
+        // 查找下一个要工作的线程
         int min_work = work[th_min_work];
         for (int th = 0; th < nth; th++) {
             if (work[th] < min_work) {
@@ -981,7 +981,7 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::set_list() {
         }
     }
 
-    // resize and set the list vector
+    // 调整大小并设置列表向量
     m_list_boundary.resize(nth0);
     m_list_boundary[0].resize(0);
     for (int th = 0; th < nth; th++) {
@@ -1010,7 +1010,7 @@ void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afop
     const int coarse_Nc2 = m_ncol * m_ncol;
     assert(m_Nc2 == coarse_Nc2);
 
-    // must be AFopr_Clover_dd
+    // 必须是 AFopr_Clover_dd
     AFopr_Clover_dd<AFIELD> *fine_afopr = dynamic_cast<AFopr_Clover_dd<AFIELD> *>(fine_afopr_);
     if (fine_afopr == nullptr) {
         vout.crucial("%s: in generate_coarse_op, a bad fine operator"
@@ -1033,7 +1033,7 @@ void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afop
 
 #pragma omp barrier
 
-    // coarse clover:
+    // 粗粒度 clover：
     //  I = 2*i1 + chirality1
     //  J = 2*i2 + chirality2
     //  JI = (2*num_vectors)*J + I
@@ -1043,7 +1043,7 @@ void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afop
         for (int ch1 = -1; ch1 < 2; ch1 += 2) { // ch=-1,+1
             fine_afopr->project_chiral(workvec1, atestvec[i1], ch1);
 
-            // diag block: "clover"
+            // 对角块：“clover”
             fine_afopr->mult_dd(workvec2, workvec1);
             real_t *out = out_clov;
             int I = 2 * i1 + (ch1 + 1) / 2;
@@ -1075,12 +1075,12 @@ void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afop
 #pragma omp barrier
             } // i2
 
-            // hopping block: "gauge"
+            // 跳跃块：“gauge”
             for (int mu = 0; mu < 4; mu++) {
                 workvec2.set(0.0);
                 fine_afopr->mult_dup(workvec2, workvec1, mu);
                 real_t *out = out_gauge + mu * 2 * coarse_Nc2 * coarse_nvol;
-                // mu comes last
+                // mu 放在最后
 
                 int I = 2 * i1 + (ch1 + 1) / 2;
                 for (int i2 = 0; i2 < num_vectors; ++i2) {
@@ -1112,7 +1112,7 @@ void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afop
             } // mu
         }
     } // i1, ch1
-    // rescale operator as project chiral does not have 1/2
+    // 重新缩放算符，因为 project_chiral 不含 1/2 因子
     m_U.scal(0.25);
     m_Clov.scal(0.25);
 
@@ -1143,11 +1143,11 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::set_config(Field *u
 }
 
 template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::convert(AFIELD &v, const Field &w) {
-    // no need
+    // 无需处理
 }
 
 template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::reverse(Field &v, const AFIELD &w) {
-    // no need
+    // 无需处理
 }
 
 template <typename AFIELD>
@@ -1280,7 +1280,7 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::mult_gm5(real_t *v,
         real_t *out = v + s * 2 * VLEN * m_ncol;
         const real_t *in = w + s * 2 * VLEN * m_ncol;
         for (int i = 0; i < m_ncol / 2; ++i) {
-            Vsimd_t tmp[4]; // 2 for chirality, 2 for complex
+            Vsimd_t tmp[4]; // 2 表示手征，2 表示复数
             load_vec(tmp, &in[4 * i * VLEN], 4);
             scal_vec(tmp, real_t(-1), 2); // ( -re, -im, +re, +im)
             save_vec(&out[4 * i * VLEN], tmp, 4);
@@ -1290,7 +1290,7 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::mult_gm5(real_t *v,
 
 template <typename AFIELD>
 void AFopr_Clover_coarse<AFIELD>::mult_csw(real_t *v2,
-                                           real_t *v1) { // Dirac representation is assumed.
+                                           real_t *v1) { // 假定采用 Dirac 表示。
     real_t *u = m_Clov.ptr(0);
 
     int ith, nth, is, ns;
@@ -1369,7 +1369,7 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::mult_D(AFIELD &v, c
     BridgeQXS::mult_coarse_b(vp, up, cp, wp, Nsize, m_ncol, do_comm, work_shifted[ith]);
     if (time_keeper) {
         TIMER_bulk_stop;
-    } // due to load imbalacne, this timer is not accuate
+    } // 由于负载不均衡，该计时器并不准确
 
 #pragma omp master
     {
@@ -1452,7 +1452,7 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::clear(real_t *v) {
     int ith, nth, is, ns;
     set_threadtask_mult(ith, nth, is, ns, m_Nstv);
 
-    Vsimd_t vzero[2]; // 2 for complex
+    Vsimd_t vzero[2]; // 2 表示复数
     clear_vec(vzero, 2);
     for (int site = is; site < ns; ++site) {
         real_t *out = v + VLEN * m_Nvc * site;
@@ -1473,7 +1473,7 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::mult_xp(real_t *v2,
 
     real_t *u = m_U.ptr(m_Ndf * m_Nst * idir);
 
-    // work area for shifed vectors
+    // 移位向量用的工作区
     real_t *work = work_shifted[ith];
 
 #pragma omp barrier
@@ -1550,7 +1550,7 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::mult_xm(real_t *v2,
 
     real_t *u = m_U.ptr(m_Ndf * m_Nst * idir);
 
-    // work area for shifed vectors
+    // 移位向量用的工作区
     real_t *work = work_shifted[ith];
 
 #pragma omp barrier
@@ -2129,17 +2129,17 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::mult_tm(real_t *v2,
 }
 
 template <typename AFIELD> double AFopr_Clover_coarse<AFIELD>::flop_count(const std::string mode) {
-    // The following counting explicitly depends on the implementation.
-    // It will be recalculated when the code is modified.
-    // The present counting is based on rev.1107. [24 Aug 2014 H.Matsufuru]
+    // 以下计数显式依赖于具体实现。
+    // 代码修改后需要重新计算。
+    // 当前计数基于 rev.1107。[24 Aug 2014 H.Matsufuru]
 
     int Lvol = m_Nst * CommonParameters::NPE();
     double flop_site, flop;
 
     //  flop_site = static_cast<double>(m_Nc * m_Nc * (4 * m_Nc));
-    // each of matrix mult takes 8 N^2 flops
-    //   there is a room to improve this by using a property of Hermite matrix,
-    //   but is not implemented yet.
+    // 每次矩阵乘法需要 8 N^2 次浮点运算
+    //   可以利用厄米矩阵的性质来改进，
+    //   但目前尚未实现。
     //   [28 Mar 2021 I.Kanamori]
     flop_site = static_cast<double>(5 * 8 * m_Nc * m_Nc);
 

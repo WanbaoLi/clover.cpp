@@ -4,8 +4,6 @@
         @brief   Wilson 型费米子场（4-旋量）的声明。
 
         @author  Hideo Matsufuru (matsufuru)
-
-
 */
 
 #ifndef FIELD_F_INCLUDED

@@ -4,8 +4,6 @@
         @brief   staple 构造的声明。
 
         @author  Hideo Matsufuru (matsufuru)
-
-
 */
 
 #ifndef STAPLE_LEX_INCLUDED

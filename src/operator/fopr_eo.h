@@ -35,22 +35,22 @@ class Fopr_eo : public Fopr
  public:
   virtual ~Fopr_eo() {}
 
-  // methods for even odd fermion operator
+  // 偶奇费米子算符的方法
   virtual void preProp(Field&, Field&, const Field&)        = 0;
   virtual void postProp(Field&, const Field&, const Field&) = 0;
 
-  //! setting pointer to the gauge configuration.
+  //! 设置指向规范场配置的指针。
   virtual void set_config(Field *) = 0;
 
-  //! \brief multiplies fermion operator to a given field (2nd argument)
-  //   and set the resultant field to the 1st argument.
+  //! \brief 将费米子算符作用于给定场（第 2 个参数），
+  //   并把结果场写入第 1 个参数。
   virtual void mult(Field&, const Field&) {}
 
-  //! hermitian conjugate of mult(Field&, const Field&).
+  //! mult(Field&, const Field&) 的厄米共轭。
   virtual void mult_dag(Field&, const Field&) {}
 
-  //! \brief setting the mode of multiplication if necessary.
-  //!  Default implementation here is just to avoid irrelevant call.
+  //! \brief 如有必要，设置乘法模式。
+  //!  这里的默认实现只是为了避免无关的调用。
   virtual void set_mode(const std::string mode)
   {
     vout.general(m_vl, "Fopr_eo: set_mode not implemented.\n");
@@ -62,13 +62,13 @@ class Fopr_eo : public Fopr
     return std::string();
   }
 
-  //! returns the volume for which the fermion operator is defined.
+  //! 返回定义该费米子算符所用的体积。
   virtual int field_nvol() = 0;
 
-  //! returns the on-site d.o.f. for which the fermion operator is defined.
+  //! 返回定义该费米子算符所用的在位自由度（d.o.f.）。
   virtual int field_nin() = 0;
 
-  //! returns the external d.o.f. for which the fermion operator is defined.
+  //! 返回定义该费米子算符所用的外部自由度（d.o.f.）。
   virtual int field_nex() = 0;
 };
 */

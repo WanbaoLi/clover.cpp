@@ -3,7 +3,6 @@
         @brief   块化词典序格点索引的基类。
 
         @author  KANAMORI Issaku (kanamori)
-
 */
 
 #ifndef AINDEX_BLOCK_EO_BASE_INCLUDED

@@ -4,7 +4,6 @@
         @brief   随机数生成器的抽象接口定义。
 
         @author  Hideo Matsufuru (matsufuru)
-
 */
 
 #ifndef RANDOMNUMBERS_INCLUDED

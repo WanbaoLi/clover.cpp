@@ -47,8 +47,8 @@ void Fopr_Smeared::set_config(Field *U)
 
 double Fopr_Smeared::flop_count()
 {
-  //- Counting of floating point operations in giga unit.
-  //  not implemented, yet.
+  //- 以 GFlop 为单位统计浮点运算量。
+  //  尚未实现。
 
   vout.general(m_vl, "Warning at %s: flop_count() does not include smearing opertions.\n",
                class_name.c_str());

@@ -4,7 +4,6 @@
         @brief   表达式符号表的实现。
 
         @author  Tatsumi Aoyama  (aoym)
-
 */
 
 #include "runtime/evalexpr_symbol.h"
