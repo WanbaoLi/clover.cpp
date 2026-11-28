@@ -1,21 +1,16 @@
 /*!
         @file    mat_SU_N.cpp
 
-        @brief
+        @brief   SU(N) 矩阵类的实现
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #include "math/mat_SU_N.h"
 using namespace SU_N;
 
 Mat_SU_N &Mat_SU_N::reunit_SU3() {
-    // This implementation is applicable only to SU(3).
+    // 本实现仅适用于 SU(3)。
     //                             H.Matsufuru [5 Feb 2012]
 
     assert(m_Nc == 3);
@@ -75,7 +70,7 @@ Mat_SU_N &Mat_SU_N::reunit_SU3() {
 }
 
 Mat_SU_N &Mat_SU_N::reunit_SU2() {
-    // This implementation is applicable only to SU(2).
+    // 本实现仅适用于 SU(2)。
     //                             H.Matsufuru [8 Mar 2012]
 
     assert(m_Nc == 2);
@@ -125,7 +120,7 @@ Mat_SU_N &Mat_SU_N::reunit_general() {
 }
 
 Mat_SU_N &Mat_SU_N::set_random_SU3(RandomNumbers *rand) {
-    // temporary implementation: only applicable to SU(3).
+    // 临时实现：仅适用于 SU(3)。
     //                            H.Matsufuru [5 Feb 2012]
 
     assert(m_Nc == 3);
@@ -167,7 +162,7 @@ Mat_SU_N &Mat_SU_N::set_random_SU2(RandomNumbers *rand) {
 }
 
 Mat_SU_N &Mat_SU_N::set_random_general(RandomNumbers *rand) {
-    // implemented by S.Ueda.
+    // 由 S.Ueda 实现。
 
     assert(m_Nc > 3);
 

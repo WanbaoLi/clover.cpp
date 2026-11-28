@@ -1,10 +1,7 @@
 /*!
         @file    afopr_dd.h
-        @brief
+        @brief  域分解费米子算符基类 AFopr_dd 的声明。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef AFOPR_DD_INCLUDED
@@ -12,11 +9,10 @@
 
 #include "operator/afopr.h"
 
-//! Base class of fermion operator family.
+//! 费米子算符族的基类。
 
 /*!
-    This class defines the interface of the fermion operators
-    with domain-decomposition.
+    本类定义域分解（domain decomposition）费米子算符的接口。
                                      [10 Apr 2021 H.Matsufuru]
 */
 
@@ -26,19 +22,19 @@ template <typename AFIELD> class AFopr_dd : public AFopr<AFIELD> {
 
     virtual ~AFopr_dd() {}
 
-    //! SAP operator
+    //! SAP 算符
     virtual void mult_sap(AFIELD &, const AFIELD &, const int eo) = 0;
 
-    //! Mult only inside domain
+    //! 仅在域内做 mult
     virtual void mult_dd(AFIELD &, const AFIELD &) = 0;
 
-    //! Upward hopping part of mult
+    //! mult 中的上行跃迁项
     virtual void mult_dup(AFIELD &, const AFIELD &, const int mu) = 0;
 
-    //! Downward hopping part of mult
+    //! mult 中的下行跃迁项
     virtual void mult_ddn(AFIELD &, const AFIELD &, const int mu) = 0;
 
-    //! Returns floating operation counts for SAP mult.
+    //! 返回 SAP mult 的浮点运算次数。
     virtual double flop_count_sap() = 0;
 };
 #endif

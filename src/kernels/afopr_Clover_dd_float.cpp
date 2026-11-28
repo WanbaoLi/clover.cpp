@@ -1,10 +1,7 @@
 /*!
       @file    afopr_Clover_dd_float.cpp
-      @brief
+      @brief   区域分解 Clover_dd 算符的单精度 QXS 实现
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #include "operator/afopr_Clover_dd.h"
@@ -20,7 +17,7 @@
 
 typedef float real_t;
 
-#define CHIRAL_ROTATION // chiral rotation in clover term
+#define CHIRAL_ROTATION // Clover 项的手征旋转
 
 #include "vsimd_float-inc.h"
 #include "vsimd_common_float-inc.h"
@@ -37,7 +34,7 @@ typedef float real_t;
 #include "kernels/bridgeQXS_Wilson.h"
 #include "kernels/bridgeQXS_Clover.h"
 
-// template definition
+// 模板定义
 #include "operator/afopr_Clover_dd-tmpl.h"
 
 template <>
@@ -51,5 +48,5 @@ bool init2 =
 }
 #endif
 
-// explicit instanciation
+// 显式实例化
 template class AFopr_Clover_dd<AField<float, QXS>>;

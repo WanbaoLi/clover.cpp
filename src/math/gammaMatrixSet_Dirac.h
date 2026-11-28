@@ -1,22 +1,17 @@
 /*!
         @file    gammaMatrixSet_Dirac.h
 
-        @brief
+        @brief   Dirac 表示的 Gamma 矩阵集合
 
         @author  Hideo Matsufuru  (matsufuru)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #ifndef GAMMAMATRIXSET_DIRAC_INCLUDED
 #define GAMMAMATRIXSET_DIRAC_INCLUDED
 
 #include "math/gammaMatrixSet.h"
 
-//! Set of Gamma Matrix: Dirac representation.
+//! Gamma 矩阵集合：Dirac 表示。
 
 /*!
                                         [4 Feb 2012 H.Matsufuru]

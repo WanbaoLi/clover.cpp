@@ -1,14 +1,9 @@
 /*!
         @file    threadManager.cpp
 
-        @brief
+        @brief   实现基于 OpenMP 的线程管理器。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: kanamori $
-
-        @date    $LastChangedDate:: 2023-04-14 03:26:41 #$
-
-        @version $LastChangedRevision: 2510 $
 */
 
 #include "runtime/threadManager.h"
@@ -19,7 +14,7 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-// fix bug in global reduction/maximization for large size of data
+// 修复大数据量下全局归约/求最大值中的错误
 //   [2023.04.14 I.Kanamori]
 
 namespace ThreadManager_Reduce {
@@ -41,7 +36,7 @@ void sum_global(REALTYPE *a, const int num, std::vector<REALTYPE> &array_reducti
     }
 
     real_t *pa = a;
-    while (remaining > 0) // sum over threads; shared buffer size is each_buf_Size
+    while (remaining > 0) // 线程间求和；共享缓冲区大小为 each_buf_Size
     {
         const int n = (remaining < each_buf_size) ? remaining : each_buf_size;
         for (int i = 0; i < n; ++i) {
@@ -56,31 +51,31 @@ void sum_global(REALTYPE *a, const int num, std::vector<REALTYPE> &array_reducti
                 }
             }
             psum += each_buf_size;
-        } // master
+        } // 主线程
         pa += each_buf_size;
         remaining -= each_buf_size;
 #pragma omp barrier
-    } // sum over threads, done
+    } // 线程间求和完成
 
 #pragma omp master
     {
         Communicator::reduce_sum(num, a, &sum[0], 0);
-    } // a in the master threads knows the global sum
+    } // 主线程中的 a 已知全局和
 
     remaining = num;
     pa = a;
     const int total_buf_size = each_buf_size * nth;
-    while (remaining > 0) // distributes the sum to each thread
+    while (remaining > 0) // 把和分发给各线程
     {
         const int n = (remaining < total_buf_size) ? remaining : total_buf_size;
 #pragma omp master
         {
-            for (int i = 0; i < n; ++i) { // copy to the common buffer
+            for (int i = 0; i < n; ++i) { // 复制到公共缓冲区
                 array_reduction[i] = pa[i];
             }
-        } // master
+        } // 主线程
 
-        // ensures to read updated m_darray_reduction
+        // 确保读取更新后的 m_darray_reduction
 #pragma omp barrier
         // #ifdef NECSX
         // #pragma omp flush
@@ -91,16 +86,16 @@ void sum_global(REALTYPE *a, const int num, std::vector<REALTYPE> &array_reducti
         // #pragma omp flush (ThreadManager::m_darray_reduction)
         //  }
         // #endif
-        for (int i = 0; i < n; ++i) { // copy from the common buffer
+        for (int i = 0; i < n; ++i) { // 从公共缓冲区复制
             pa[i] = array_reduction[i];
         }
         pa += total_buf_size;
         remaining -= total_buf_size;
 #pragma omp barrier
-    } // distributes the sum to each thread, done
+    } // 把和分发给各线程，完成
 }
 
-// global maximization is added [2021.12.25 H.Matsufuru]
+// 增加了全局求最大值 [2021.12.25 H.Matsufuru]
 template <typename REALTYPE>
 void max_global(REALTYPE *a, const int num, std::vector<REALTYPE> &array_reduction,
                 const int each_buf_size, const int ith, const int nth) {
@@ -119,7 +114,7 @@ void max_global(REALTYPE *a, const int num, std::vector<REALTYPE> &array_reducti
     }
 
     real_t *pa = a;
-    while (remaining > 0) // max over threads; shared buffer size is each_buf_size
+    while (remaining > 0) // 线程间求最大值；共享缓冲区大小为 each_buf_size
     {
         const int n = (remaining < each_buf_size) ? remaining : each_buf_size;
         for (int i = 0; i < n; ++i) {
@@ -140,44 +135,44 @@ void max_global(REALTYPE *a, const int num, std::vector<REALTYPE> &array_reducti
                 }
             }
             pmax += each_buf_size;
-        } // master
+        } // 主线程
         pa += each_buf_size;
         remaining -= each_buf_size;
 #pragma omp barrier
-    } // maximize over threads, done
+    } // 线程间求最大值完成
 
 #pragma omp master
     {
         Communicator::reduce_max(num, a, &vmax[0], 0);
-    } // a in the master threads knows the global max
+    } // 主线程中的 a 已知全局最大值
 
     remaining = num;
     pa = a;
     const int total_buf_size = each_buf_size * nth;
-    while (remaining > 0) // distributes the max to each thread
+    while (remaining > 0) // 把最大值分发给各线程
     {
         const int n = (remaining < total_buf_size) ? remaining : total_buf_size;
 #pragma omp master
         {
-            for (int i = 0; i < n; ++i) { // copy to the common buffer
+            for (int i = 0; i < n; ++i) { // 复制到公共缓冲区
                 array_reduction[i] = pa[i];
             }
-        } // master
+        } // 主线程
 
-        // ensures to read updated m_darray_reduction
+        // 确保读取更新后的 m_darray_reduction
 #pragma omp barrier
 
-        for (int i = 0; i < n; ++i) { // copy from the common buffer
+        for (int i = 0; i < n; ++i) { // 从公共缓冲区复制
             pa[i] = array_reduction[i];
         }
         pa += total_buf_size;
         remaining -= total_buf_size;
 #pragma omp barrier
-    } // distributes the sum to each thread, done
+    } // 把和分发给各线程，完成
 }
-} // namespace ThreadManager_Reduce
+} // 命名空间 ThreadManager_Reduce
 
-// initialization of static member variables.
+// 静态成员变量的初始化。
 
 int ThreadManager::m_Nthread = 0;
 Bridge::VerboseLevel ThreadManager::m_vl = Bridge::CRUCIAL;

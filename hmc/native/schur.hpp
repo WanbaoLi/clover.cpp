@@ -37,8 +37,8 @@ struct OddSchur {
         auto fat = dr.get_config();
         hop.set_config(fat);
         block.set_config(fat);
-        // Heatbath inversions only apply the Schur operator. A force workspace
-        // includes its own full Clover operator and smeared-link derivatives.
+        // 热浴反演只作用 Schur 算符。力计算工作区
+        // 包含自己完整的 Clover 算符与涂抹链接导数。
         if (ds) {
             kernel_force.reset(new FixedGaugeCloverForce(fat, k, coeff, bc));
             chain.reset(new Force_F_Smeared(kernel_force.get(), ds, &dr));
@@ -51,8 +51,8 @@ struct OddSchur {
             apply_team(out, in, dagger);
         }
     }
-    // Keep both Schur applications in one OpenMP team and retain the image
-    // for callers that also need ||M*in|| or the RHMC force.
+    // 把两次 Schur 作用放在同一个 OpenMP 线程组内，并保留中间镜像，
+    // 供还需要 ||M*in|| 或 RHMC 力的调用方使用。
     void apply_normal(Field_F &out, Field_F &image, const Field_F &in) {
 #pragma omp parallel if (ThreadManager::get_num_threads_available() > 1)
         {
@@ -61,13 +61,13 @@ struct OddSchur {
             apply_team(out, image, true);
         }
     }
-    // Accumulate +2 Re[left^dag (delta D) right] on the original thin field.
+    // 在原始 thin 场上累加 +2 Re[left^dag (delta D) right]。
     void bilinear(Field_G &out, const Field_F &left, int cl, const Field_F &right, int cr,
                   double weight) {
         Field_F l(volume, 1), r(volume, 1), gl(volume, 1);
         Field_G tmp(volume, 4);
-        // Every member enters the cooperative Clover and Stout force kernels
-        // with the same fields. Finish reading tmp before the next force writes it.
+        // 所有成员以相同的场进入协作式 Clover 与 Stout 力内核。
+        // 下一次力写入 tmp 之前必须读完它。
 #pragma omp parallel if (ThreadManager::get_num_threads_available() > 1)
         {
             l.set(0.);

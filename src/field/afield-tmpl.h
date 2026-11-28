@@ -1,10 +1,7 @@
 /*!
       @file    afield-tmpl.h
-      @brief
+      @brief   AField 模板的成员函数实现（初始化、重置、线程划分与归约）。
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #include <algorithm>
@@ -32,7 +29,7 @@ void AField<REALTYPE, QXS>::init(const int nin, const int nvol, const int nex,
 
     m_nsize = m_nin * m_nvol * m_nex;
     m_nsize_off = m_nsize + m_offset + m_offset;
-    // offset is set both before and after the net data
+    // 偏移同时设置在有效数据的前后两端
     m_nsizev = m_nsize / VLEN;
     if (m_nsize_off != m_field.size()) {
         m_field.resize(m_nsize_off, 0.0f);
@@ -42,7 +39,7 @@ void AField<REALTYPE, QXS>::init(const int nin, const int nvol, const int nex,
 }
 
 template <typename REALTYPE> void AField<REALTYPE, QXS>::tidyup() {
-    // currently do nothing.
+    // 当前不做任何事。
 }
 
 template <typename REALTYPE> void AField<REALTYPE, QXS>::set(const REALTYPE a) {
@@ -541,7 +538,7 @@ void AField<REALTYPE, QXS>::dotc(REALTYPE &atr, REALTYPE &ati,
     int Nouter = (Nstv > Nin2) ? Nstv : Nin2;
     int Ninner2 = (Nstv * Nin2) / Nouter;
     int Ninner = 2 * Ninner2;
-    set_threadtask(ith, nth, is, ns, Nouter); // for better load balance
+    set_threadtask(ith, nth, is, ns, Nouter); // 以改善负载均衡
     svreal_t ytr, yti;
     set_vec(pg, ytr, 0.0);
     set_vec(pg, yti, 0.0);
@@ -599,7 +596,7 @@ template <typename REALTYPE> REALTYPE AField<REALTYPE, QXS>::norm2() const {
     int Ninner = (Nstv * Nin) / Nouter;
 
     int ith, nth, is, ns;
-    set_threadtask(ith, nth, is, ns, Nouter); // for better load balance
+    set_threadtask(ith, nth, is, ns, Nouter); // 以改善负载均衡
 
     svbool_t pg = set_predicate();
 
@@ -632,7 +629,7 @@ template <typename REALTYPE> REALTYPE AField<REALTYPE, QXS>::norm2() const {
     return a;
 }
 
-// Store b-Dx and reduce its norm in one scan. Use the same grouping as norm2().
+// 在一次扫描中保存 b-Dx 并归约其范数，分组方式与 norm2() 相同。
 template <typename REALTYPE> REALTYPE AField<REALTYPE, QXS>::residual_norm2(const AField &rhs) {
     assert(rhs.check_size(nin(), nvol(), nex()));
     const int tiles = nvol() / VLEN;
@@ -706,7 +703,7 @@ AField<REALTYPE, QXS>::dotc_and_norm2(REALTYPE &norm2, REALTYPE &w_norm2,
     int Ninner = 2 * Ninner2;
 
     int ith, nth, is, ns;
-    set_threadtask(ith, nth, is, ns, Nouter); // for better load balance
+    set_threadtask(ith, nth, is, ns, Nouter); // 以改善负载均衡
 
     svbool_t pg = set_predicate();
 
@@ -773,7 +770,7 @@ AField<REALTYPE, QXS>::dotc_and_norm2(REALTYPE &norm2, REALTYPE &w_norm2,
 }
 
 namespace {
-// Match the four multiply-adds (including their rounding) in complex axpy.
+// 与复数 axpy 中的四次乘加（含舍入）保持一致。
 inline void bicg_axpy(svbool_t pg, svreal_t &yr, svreal_t &yi, std::complex<real_t> a, svreal_t xr,
                       svreal_t xi) {
     axpy_vec(pg, yr, a.real(), xr);

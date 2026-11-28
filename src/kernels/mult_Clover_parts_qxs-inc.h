@@ -1,10 +1,7 @@
 /*!
       @file    mult_Clover_parts_qxs-inc.h
-      @brief
+      @brief   Clover 乘法的 QXS 分块实现片段
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: kanamori $
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2506 $
 */
 
 #ifndef MULT_CLOVER_PARTS_QXS_H
@@ -22,8 +19,8 @@ inline constexpr int index_clv_up(int id1, int ic1, int id2, int ic2, int ri) {
     // int i = ic1 + 3 * id1;
     // int j = ic2 + 3 * id2;
     // return clv_idx[2 * (6 * i + j) + ri];
-    // N.B. C++ 11 accepts only a return statement for a constexpr function
-    // having more statements is a feature of C++14 or later.
+    // 注意：C++11 的 constexpr 函数只能包含 return 语句
+    // 多条语句是 C++14 及以后版本才支持的特性。
     return clv_idx[2 * (6 * (ic1 + 3 * id1) + ic2 + 3 * id2) + ri];
 }
 
@@ -31,8 +28,8 @@ inline constexpr int index_clv_dn(int id1, int ic1, int id2, int ic2, int ri) {
     // int i = ic1 + 3 * id1;
     // int j = ic2 + 3 * id2;
     // return clv_idx[2 * (6 * i + j) + ri] + 36;
-    // N.B. C++ 11 accepts only a return statement for a constexpr function
-    // having more statements is a feature of C++14 or later.
+    // 注意：C++11 的 constexpr 函数只能包含 return 语句
+    // 多条语句是 C++14 及以后版本才支持的特性。
     return clv_idx[2 * (6 * (ic1 + 3 * id1) + ic2 + 3 * id2) + ri] + 36;
 }
 
@@ -141,13 +138,13 @@ template <typename REALTYPE>
 inline void mult_clover_csw_aypx_chrot(REALTYPE *__restrict v2, REALTYPE a,
                                        REALTYPE *__restrict v2v, REALTYPE *__restrict ct,
                                        REALTYPE *__restrict v1) {
-    // v2 = a*(v2v + ct*v1) + v1  [+ chrial <--> dirac ]
+    // v2 = a*(v2v + ct*v1) + v1  [+ 手征 <--> Dirac]
     //  std::abort();
     svbool_t pg = set_predicate();
 
     svreal_t vt1r, vt1i, vt2r, vt2i, vt3r, vt3i;
     svreal_t vt4r, vt4i, vt5r, vt5i, vt6r, vt6i;
-    { // upper diagonal block
+    { // 上对角块
         set_2sp_up(pg, vt1r, vt1i, v1, 0, 0);
         set_2sp_up(pg, vt2r, vt2i, v1, 0, 1);
         set_2sp_up(pg, vt3r, vt3i, v1, 0, 2);
@@ -443,7 +440,7 @@ inline void mult_clover_csw_aypx_chrot(REALTYPE *__restrict v2, REALTYPE a,
             save_vec(pg, &v2v[VLEN * (1 + 2 * (1 + 4 * 2))], yt6i);
         }
     }
-    { // lower diagonal block
+    { // 下对角块
         set_2sp_dn(pg, vt1r, vt1i, v1, 0, 0);
         set_2sp_dn(pg, vt2r, vt2i, v1, 0, 1);
         set_2sp_dn(pg, vt3r, vt3i, v1, 0, 2);
@@ -657,7 +654,7 @@ inline void mult_clover_csw_aypx_chrot(REALTYPE *__restrict v2, REALTYPE a,
         ymax_vec(pg, wt6i, u16i, vt1r);
 
         for (int sp = 0; sp < 4; sp += 2) {
-            { // store to sp1, sp3
+            { // 存入 sp1、sp3
                 svreal_t yt1r, yt1i, yt2r, yt2i, yt3r, yt3i;
                 load_vec(pg, yt1r, &v2v[VLEN * (2 * (sp + 4 * 0))]);
                 load_vec(pg, yt1i, &v2v[VLEN * (1 + 2 * (sp + 4 * 0))]);
@@ -694,7 +691,7 @@ inline void mult_clover_csw_aypx_chrot(REALTYPE *__restrict v2, REALTYPE a,
                 save_vec(pg, &v2[VLEN * (2 * (sp + 4 * 2))], yt3r);
                 save_vec(pg, &v2[VLEN * (1 + 2 * (sp + 4 * 2))], yt3i);
             }
-            { // store to sp2, sp4
+            { // 存入 sp2、sp4
                 svreal_t yt4r, yt4i, yt5r, yt5i, yt6r, yt6i;
                 load_vec(pg, yt4r, &v2v[VLEN * (2 * (sp + 1 + 4 * 0))]);
                 load_vec(pg, yt4i, &v2v[VLEN * (1 + 2 * (sp + 1 + 4 * 0))]);
@@ -1317,6 +1314,6 @@ inline void finish_clover_eo(real_t *out, real_t *ct, real_t *in, real_t *xp, in
     }
 }
 #endif
-} // namespace
+} // 命名空间
 
 #endif

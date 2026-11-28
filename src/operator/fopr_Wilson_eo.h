@@ -1,14 +1,9 @@
 /*!
         @file    fopr_Wilson_eo.h
 
-        @brief
+        @brief  奇偶预条件 Wilson 费米子算符类 Fopr_Wilson_eo 的声明。
 
         @author  Satoru UEDA (maintailed by H.Matsufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef FOPR_WILSON_EO_IMPL_IMP_INCLUDED
@@ -20,17 +15,14 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Implementation of even-odd Wilson fermion operator.
+//! 奇偶 Wilson 费米子算符的实现。
 
 /*!
-    This class is a subclass of Fopr_Wilson_eo and implements
-    an even-odd version of the Wilson fermion operator.
-    This is rather straightforward and readable while slower
-    version that was coded by S.Ueda [20 Jun 2012 S.UEDA].
-    The implementation class was separated.
+    本类是 Fopr_Wilson_eo 的子类，实现 Wilson 费米子算符的奇偶版本。
+    这是 S.Ueda 编写的较直白、易读但较慢的版本 [20 Jun 2012 S.UEDA]。
+    实现类已分离出来。
                                      [07 Jul 2014 H.Matsufuru]
-    Multi-threading method is changed and applied to methods
-    other than mult.
+    多线程方式有改动，并应用到 mult 以外的方法。
                                      [03 Jul 2021 H.Matsufuru]
  */
 
@@ -40,29 +32,29 @@ class Fopr_Wilson_eo : public Fopr_eo {
     static const std::string class_name;
 
   private:
-    // input parameters
-    double m_kappa;              //!< hopping parameter
-    std::vector<int> m_boundary; //!< boundary condition
-    std::string m_repr;          //!< Dirac matrix representation
-    Bridge::VerboseLevel m_vl;   //!< verbose level
+    // 输入参数
+    double m_kappa;              //!< 跃迁参数
+    std::vector<int> m_boundary; //!< 边界条件
+    std::string m_repr;          //!< Dirac 矩阵表示
+    Bridge::VerboseLevel m_vl;   //!< 输出详细级别
 
-    std::string m_mode; //!< mult mode.
+    std::string m_mode; //!< mult 模式。
 
-    // internal data members
+    // 内部数据成员
     int m_Nc, m_Nd, m_Nvc, m_Ndf;
     int m_Nvol, m_Nvol2, m_Ndim;
     int m_Nx, m_Ny, m_Nz, m_Nt, m_Nx2;
 
-    std::vector<double> m_boundary_each_node; //!< b.c. for each node.
+    std::vector<double> m_boundary_each_node; //!< 各节点的边界条件。
 
     Index_eo m_index;
     Field_G m_Ueo;
 
-    std::vector<int> m_yzt_eo; //!< yzt parity
-    Field m_v1, m_v2;          //!< working field
-    Field m_w1, m_w2;          //!< working field
+    std::vector<int> m_yzt_eo; //!< yzt 宇称
+    Field m_v1, m_v2;          //!< 工作场
+    Field m_w1, m_w2;          //!< 工作场
 
-    //! communication buffers
+    //! 通信缓冲区
     double *vcp1_xp, *vcp2_xp, *vcp1_xm, *vcp2_xm;
     double *vcp1_yp, *vcp2_yp, *vcp1_ym, *vcp2_ym;
     double *vcp1_zp, *vcp2_zp, *vcp1_zm, *vcp2_zm;
@@ -93,7 +85,7 @@ class Fopr_Wilson_eo : public Fopr_eo {
 
     std::string get_mode() const { return m_mode; }
 
-    // method for even odd fermion operator
+    // 奇偶费米子算符相关方法
     void preProp(Field &Be, Field &bo, const Field &b);
 
     void postProp(Field &x, const Field &xe, const Field &bo);
@@ -112,7 +104,7 @@ class Fopr_Wilson_eo : public Fopr_eo {
     void DDdag(Field &v, const Field &w);
     void H(Field &v, const Field &w);
 
-    // Meo: ieo = 0: even <- odd, 1: odd <- even
+    // Meo：ieo = 0：even <- odd，1：odd <- even
     void Meo(Field &, const Field &, const int ieo);
 
     void Mdageo(Field &, const Field &, const int ieo);
@@ -125,14 +117,14 @@ class Fopr_Wilson_eo : public Fopr_eo {
     void gm5_dirac(Field &, const Field &);
     void gm5_chiral(Field &, const Field &);
 
-    //! gamma_5 (1 - gamma_mu) v(x + mu) used in force calculation.
+    //! 用于力计算的 gamma_5 (1 - gamma_mu) v(x + mu)。
     void gm5p(const int mu, Field &, const Field &v);
 
     int field_nvol() { return m_Nvol2; }
     int field_nin() { return m_Nvc * m_Nd; }
     int field_nex() { return 1; }
 
-    //! this returns the number of floating point operations of Meo.
+    //! 返回 Meo 的浮点运算次数。
     double flop_count();
 
   private:
@@ -180,7 +172,7 @@ class Fopr_Wilson_eo : public Fopr_eo {
     }
 #endif
 };
-} // namespace Imp
+} // namespace Imp 结束
 
 using Fopr_Wilson_eo = Imp::Fopr_Wilson_eo;
 

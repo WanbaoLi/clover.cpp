@@ -1,15 +1,10 @@
 /*!
         @file    gammaMatrixSet_Chiral.cpp
 
-        @brief
+        @brief   手征表示的 Gamma 矩阵集合
 
         @author  Hideo Matsufuru  (matsufuru)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #include "math/gammaMatrixSet_Chiral.h"
 

@@ -1,12 +1,8 @@
 /*!
 
-        @file    asolver_MG_tmpl.h
-        @brief   multigrid solver (template version)
+        @file    asolver_MG-tmpl.h
+        @brief   多重网格求解器（模板版本）
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate::  $
-        @version $LastChangedRevision: 2499 $
-
  */
 
 #include "solver/asolver_MG.h"
@@ -23,13 +19,13 @@ template <typename FineField> void ASolver_MG<FineField>::init() {
 template <typename FineField> void ASolver_MG<FineField>::tidyup() {}
 
 template <typename FineField> void ASolver_MG<FineField>::set_parameters(const Parameters &params) {
-    // The outer GCR and the coarse solve use different stopping criteria.
+    // 外层 GCR 与粗格点求解使用不同的停止判据。
     Parameters params_coarse = params.lookup("MultiGrid_Level1");
 
-    // level0: outer solver
+    // level0：外层求解器
     set_parameters_level0(params);
 
-    // level1: coarse grid solver and smoother
+    // level1：粗格点求解器与平滑器
     set_parameters_level1(params_coarse);
 }
 
@@ -40,17 +36,17 @@ void ASolver_MG<FineField>::set_parameters_level0(const Parameters &params) {
 
 template <typename FineField>
 void ASolver_MG<FineField>::set_parameters_level1(const Parameters &params) {
-    // for setup
+    // 用于 setup
     m_sap_block_size = params.get_int_vector("sap_block");
     m_nvec = params.get_int("setup_number_of_vectors");
     m_nsetup = params.get_int("setup_number_of_step");
 
-    // for smoother
+    // 用于平滑器
     m_smoother_niter = params.get_int("smoother_number_of_iteration");
     m_smoother_stop_cond = params.get_double("smoother_convergence_criterion_squared");
 
-    // for coarse solver
-    //   I assume that the above parameters harmless for the coarse grid solver
+    // 用于粗格点求解器
+    // 假定上述参数对粗格点求解器没有影响
     m_params_asolver_coarse = params;
 
     set_lattice(m_sap_block_size);
@@ -64,7 +60,7 @@ void ASolver_MG<FineField>::set_parameters(
     const int smoother_niter, const real_t smoother_stop_cond) {
     ThreadManager::assert_single_thread(class_name);
 
-    // for outer solver
+    // 用于外层求解器
     Parameters param_level0;
     param_level0.set_int("maximum_number_of_iteration", Niter);
     param_level0.set_int("maximum_number_of_restart", 1);
@@ -72,18 +68,18 @@ void ASolver_MG<FineField>::set_parameters(
     param_level0.set_string("verbose_level", outer_vlevel);
     set_parameters_level0(param_level0);
 
-    // coarse grid
+    // 粗格点
     Parameters param_level1;
 
-    // for building coarse grid
+    // 用于构造粗格点
     param_level1.set_int_vector("sap_block", sap_block_size);
     param_level1.set_int("number_of_vectors", nvec);
-    // coarse grid solver
+    // 粗格点求解器
     param_level1.set_int("maximum_number_of_iteration", coarse_niter);
     param_level1.set_int("maximum_number_of_restart", 1);
     param_level1.set_double("convergence_criterion_squared", coarse_stop_cond);
     param_level1.set_string("verbose_level", coarse_vlevel);
-    // smoother
+    // 平滑器
     param_level1.set_int("smoother_number_of_iteration", smoother_niter);
     param_level1.set_int("smoother_convergence_criterion_squared", smoother_stop_cond);
 
@@ -116,7 +112,7 @@ template <typename FineField> void ASolver_MG<FineField>::init_solver(std::strin
     ThreadManager::assert_single_thread(class_name);
     m_mode = mode;
 
-    // check fopr is registered
+    // 检查 fopr 是否已注册
     if (!m_afopr_fineF) {
         vout.crucial(m_vl, "%s: init_solver, single prec. afopr is not yet set.\n",
                      class_name.c_str());
@@ -128,14 +124,14 @@ template <typename FineField> void ASolver_MG<FineField>::init_solver(std::strin
         exit(EXIT_FAILURE);
     }
 
-    // fine grid operator
+    // 细格点算符
     m_afopr_fineD->set_mode(m_mode);
     m_afopr_fineF->set_mode(m_mode);
 
-    // coarse grid solvers/smoothers
+    // 粗格点求解器/平滑器
     init_coarse_grid();
 
-    // outer solver
+    // 外层求解器
     m_outer_solver.reset(new ASolver_GCR<FineField>(m_afopr_fineD, m_prec_mg.get()));
     m_outer_solver->set_parameters(m_params_asolver_outer);
 }
@@ -145,7 +141,7 @@ template <typename FineField> void ASolver_MG<FineField>::init_coarse_grid() {
     vout.detailed(m_vl, "%s: init_coarse_grid() [template version] is called\n",
                   class_name.c_str());
 
-    // multigrid converter
+    // 多重网格转换器
     std::vector<int> fine_lattice = {CommonParameters::Nx(), CommonParameters::Ny(),
                                      CommonParameters::Nz(), CommonParameters::Nt()};
     const int Nc = CommonParameters::Nc();
@@ -156,12 +152,12 @@ template <typename FineField> void ASolver_MG<FineField>::init_coarse_grid() {
     multigrid->set_afopr_fine(m_afopr_fineF);
     m_multigrid.reset(multigrid);
 
-    // afopr: downcasted objects
-    //   downcast safty is guaranteed in the setter
+    // afopr：向下转型后的对象
+    // 向下转型的安全性由 setter 保证
     FoprF_t *afopr_fineF = static_cast<FoprF_t *>(m_afopr_fineF);
     FoprD_t<FineField> *afopr_fineD = static_cast<FoprD_t<FineField> *>(m_afopr_fineD);
 
-    // initialize coase grid operator
+    // 初始化粗格点算符
     FoprCoarse_t *afopr_coarse = new FoprCoarse_t();
     afopr_coarse->set_parameters(m_nvec, m_coarse_lattice);
     afopr_coarse->set_mode(m_mode);
@@ -169,18 +165,18 @@ template <typename FineField> void ASolver_MG<FineField>::init_coarse_grid() {
 
     vout.detailed(m_vl, "afopr_coarse version is created\n");
 
-    // initialize coarse grid solver
+    // 初始化粗格点求解器
     CoarseSolver_t *asolver_coarse = new CoarseSolver_t(m_afopr_coarse.get());
     asolver_coarse->set_parameters(m_params_asolver_coarse);
     asolver_coarse->set_init_mode(ASolver<SetupField>::InitialGuess::ZERO);
     m_asolver_coarse.reset(asolver_coarse);
 
-    // initialize smoother
+    // 初始化平滑器
     Smoother_t *asolver_smoother = new Smoother_t(m_afopr_fineF, m_multigrid->get_block_index());
     asolver_smoother->set_parameters(m_smoother_niter, m_smoother_stop_cond);
     m_asolver_smoother.reset(asolver_smoother);
 
-    // combine everything and initialize multgrid preconditionor
+    // 组装并初始化多重网格预条件器
     m_prec_mg.reset(new APrecond_MG<FineField, SetupField>());
     m_prec_mg->set_coarse_solver(m_asolver_coarse.get());
     m_prec_mg->set_smoother(m_asolver_smoother.get());
@@ -194,13 +190,13 @@ template <typename FineField>
 void ASolver_MG<FineField>::set_lattice(const vector<int> &sap_block_size) {
     ThreadManager::assert_single_thread(class_name);
 
-    // set coarse lattice
+    // 设置粗格点
     assert(CommonParameters::Ndim() == 4);
     m_coarse_lattice.resize(4);
     std::vector<int> fine_lattice = {CommonParameters::Nx(), CommonParameters::Ny(),
                                      CommonParameters::Nz(), CommonParameters::Nt()};
 
-    // sanity checks
+    // 合理性检查
     if (sap_block_size.size() != 4) {
         vout.crucial(m_vl,
                      "%s: bad sap_block_size:  Must be 4-dim, but the given dimension is %.\n",
@@ -295,10 +291,10 @@ void ASolver_MG<FineField>::run_setup_initial(std::vector<SetupField> &testvec_w
 
         ASolver<SetupField> *asolver_setup = m_asolver_smoother.get();
 
-        // random vectors are not thread paraleized....
-        m_multigrid->set_testvectors(); // generate initial random vectors
+        // 随机向量未做线程并行……
+        m_multigrid->set_testvectors(); // 生成初始随机向量
 
-        // initial setup
+        // 初始 setup
         for (int i = 0; i < m_nvec; ++i) {
             int nconv = -1;
             float diff = -1.0;
@@ -314,7 +310,7 @@ void ASolver_MG<FineField>::run_setup_initial(std::vector<SetupField> &testvec_w
         {
             m_timer_gramschmidt->stop();
         }
-        m_multigrid->set_testvectors(testvec_work); // update the testvectors
+        m_multigrid->set_testvectors(testvec_work); // 更新测试向量
         vout.detailed("initial testvectors are ready\n");
         FoprCoarse_t *afopr_coarse = static_cast<FoprCoarse_t *>(m_afopr_coarse.get());
 #pragma omp master
@@ -340,8 +336,8 @@ template <typename FineField>
 void ASolver_MG<FineField>::run_setup_iterative(int niter, std::vector<SetupField> &testvec_work) {
 
     // N.B.
-    // working vectors [= testvec_work] are needed because
-    // the "solver" uses the multigrid precondinor
+    // 需要工作向量 [= testvec_work]，因为
+    // "solver" 使用了多重网格预条件器
 
     {
         assert(testvec_work.size() == m_nvec);
@@ -372,7 +368,7 @@ void ASolver_MG<FineField>::run_setup_iterative(int niter, std::vector<SetupFiel
             {
                 m_timer_gramschmidt->stop();
             }
-            m_multigrid->set_testvectors(testvec_work); // update the testvectors
+            m_multigrid->set_testvectors(testvec_work); // 更新测试向量
             FoprCoarse_t *afopr_coarse = static_cast<FoprCoarse_t *>(m_afopr_coarse.get());
 #pragma omp master
             {
@@ -390,7 +386,7 @@ void ASolver_MG<FineField>::run_setup_iterative(int niter, std::vector<SetupFiel
                 timer_setup->report();
             }
         } // n
-    } // omp parallel
+    } // OpenMP 并行区
 }
 
 template <typename FineField>

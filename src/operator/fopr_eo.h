@@ -1,14 +1,9 @@
 /*!
         @file    fopr_eo.h
 
-        @brief
+        @brief  奇偶预条件费米子算符基类 Fopr_eo 的接口声明。
 
         @author  Satoru Ueda  (sueda)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef FOPR_EO_INCLUDED
@@ -19,19 +14,17 @@
 #include "field/field.h"
 #include "operator/fopr.h"
 
-//! Base class of fermion operator family.
+//! 费米子算符族的基类。
 
 /*!
-    In Bridge-OF, the fermion operator implies an operator which
-    transforms a field to other field, irrespective of physical
-    formulation.
-    This class defines the interface of the fermion operators.
-    At present, void functions mult(v,w) and mult_dag(v,w) is
-    not purely virtual, because some of subclass have not
-    implemented them yet.
+    在 Bridge-OF 中，费米子算符指把场变换为另一个场的算符，
+    与具体物理形式无关。
+    本类定义费米子算符的接口。
+    目前，mult(v,w) 与 mult_dag(v,w) 这两个返回 void 的函数
+    并非纯虚函数，因为有些子类尚未实现。
                           [20 Dec 2011  H.Matsufuru]
-    unique_ptr is introduced to avoid memory leaks
-                          [21 Mar 2015 Y.Namekawa]
+    引入 unique_ptr 以避免内存泄漏。
+                          [21 Mar 2015  Y.Namekawa]
 */
 
 typedef AFopr_eo<Field> Fopr_eo;

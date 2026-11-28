@@ -1,14 +1,9 @@
 /*!
         @file    fopr_Clover_eo.h
 
-        @brief
+        @brief  奇偶预条件 Clover 费米子算符类 Fopr_Clover_eo 的声明。
 
         @author  Satoru Ueda (maintailed by H. Matsufuru)
-                 $LastChangedBy: kanamori $
-
-        @date    $LastChangedDate:: 2023-07-07 00:16:43 #$
-
-        @version $LastChangedRevision: 2532 $
 */
 
 #ifndef FOPR_CLOVER_EO_INCLUDED
@@ -21,21 +16,19 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Even-odd Clover fermion operator.
+//! 奇偶 Clover 费米子算符。
 
 /*!
-    This class is an even-odd version of Clover fermion operator.
-    At present this is rough implementation, while correctly
-    works, and to be updated by supplying complete functionality.
-    Only the functions needed for even-odd preconditioned solver
-    are ready.
+    本类是 Clover 费米子算符的奇偶版本。
+    目前实现还比较粗糙，但可以正确工作，后续会补齐完整功能。
+    目前只实现了奇偶预条件求解器所需的功能。
                                         [20 June 2012 S.UEDA]
-    (Coding history will be recovered from trac.)
-    Modify this code to work.           [03 Mar 2013 Y.Namekawa]
-    Multi-threaded.                     [12 Jul 2014 H.Matsufuru]
-    unique_ptr is introduced to avoid memory leaks
+    （编码历史可从 trac 恢复。）
+    修改代码使其可用。                  [03 Mar 2013 Y.Namekawa]
+    多线程化。                          [12 Jul 2014 H.Matsufuru]
+    引入 unique_ptr 以避免内存泄漏
                                         [21 Mar 2015 Y.Namekawa]
-    Modifed toward ver.2.0.
+    为 ver.2.0 做了修改。
                                         [04 Dec 2021 H.Matsufuru]
  */
 
@@ -44,16 +37,16 @@ class Fopr_Clover_eo : public Fopr_eo {
     static const std::string class_name;
 
   private:
-    // input parameters
-    double m_kappa;              //!< hopping parameter.
-    double m_cSW;                //!< clover coefficient.
-    std::vector<int> m_boundary; //!< boundary condition.
-    std::string m_repr;          //!< gamma-matrix type
-    Bridge::VerboseLevel m_vl;   //!< verbose level
+    // 输入参数
+    double m_kappa;              //!< 跃迁参数
+    double m_cSW;                //!< clover 系数
+    std::vector<int> m_boundary; //!< 边界条件
+    std::string m_repr;          //!< gamma 矩阵类型
+    Bridge::VerboseLevel m_vl;   //!< 输出详细级别
 
     std::string m_mode;
 
-    // internal data members
+    // 内部数据成员
     int m_Nc, m_Nd, m_NinF, m_Ndim;
     int m_Nvol, m_Nvol2;
 
@@ -63,11 +56,11 @@ class Fopr_Clover_eo : public Fopr_eo {
     Index_eo m_idx;
     Field_G *m_U;
 
-    Field m_w1, m_w2; //!< working field
-    Field m_v1;       //!< working field
+    Field m_w1, m_w2; //!< 工作场
+    Field m_v1;       //!< 工作场
 
     bool m_compact_inverse = false;
-    bool m_is_initial_step; //!< to avoid redundant setup
+    bool m_is_initial_step; //!< 避免重复设置
 
   public:
     DEPRECATED
@@ -93,10 +86,10 @@ class Fopr_Clover_eo : public Fopr_eo {
 
     void mult_dag(Field &v, const Field &f);
 
-    //- method for even odd fermion operator
+    //奇偶费米子算符相关方法
     void preProp(Field &Be, Field &bo, const Field &b);
 
-    //! Extract the even Schur unknown from a full lexicographic solution field.
+    //! 从完整的词典序解场中取出偶格点的 Schur 未知量。
     void extract_even(Field &xe, const Field &x) { m_idx.convertField(xe, x, 0); }
 
     void postProp(Field &x, const Field &xe, const Field &bo);
@@ -111,7 +104,7 @@ class Fopr_Clover_eo : public Fopr_eo {
     void DDdag(Field &v, const Field &f);
     void H(Field &v, const Field &f);
 
-    // Meo: ieo = 0: even <- odd, ieo=1: odd <- even
+    // Meo：ieo = 0：even <- odd，ieo = 1：odd <- even
     void Meo(Field &, const Field &, const int ieo);
     void Mdageo(Field &, const Field &, const int ieo);
 
@@ -121,7 +114,7 @@ class Fopr_Clover_eo : public Fopr_eo {
     int field_nvol() { return m_Nvol2; }
     int field_nex() { return 1; }
 
-    //! this returns the number of floating point operations.
+    //! 返回浮点运算次数。
     double flop_count();
 
   private:

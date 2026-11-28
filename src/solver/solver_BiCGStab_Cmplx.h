@@ -1,14 +1,9 @@
 /*!
         @file    solver_BiCGStab_Cmplx.h
 
-        @brief
+        @brief   复数 BiCGStab 求解器
 
         @author  Yusuke Namekawa (namekawa)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef SOLVER_BICGSTAB_CMPLX_INCLUDED
@@ -19,23 +14,23 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! BiCGStab algorithm with complex variables.
+//! 复变量 BiCGStab 算法。
 
 /*!
-    This class implements BiCGStab algorithm for nonhermitian matrix.
-    The product of vectors is treated in complex.
+    本类实现非厄米矩阵的 BiCGStab 算法。
+    向量内积按复数处理。
                                    [12 Feb 2012 Y.Namekawa]
-    (Coding history will be recovered from trac.)
-    YAML is implemented.           [14 Nov 2012 Y.Namekawa]
-    Multi-threaded.                [10 Jul 2014 H.Matsufuru]
-    Introduce unique_ptr to avoid memory leaks.
+    （编码历史将从 trac 恢复。）
+    支持 YAML 配置。               [14 Nov 2012 Y.Namekawa]
+    多线程化。                     [10 Jul 2014 H.Matsufuru]
+    引入 unique_ptr，避免内存泄漏。
                                    [21 Mar 2015 Y.Namekawa]
-    Add restart.                   [22 Feb 2016 Y.Namekawa]
-    Add flop_count.                [ 8 Aug 2016 Y.Namekawa]
-    Add use_init_guess.            [ 7 Jul 2017 Y.Namekawa]
-    Add a prescription to improve stability of BiCGStab, recommended
-    by Kanamori-san. See G.L.G.Sleijpen and H.A.van der Vorst,
-    Numerical Algorithms 10(1995)203-22.
+    增加 restart。                 [22 Feb 2016 Y.Namekawa]
+    增加 flop_count。              [ 8 Aug 2016 Y.Namekawa]
+    增加 use_init_guess。          [ 7 Jul 2017 Y.Namekawa]
+    增加提高 BiCGStab 稳定性的方案（由 Kanamori 建议）。
+    参见 G.L.G.Sleijpen 与 H.A.van der Vorst，
+    Numerical Algorithms 10(1995)203-22。
                                    [26 Apr 2018 Y.Namekawa]
  */
 
@@ -54,7 +49,7 @@ class Solver_BiCGStab_Cmplx : public Solver {
 
     double m_Omega_tolerance;
 
-    //- working area
+    //- 工作区
     dcomplex m_rho_prev, m_alpha_prev, m_omega_prev;
     Field m_r, m_rh, m_p, m_v, m_t, m_private_x;
 
@@ -64,7 +59,7 @@ class Solver_BiCGStab_Cmplx : public Solver {
   public:
     Solver_BiCGStab_Cmplx(Fopr *fopr) : m_vl(CommonParameters::Vlevel()), m_fopr(fopr) {
         m_use_init_guess = false;
-        //- default value of m_Omega_tolerance = 0.7 for BiCGStab
+        //- BiCGStab 中 m_Omega_tolerance 的默认值为 0.7
         m_Omega_tolerance = 0.7;
         m_Nrestart_count = 0;
         m_Nconv_count = 0;
@@ -73,7 +68,7 @@ class Solver_BiCGStab_Cmplx : public Solver {
     Solver_BiCGStab_Cmplx(Fopr *fopr, const Parameters &params)
         : m_vl(CommonParameters::Vlevel()), m_fopr(fopr) {
         m_use_init_guess = false;
-        //- default value of m_Omega_tolerance = 0.7 for BiCGStab
+        //- BiCGStab 中 m_Omega_tolerance 的默认值为 0.7
         m_Omega_tolerance = 0.7;
         m_Nrestart_count = 0;
         m_Nconv_count = 0;
@@ -99,7 +94,7 @@ class Solver_BiCGStab_Cmplx : public Solver {
 
     void solve(Field &solution, const Field &source, int &Nconv, double &diff);
 
-    // Return the last iterate and its measured residual even if the iteration budget expires.
+    // 即使迭代预算耗尽，也返回最后迭代值与实测残差。
     bool try_solve(Field &solution, const Field &source, int &Nconv, double &diff);
 
     Fopr *get_fopr() { return m_fopr; }

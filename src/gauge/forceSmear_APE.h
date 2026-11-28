@@ -1,10 +1,7 @@
 /*!
         @file    forceSmear_APE.h
-        @brief
+        @brief   APE 涂抹费米子力的递推计算。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef FORCESMEAR_APE_INCLUDED
@@ -17,15 +14,17 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Recursive calculation for APE smeared fermion force.
+//! APE 涂抹费米子力的递推计算。
 
 /*!
-    Recursive calculation for APE smeared fermion force.
+    APE 涂抹费米子力的递推计算。
                                 [08 Apr 2012 H.Matsufuru]
-    YAML is implemented.        [14 Nov 2012 Y.Namekawa]
-    unique_ptr is introduced to avoid memory leaks
-                                [21 Mar 2015 Y.Namekawa]
-    Multi-threading applied.    [10 Jun 2026 H.Matsufuru]
+    实现 YAML。
+    [14 Nov 2012 Y.Namekawa]
+                                引入 unique_ptr 以避免内存泄漏。
+    [21 Mar 2015 Y.Namekawa]
+ 应用多线程。
+ [10 Jun 2026 H.Matsufuru]
  */
 
 class ForceSmear_APE : public ForceSmear {
@@ -33,7 +32,7 @@ class ForceSmear_APE : public ForceSmear {
     static const std::string class_name;
 
   private:
-    int m_Ndim, m_Nvol; //!< spacetime dimension and volume
+    int m_Ndim, m_Nvol; //!< 时空维度与体积
     std::vector<double> m_rho;
     Bridge::VerboseLevel m_vl;
 
@@ -59,19 +58,19 @@ class ForceSmear_APE : public ForceSmear {
 
     ~ForceSmear_APE() { tidyup(); }
 
-    // Setting parameters with Parameters object.
+    // 用 Parameters 对象设置参数。
     void set_parameters(const Parameters &params);
 
-    // Setting parameters with uniform smearing parameter.
+    // 用均匀涂抹参数设置参数。
     void set_parameters(const double rho1);
 
-    // Setting parameters with anisotropic smearing parameter.
+    // 用各向异性涂抹参数设置参数。
     void set_parameters(const std::vector<double> &rho);
 
-    // Getting parameters by Parameters object.
+    // 用 Parameters 对象获取参数。
     void get_parameters(Parameters &params) const;
 
-    // Force computation.
+    // 力计算。
     void force_udiv(Field_G &Sigma, const Field_G &Sigma_p, const Field_G &U);
 
   private:

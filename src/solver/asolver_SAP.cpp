@@ -1,10 +1,7 @@
 /*!
         @file    asolver_SAP.cpp
-        @brief   SAP solver (QXS version)
+        @brief   SAP 求解器（QXS 版本）
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate: 2023-03-20 10:52:44 +0900 (2023年03月20日 (月)) $
-        @version $LastChangedRevision: 2499 $
 */
 #include "solver/asolver_SAP.h"
 
@@ -17,11 +14,8 @@
 
 /*!
         @file    asolver_SAP.cpp
-        @brief   SAP solver (Alt-version)
+        @brief   SAP 求解器（QXS 版本）
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate: 2023-03-20 10:52:44 +0900 (2023年03月20日 (月)) $
-        @version $LastChangedRevision: 2499 $
 */
 
 namespace {
@@ -38,7 +32,7 @@ template <typename AFIELD> inline void add(AFIELD &v, const AFIELD &w) {
     axpy(v, real_t(1.0), w);
 }
 #endif
-} // namespace
+} // 命名空间
 
 template <typename AFIELD> const std::string ASolver_SAP<AFIELD>::class_name = "ASolver_SAP";
 
@@ -69,7 +63,7 @@ template <typename AFIELD> void ASolver_SAP<AFIELD>::set_parameters(const Parame
 
     m_vl = vout.set_verbose_level(str_vlevel);
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     int Niter, Nrestart;
     double Stop_cond;
 
@@ -97,7 +91,7 @@ void ASolver_SAP<AFIELD>::set_parameters(const int Niter, const real_t Stop_cond
     if (sizeof(real_t) == 4)
         prec = "float";
 
-    // N.B. Stop_cond is irrelevant
+    // 注：Stop_cond 在此无关
     vout.general(m_vl, "%s:\n", class_name.c_str());
     vout.general(m_vl, "  Precision: %s\n", prec.c_str());
     vout.general(m_vl, "  Niter     = %d\n", m_Niter);
@@ -148,7 +142,7 @@ void ASolver_SAP<AFIELD>::solve(AFIELD &x, const AFIELD &b, int &Nconv, real_t &
 
         sub(x, m_r);
 #ifndef DEBUG
-        // Only the next sweep consumes D*x-b. The caller receives the correction x.
+        // 仅下一次扫描使用 D*x-b，调用者获得修正量 x。
         if (iter + 1 == m_Niter)
             break;
 #endif
@@ -162,7 +156,7 @@ void ASolver_SAP<AFIELD>::solve(AFIELD &x, const AFIELD &b, int &Nconv, real_t &
             vout.general(m_vl, "iter = %d, r2 = %e, x2 = %e\n", iter, r2, x2);
         }
 #endif
-    } // iter loop
+    } // 迭代循环
 
 #ifdef DEBUG
     real_t r2 = norm2(m_r);
@@ -193,13 +187,13 @@ template <typename AFIELD> double ASolver_SAP<AFIELD>::flop_count() {
     return flop;
 }
 
-// explicit instanciation
+// 显式实例化
 template <>
 const std::string ASolver_SAP<AField<double, QXS>>::class_name = "ASolver_SAP<AField<double,QXS> >";
 
 template class ASolver_SAP<AField<double, QXS>>;
 
-// explicit instanciation
+// 显式实例化
 template <>
 const std::string ASolver_SAP<AField<float, QXS>>::class_name = "ASolver_SAP<AField<float,QXS> >";
 

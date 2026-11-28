@@ -60,8 +60,8 @@ void normal(OddSchur &M, Field_F &result, Field_F &tmp, const Field_F &x, double
     axpy(result, shift, x);
 }
 
-// Both norms enter the same CG curvature. Reduce the two real scalars
-// together while preserving the local site order of Field::norm2().
+// 两个范数进入同一个 CG 曲率。一次性归约这两个实标量，
+// 并保持 Field::norm2() 的本地格点顺序。
 double shifted_curvature(const Field_F &image, const Field_F &direction, double shift) {
     const double *y = image.ptr(0);
     const double *p = direction.ptr(0);
@@ -97,8 +97,8 @@ int independent_cg(OddSchur &M, ShiftState &state, const Field_F &initial_residu
     return steps;
 }
 
-// Shifted residuals stay collinear with the residual of the smallest positive
-// shift. One application of M^dag M supplies one step for every active pole.
+// 各移位的残差始终与最小正移位的残差共线。
+// 一次 M^dag M 作用即可为每个活动极点提供一个迭代步。
 int shared_cg(OddSchur &M, States &states, const std::vector<double> &poles, const Field_F &rhs,
               double target_sq, int limit) {
     if (!std::is_sorted(poles.begin(), poles.end()) || !(poles.front() > 0.0))
@@ -153,7 +153,7 @@ bool shared_mode() {
         throw std::runtime_error("CLOVER_HMC_STRANGE_SOLVER must be shared or independent");
     return choice == "shared";
 }
-} // namespace
+} // 命名空间
 void evaluate(double h, double tol) {
     Parameters sp;
     sp.set_double("rho_uniform", rho);
@@ -235,7 +235,7 @@ void evaluate(double h, double tol) {
         write_spinor("refreshed.bin", heat);
         return;
     }
-    // A force-gradient midpoint needs only the MD rational function.
+    // 力梯度中点只需 MD 有理函数。
     std::unique_ptr<Field_F> action;
     if (refresh_mode != 3) {
         action.reset(new Field_F(half_volume, 1));

@@ -1,15 +1,10 @@
 /*!
         @file    bridge_init_factory.h
 
-        @brief
+        @brief   工厂注册与报告接口
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #ifndef BRIDGE_INIT_FACTORY_INCLUDED
 #define BRIDGE_INIT_FACTORY_INCLUDED

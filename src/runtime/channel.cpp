@@ -1,33 +1,26 @@
 /*!
         @file    channel.cpp
 
-        @brief
+        @brief   通道与通道集合的实现
 
         @author  Hideo Matsufuru  (matsufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate: 2012-11-15 16:42:21 #$
-
-        @version $LastChangedRevision: 2499 $
-*/
+ */
 
 #include "runtime/channel.h"
 #include "runtime/layout.h"
 
 /*
-       std::vector version with the allocator templated
-       this class is a template independent part
+       使用 std::vector 并将分配器模板化的版本
+       本类是与模板无关的部分
                                [5 May 2022 I.Kanamori]
  */
 
-// class Channel_communicator
+// 类 Channel_communicator
 
 /**
-   send_init() method
-   creates a channel instance that wraps persistent communication object
-   to send data to neighbour node located at upward or downward (specified
-   by ipm) in the direction idir.
-   count represents size of buffer by number of elements (bytes).
+   send_init() 方法创建一个通道实例，封装持久通信对象，
+   沿 idir 方向向位于上方或下方（由 ipm 指定）的相邻进程发送数据。
+   count 表示以元素个数（字节）计的缓冲区大小。
  */
 int Channel_communicator::send_init(int count, int idir, int ipm, void *buf) {
     LOG;
@@ -48,11 +41,9 @@ int Channel_communicator::send_init(int count, int idir, int ipm, void *buf) {
 }
 
 /**
-   recv_init() method
-   creates a channel instance that wraps persistent communication object
-   to receive data from neighbour node located at upward or downward (specified
-   by ipm) in the direction idir.
-   count represents size of buffer by number of elements (bytes).
+   recv_init() 方法创建一个通道实例，封装持久通信对象，
+   沿 idir 方向从位于上方或下方（由 ipm 指定）的相邻进程接收数据。
+   count 表示以元素个数（字节）计的缓冲区大小。
  */
 int Channel_communicator::recv_init(int count, int idir, int ipm, void *buf) {
     LOG;
@@ -86,7 +77,7 @@ int Channel_communicator::wait() {
     return MPI_Wait(&m_request, &m_status);
 }
 
-// class ChannelSet
+// 类 ChannelSet
 ChannelSet::ChannelSet(int count) : m_array(count), m_status(count), m_nreq(0) { LOG; }
 
 int ChannelSet::append(const MPI_Request &r) {
@@ -111,5 +102,5 @@ int ChannelSet::wait() {
     return MPI_Waitall(m_nreq, &m_array[0], &m_status[0]);
 }
 
-// Channel with defaul allocator
+// 使用默认分配器的 Channel
 template class Channel_impl<std::allocator<char>>;

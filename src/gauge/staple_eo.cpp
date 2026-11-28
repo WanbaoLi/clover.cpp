@@ -1,14 +1,11 @@
 /*!
         @file    staple_eo.cpp
 
-        @brief
+        @brief   奇偶规范场的 staple 构造实现。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
 
-        @version $LastChangedRevision: 2499 $
 */
 
 #include "gauge/staple_eo.h"

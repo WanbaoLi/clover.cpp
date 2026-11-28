@@ -1,22 +1,17 @@
 /*!
         @file    gammaMatrixSet_Chiral.h
 
-        @brief
+        @brief   手征表示的 Gamma 矩阵集合
 
         @author  Hideo Matsufuru  (matsufuru)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #ifndef GAMMAMATRIXSET_CHIRAL_INCLUDED
 #define GAMMAMATRIXSET_CHIRAL_INCLUDED
 
 #include "math/gammaMatrixSet.h"
 
-//! Set of Gamma Matrix: chiral representation.
+//! Gamma 矩阵集合：手征表示。
 
 /*!
                                         [4 Feb 2012 H.Matsufuru]

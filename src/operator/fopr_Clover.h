@@ -1,14 +1,9 @@
 /*!
         @file    fopr_Clover.h
 
-        @brief
+        @brief  Clover 费米子算符类 Fopr_Clover 的声明。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef FOPR_CLOVER_INCLUDED
@@ -20,23 +15,19 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Clover fermion operator.
+//! Clover 费米子算符。
 
 /*!
-    This class implements the clover (improved Wilson) fermion
-    operator.
-    Wilson kernel and clover term are implemented in other classes,
-    and this class holds them as objects.
-    (The implementation was modified after revision 645: before
-     that, clover term was being implemented inside this class.)
-    The `mode' controls which of D, Ddag, H, DdagD are multiplied
-    when mult or mult_dag is called.
+    本类实现 clover（改进 Wilson）费米子算符。
+    Wilson 核与 clover 项分别在别的类中实现，本类以对象形式持有它们。
+    （修订 645 之后实现方式有改动：此前 clover 项是在本类内实现的。）
+    `mode' 决定调用 mult 或 mult_dag 时相乘的是 D、Ddag、H、DdagD 中的哪一个。
        [first ver. 24 Dec 2011/ modified 28 Aug 2012 H.Matsufuru]
-    (Coding history will be recovered from trac.)
-    YAML is implemented.                 [14 Nov 2012 Y.Namekawa]
-    unique_ptr is introduced to avoid memory leaks
+    （编码历史可从 trac 恢复。）
+    YAML 已实现。                 [14 Nov 2012 Y.Namekawa]
+    引入 unique_ptr 以避免内存泄漏
                                          [21 Mar 2015 Y.Namekawa]
-    Modified toward ver.2.0.
+    为 ver.2.0 做了修改。
                                         [04 Dec 2021 H.Matsufuru]
  */
 
@@ -45,25 +36,25 @@ class Fopr_Clover : public Fopr {
     static const std::string class_name;
 
   private:
-    double m_kappa;              //!< hopping parameter
-    double m_cSW;                //!< clover coefficient
-    std::vector<int> m_boundary; //!< boundary conditions
-    std::string m_repr;          //!< gamma matrix representation
-    Bridge::VerboseLevel m_vl;   //!< verbose level
+    double m_kappa;              //!< 跃迁参数
+    double m_cSW;                //!< clover 系数
+    std::vector<int> m_boundary; //!< 边界条件
+    std::string m_repr;          //!< gamma 矩阵表示
+    Bridge::VerboseLevel m_vl;   //!< 输出详细级别
 
-    std::string m_mode; //!<  mode of multiplication
+    std::string m_mode; //!<  乘法模式
 
-    // internal data members
-    int m_Nc, m_Nd, m_NinF; //!< internal parameters
-    int m_Nvol, m_Ndim;     //!< internal parameters
+    // 内部数据成员
+    int m_Nc, m_Nd, m_NinF; //!< 内部参数
+    int m_Nvol, m_Ndim;     //!< 内部参数
 
-    Fopr_Wilson *m_fopr_w;       //!< Wilson fermion kernel
-    Fopr_CloverTerm *m_fopr_csw; //!< Clover term operator
-    const Field_G *m_U;          //!< gauge configuration (pointer)
+    Fopr_Wilson *m_fopr_w;       //!< Wilson 费米子核
+    Fopr_CloverTerm *m_fopr_csw; //!< Clover 项算符
+    const Field_G *m_U;          //!< 规范场配置（指针）
 
-    Field m_v1, m_v2; //!< working field.
+    Field m_v1, m_v2; //!< 工作场。
 
-    bool m_is_initial_step; //!< to avoid redundant setup
+    bool m_is_initial_step; //!< 避免重复设置
 
   public:
     DEPRECATED
@@ -110,7 +101,7 @@ class Fopr_Clover : public Fopr {
     int field_nvol() { return m_Nvol; }
     int field_nex() { return 1; }
 
-    //! this returns the number of floating point operations.
+    //! 返回浮点运算次数。
     double flop_count();
 
   private:

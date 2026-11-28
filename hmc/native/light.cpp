@@ -5,8 +5,8 @@
 #include <map>
 #include <utility>
 
-// Least-residual chronological predictor in the real inner product on complex fields.
-// Recompute each image with the current gauge. Distinct mass pairs keep separate histories.
+// 复场实内积下的最小残差时间顺序预测器。
+// 用当前规范场重新计算每个镜像。不同质量对各自保留历史。
 using SolutionHistory = std::deque<Field_F>;
 static std::map<std::pair<double, double>, SolutionHistory> past_solutions;
 
@@ -22,7 +22,7 @@ inline int chronological_guess(OddSchur &M, const SolutionHistory &stored, const
         const double before = a.norm();
         if (!(before > 0.))
             continue;
-        // Modified Gram-Schmidt twice for nearly collinear neighboring MD solutions.
+        // 相邻 MD 解接近共线，故做两遍改进 Gram-Schmidt。
         for (int pass = 0; pass < 2; ++pass)
             for (size_t j = 0; j < images.size(); ++j) {
                 const double coefficient = dot(images[j], a);
@@ -39,7 +39,7 @@ inline int chronological_guess(OddSchur &M, const SolutionHistory &stored, const
         images.push_back(a);
         directions.push_back(v);
     }
-    // Evaluate b-MdagM*x explicitly before CG; a weak or degenerate prediction uses zero.
+    // 进入 CG 前显式计算 b-MdagM*x；预测太弱或退化时取零。
     M.apply(y, x, false);
     M.apply(residual, y, true);
     aypx(-1., residual, rhs);
@@ -77,8 +77,8 @@ inline std::vector<int> sap_blocks(const std::vector<int> &dims) {
 #endif
 }
 
-// M=A_o^{-1} S for S the odd Schur complement.  The odd block of the
-// inverse of the full D is S^{-1}. D^dag=gamma5 D gamma5 on the fat links.
+// M=A_o^{-1} S，其中 S 为奇子空间的 Schur 补。完整 D 之逆的
+// 奇块即 S^{-1}。在 fat 链接上 D^dag=gamma5 D gamma5。
 inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Field &fat,
                           double mass, double tolerance) {
 #if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
@@ -143,7 +143,7 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
     mult_GM(full, op.gamma5, source);
     op.idx.convertField(odd, full, 1);
     op.block.D(weighted, odd, 1); // (M^dag)^{-1}r = A_o S^{-dag} r
-    op.block.D(odd, weighted, 1); // RHS for M^{-1}: A_o (M^dag)^{-1}r
+    op.block.D(odd, weighted, 1); // M^{-1} 的右端项：A_o (M^dag)^{-1}r
     source.set(0.0);
     op.idx.reverseField(source, odd, 1);
     invert(source, full);
@@ -154,7 +154,7 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
     throw std::runtime_error("light MG requires a Bridge++ QXS build");
 #endif
 }
-} // namespace hmc_light
+} // 命名空间 hmc_light
 
 static int refresh_mode = 0;
 void evaluate(double h, double num, double den, bool ratio) {
@@ -190,8 +190,8 @@ void evaluate(double h, double num, double den, bool ratio) {
             hmc_mpi::report("REFRESH 0 0\n");
             return;
         }
-        // M^dag eta is the sole numerator input to the denominator inversion.
-        // Releasing the numerator first avoids storing two sets of local inverses.
+        // M^dag eta 是分母反演唯一的分子输入端。
+        // 先释放分子可避免同时保存两套本地逆。
         Field_F out(half_volume, 1);
         int iterations = 0;
         double residual = 0.;
@@ -291,7 +291,7 @@ void evaluate(double h, double num, double den, bool ratio) {
         hmc_mpi::report("CHRONO %d %d %.17g %.17g %d\n", depth, used, starting_residual, residual,
                         it);
     }
-    // Subtract ||phi||^2 before the reduction by forming a per-component difference.
+    // 在归约前先构造逐分量差值，以扣除 ||phi||^2。
     Field_F px(half_volume, 1);
     if (ratio)
         P->apply(px, x, false);

@@ -1,14 +1,9 @@
 /*!
         @file    solver_CG.h
 
-        @brief
+        @brief   共轭梯度求解器
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2021-09-08 06:55:16 #$
-
-        @version $LastChangedRevision: 2314 $
 */
 
 #ifndef SOLVER_CG_INCLUDED
@@ -19,20 +14,19 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Standard Conjugate Gradient solver algorithm.
+//! 标准共轭梯度求解算法。
 
 /*!
-    This solver class implements the standard Conjugate Gradient
-    solver algorithm.
+    本求解器类实现标准共轭梯度算法。
                                    [22 Dec H.Matsufuru]
-    (Coding history will be recovered from trac.)
-    YAML is implemented.           [14 Nov 2012 Y.Namekawa]
-    Multi-threaded.                [17 Jul 2014 Y.Namekawa]
-    Introduce unique_ptr to avoid memory leaks.
+    （编码历史将从 trac 恢复。）
+    支持 YAML 配置。               [14 Nov 2012 Y.Namekawa]
+    多线程化。                     [17 Jul 2014 Y.Namekawa]
+    引入 unique_ptr，避免内存泄漏。
                                    [21 Mar 2015 Y.Namekawa]
-    Add restart.                   [22 Feb 2016 Y.Namekawa]
-    Add flop_count.                [ 8 Aug 2016 Y.Namekawa]
-    Add use_init_guess.           [ 7 Jul 2017 Y.Namekawa]
+    增加 restart。                 [22 Feb 2016 Y.Namekawa]
+    增加 flop_count。              [ 8 Aug 2016 Y.Namekawa]
+    增加 use_init_guess。          [ 7 Jul 2017 Y.Namekawa]
  */
 
 class Solver_CG : public Solver {
@@ -50,7 +44,7 @@ class Solver_CG : public Solver {
     double m_Stop_cond;
     bool m_use_init_guess;
 
-    //- working area
+    //- 工作区
     Field m_s, m_r, m_x, m_p;
 
     int m_Nrestart_count;

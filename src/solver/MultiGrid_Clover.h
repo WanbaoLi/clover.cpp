@@ -1,16 +1,10 @@
 /*!
 
-        @file    $Id: MultiGrid_Clover.h #$
+        @file    MultiGrid_Clover.h
 
-        @brief   MultiGrid operation for Clover fermion (template version)
+        @brief   Clover 费米子的多重网格操作（模板版本）
 
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate::  $
-
-        @version $LastChangedRevision: 2499 $
-
  */
 
 #ifndef MULTIGRID_CLOVER_H_INCLUDED
@@ -88,14 +82,14 @@ class MultiGrid_Clover : public MultiGrid<AFIELD1, AFIELD2> {
 
     void set_testvectors(const std::vector<AFIELD2> &);
 
-    //! array <- vector (function for optimization)
+    //! 数组 <- 向量（优化用函数）
     void set_coarse_array(const AFIELD1 &coarse_vector) const;
 
-    //! vector <- array (function for optimization)
+    //! 向量 <- 数组（优化用函数）
     void set_coarse_vector(AFIELD1 &coarse_vector) const;
 
     void set_afopr_fine(AFopr_dd<AFIELD2> *afopr) {
-        // check if downcasting is safe
+        // 检查向下转型是否安全
         { // Clover_dd
             Afopr_fine_dd_t *afopr_tmp = dynamic_cast<Afopr_fine_dd_t *>(afopr);
             if (afopr_tmp != nullptr) {
@@ -108,7 +102,7 @@ class MultiGrid_Clover : public MultiGrid<AFIELD1, AFIELD2> {
     }
 
     void set_afopr_coarse(AFopr<AFIELD1> *afopr) {
-        // do nothing
+        // 不做任何操作
     }
 
     void gramschmidt();

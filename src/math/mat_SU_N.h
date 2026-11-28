@@ -1,15 +1,10 @@
 /*!
         @file    mat_SU_N.h
 
-        @brief
+        @brief   SU(N) 矩阵类
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
-*/
+ */
 
 #ifndef MAT_SU_N_INCLUDED
 #define MAT_SU_N_INCLUDED
@@ -26,19 +21,19 @@ class RandomNumbers;
 
 namespace SU_N {
 /*!
-  SU(N) matrix operations.
-  Reunitarization is generalized to general value of Nc.
-  Setting random matrix is not for SU(2) which is to be implemented.
+  SU(N) 矩阵运算。
+  重酉化（reunitarization）已推广到任意 Nc。
+  随机矩阵设定尚不支持 SU(2)，有待实现。
                                        [07 May 2014 H.Matsufuru]
-  Add complex args and returns         [08 Aug 2020 Y.Namekawa]
-*/
+  增加复数参数与返回值                 [08 Aug 2020 Y.Namekawa]
+ */
 class Mat_SU_N {
   private:
     int m_Nc;
     std::valarray<double> va;
-    Mat_SU_N &(Mat_SU_N::*m_reunit)(); //! pointer to reunitalization.
+    Mat_SU_N &(Mat_SU_N::*m_reunit)(); //! 指向重酉化函数的指针。
     Mat_SU_N &(SU_N::Mat_SU_N::*m_set_random)(RandomNumbers *);
-    //!< pointer to random matrix setting.
+    //!< 指向随机矩阵设定函数的指针。
 
   public:
     explicit Mat_SU_N(int Nc, double r = 0.0) : m_Nc(Nc) {
@@ -72,7 +67,7 @@ class Mat_SU_N {
 
     Mat_SU_N &set_random(RandomNumbers *rand) { return (this->*m_set_random)(rand); }
 
-    // H.Matsufuru added (original version for SU(3)) [15 Mar 2012].
+    // H.Matsufuru 添加（原为 SU(3) 版本）[15 Mar 2012]。
     Mat_SU_N &set_random_SU3(RandomNumbers *);
     Mat_SU_N &set_random_SU2(RandomNumbers *);
     Mat_SU_N &set_random_general(RandomNumbers *);
@@ -152,7 +147,7 @@ class Mat_SU_N {
 
     void add(int c1, int c2, const dcomplex &z) { add(m_Nc * c1 + c2, z); }
 
-    double norm2() // H.Matsufuru added [15 Mar 2012]
+    double norm2() // H.Matsufuru 添加 [15 Mar 2012]
     {
         double t = 0.0;
 
@@ -289,7 +284,7 @@ class Mat_SU_N {
             va[2 * cc + 1] += re * v.va[2 * cc + 1] + im * v.va[2 * cc];
         }
     }
-}; // end of class definition.
+}; // 类定义结束。
 
 inline Mat_SU_N &Mat_SU_N::dag() {
     for (int a = 0; a < m_Nc; ++a) {
@@ -307,7 +302,7 @@ inline Mat_SU_N &Mat_SU_N::dag() {
     return *this;
 }
 
-inline Mat_SU_N &Mat_SU_N::ht() // hermitian traceless
+inline Mat_SU_N &Mat_SU_N::ht() // 厄米无迹
 {
     for (int a = 0; a < m_Nc; ++a) {
         for (int b = a + 1; b < m_Nc; ++b) {
@@ -333,7 +328,7 @@ inline Mat_SU_N &Mat_SU_N::ht() // hermitian traceless
     return *this;
 }
 
-//! antihermitian traceless
+//! 反厄米无迹
 inline Mat_SU_N &Mat_SU_N::at() {
     for (int a = 0; a < m_Nc; ++a) {
         for (int b = a + 1; b < m_Nc; ++b) {
@@ -359,7 +354,7 @@ inline Mat_SU_N &Mat_SU_N::at() {
     return *this;
 }
 
-//! antihermitian
+//! 反厄米
 inline Mat_SU_N &Mat_SU_N::ah() {
     for (int a = 0; a < m_Nc; ++a) {
         for (int b = a; b < m_Nc; ++b) {

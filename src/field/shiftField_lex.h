@@ -1,14 +1,11 @@
 /*!
         @file    shiftField_lex.h
 
-        @brief
+        @brief   词典序场移位的声明。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
 
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef SHIFTFIELD_LEX_INCLUDED
@@ -20,21 +17,17 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Methods to shift a field in the lexical site index.
+//! 在词典序格点索引下移动场的方法。
 
 /*!
-   This class defines the methods which shift a given Field
-   instance in the specified direction.
-   The forward shift means, e.g. in mu-direction,
-   v(site) = w(site-\hat{mu}), where v is the shifted field
-   (output, the first argument) and w the original field
-   (input, the second argument).
-                                   [25 Dec 2011 H.Matsufuru]
-   Largely modified toward ver.2.0.
-   Multi-threading is incorporated if constructed providing
-   Nin.
+   该类定义将给定 Field 实例沿指定方向移位的方法。
+   前向移位指（例如 mu 方向）v(site) = w(site-\hat{mu})，
+   其中 v 为移位后的场（输出，第一个参数），w 为原始场（输入，第二个参数）。
+   [25 Dec 2011 H.Matsufuru]
+   面向 ver.2.0 做了较大修改。
+   若构造时提供 Nin，则启用多线程。
                                    [27 Nov 2021 H.Matsufuru]
- */
+   */
 
 class ShiftField_lex {
   public:
@@ -47,10 +40,10 @@ class ShiftField_lex {
 
     Bridge::VerboseLevel m_vl;
 
-    Field m_wt_x, m_vt_x; //!< comm. buffer in x-direction
-    Field m_wt_y, m_vt_y; //!< comm. buffer in y-direction
-    Field m_wt_z, m_vt_z; //!< comm. buffer in z-direction
-    Field m_wt_t, m_vt_t; //!< comm. buffer in t-direction
+    Field m_wt_x, m_vt_x; //!< x 方向通信缓冲区
+    Field m_wt_y, m_vt_y; //!< y 方向通信缓冲区
+    Field m_wt_z, m_vt_z; //!< z 方向通信缓冲区
+    Field m_wt_t, m_vt_t; //!< t 方向通信缓冲区
 
   public:
     ShiftField_lex() { init(); }
@@ -58,7 +51,7 @@ class ShiftField_lex {
     ShiftField_lex(const int Nin) { init(Nin); }
 
   private:
-    // non-copyable
+    // 不可复制
     ShiftField_lex(const ShiftField_lex &);
     ShiftField_lex &operator=(const ShiftField_lex &);
 
@@ -70,7 +63,7 @@ class ShiftField_lex {
     void backward(Field &, const Field &, const int boundary_condition, const int mu);
 
   private:
-    // initial setup: Nin > 0 leads to resetting the working vectors.
+    // 初始化：Nin > 0 时重置工作向量。
     void init(const int Nin = 0);
 
     void up_x(Field &, const Field &, const int boundary_condition);

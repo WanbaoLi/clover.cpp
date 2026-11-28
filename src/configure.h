@@ -1,27 +1,22 @@
 /*!
         @file    configure.h
 
-        @brief
+        @brief   编译配置选项与平台相关宏
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2025-08-20 16:24:03 #$
-
-        @version $LastChangedRevision: 2653 $
-*/
+ */
 
 #ifndef CONFIGURE_INCLUDED
 #define CONFIGURE_INCLUDED
 
 #include "version.h"
 
-// some #define options are set as compiler options from Makefile
+// 部分 #define 选项由 Makefile 以编译选项方式传入
 
 // #define USE_MPI
 #define ENABLE_MULTI_INSTANCE
 
-// smart pointer support
+// 智能指针支持
 #include <memory>
 using std::unique_ptr;
 

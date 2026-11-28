@@ -1,10 +1,7 @@
 /*!
         @file    fopr_Smeared.cpp
-        @brief
+        @brief  涂抹费米子算符的工厂注册与显式实例化。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #include "operator/fopr_Smeared.h"

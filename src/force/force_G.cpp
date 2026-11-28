@@ -1,14 +1,11 @@
 /*!
         @file    force_G.cpp
 
-        @brief
+        @brief   规范力基类 Force_G 的实现与工厂注册。
 
         @author  Yusuke Namekawa (namekawa)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
 
-        @version $LastChangedRevision: 1928 $
 */
 
 #include "force/force_G.h"
@@ -17,7 +14,7 @@
 
 #ifdef USE_FACTORY_AUTOREGISTER
 #else
-// setup factories for all subclasses
+// 为所有子类设置工厂
 
 #include "force/force_G_Rectangle.h"
 

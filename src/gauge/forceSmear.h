@@ -1,10 +1,7 @@
 /*!
         @file    forceSmear.h
-        @brief
+        @brief   涂抹算符力计算的基类。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef FORCESMEAR_INCLUDED
@@ -18,14 +15,14 @@
 #include "runtime/factory.h"
 #endif
 
-//! Base class for force calculation of smeared operators.
+//! 涂抹算符力计算的基类。
 
 /*!
-    Base class for force calculation of smeared operators.
+    涂抹算符力计算的基类。
                                      [28 Dec 2011 H.Matsufuru]
-    unique_ptr is introduced to avoid memory leaks.
+    引入 unique_ptr 以避免内存泄漏。
                                      [21 Mar 2015 Y.Namekawa]
-    typedef of template base class.
+    模板基类的类型别名。
                                      [21 Mar 2023 H.Matsufuru]
  */
 

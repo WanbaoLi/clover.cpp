@@ -2,31 +2,23 @@
 
         @file    asolver_BiCGStab_Cmplx.cpp
 
-        @brief   BiCGStab Solver
+        @brief   复数 BiCGStab 求解器（QXS 版本）
 
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate: 2023-03-20 10:52:44 +0900 (2023年03月20日 (月)) $
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #include "solver/asolver_BiCGStab_Cmplx.h"
 #include "runtime/threadManager.h"
 #include "field/afield.h"
 
-// function template files
+// 函数模板文件
 #include "field/afield-inc.h"
 
-// template functions
+// 模板函数
 /*!
         @file    solver_BiCGStab_Cmplx-tmpl.h
-        @brief
+        @brief   复数 BiCGStab 求解器的模板实现
         @author  Issaku Kanamori (kanamori)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-        @version $LastChangedRevision: 2499 $
 */
 
 #include <cstdlib>
@@ -49,7 +41,7 @@ void dotc_and_norm2(typename AFIELD::complex_t &dotc_vw, typename AFIELD::real_t
 }
 #endif
 
-// Generic fields keep their backend's vector operations and reductions.
+// 通用场类型沿用其后端的向量运算与归约。
 template <class Field> struct BiCGSeparate {
     using complex_t = typename Field::complex_t;
     using real_t = typename Field::real_t;
@@ -83,7 +75,7 @@ template <class T> struct BiCGUpdates<AField<T, QXS>> {
     }
 };
 #endif
-} // namespace
+} // 命名空间
 
 template <typename AFIELD> void ASolver_BiCGStab_Cmplx<AFIELD>::init(void) {
     ThreadManager::assert_single_thread(class_name);
@@ -112,7 +104,7 @@ template <typename AFIELD> void ASolver_BiCGStab_Cmplx<AFIELD>::init(void) {
 
 template <typename AFIELD> void ASolver_BiCGStab_Cmplx<AFIELD>::tidyup(void) {
     // ThreadManager::assert_single_thread(class_name);
-    // nothing is to be deleted.
+    // 没有需要删除的内容。
 }
 
 template <typename AFIELD>
@@ -121,7 +113,7 @@ void ASolver_BiCGStab_Cmplx<AFIELD>::set_parameters(const Parameters &params) {
 
     m_vl = vout.set_verbose_level(str_vlevel);
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     int Niter, Nrestart;
     double Stop_cond;
     double Omega_tolerance;
@@ -157,12 +149,12 @@ void ASolver_BiCGStab_Cmplx<AFIELD>::set_parameters(const Parameters &params) {
         }
     }
 
-    // "restart" is not yet supported
+    // 尚不支持 "restart"
     int Niter2 = Niter * Nrestart;
 
     // N.B.
-    // - default initial mode is RHS
-    // - negative Stop_cond is for fixed nubmer of iterations
+    // - 默认初始模式为 RHS
+    // - Stop_cond 为负表示固定迭代次数
     set_parameters(Niter2, Stop_cond, initial_guess);
     set_parameters_BiCGStab_series(Omega_tolerance);
 }
@@ -195,13 +187,13 @@ template <typename AFIELD>
 void ASolver_BiCGStab_Cmplx<AFIELD>::set_parameters_BiCGStab_series(const real_t Omega_tolerance) {
     ThreadManager::assert_single_thread(class_name);
 
-    //- print input parameters
+    //- 打印输入参数
     vout.general(m_vl, "  Omega_tolerance = %8.2e\n", Omega_tolerance);
 
-    //- range check
-    // NB. Omega_tolerance == 0.0 is allowed.
+    //- 范围检查
+    // 注：允许 Omega_tolerance == 0.0。
 
-    //- store values
+    //- 保存数值
     m_Omega_tolerance = Omega_tolerance;
 }
 
@@ -221,14 +213,14 @@ void ASolver_BiCGStab_Cmplx<AFIELD>::solve(AFIELD &xq, const AFIELD &b, int &Nco
     vout.detailed(m_vl, "  |b| = snorm = %22.15e\n", snorm);
     scal(m_t, snorm_inv);
 
-    // solutoin vector
+    // 解向量
     m_px = &xq;
     AFIELD &m_x = *m_px;
 
-    // coefficents
+    // 系数
     coeff_t coeff;
 
-    // initialication
+    // 初始化
     int nconv = -1;
     real_t rr;
     solve_init(m_t, rr, coeff, snorm_inv, m_initial_mode);
@@ -238,7 +230,7 @@ void ASolver_BiCGStab_Cmplx<AFIELD>::solve(AFIELD &xq, const AFIELD &b, int &Nco
         int iflg = 0;
         solve_step(rr, iflg, coeff);
         vout.detailed(m_vl, "%6d  %22.15e\n", iter, rr);
-        if (iflg != 0) { // restart
+        if (iflg != 0) { // 重启迭代
             copy(m_t, b);
             scal(m_t, snorm_inv);
             solve_init_GIVEN(m_t, rr, coeff, real_t(1.0));
@@ -247,7 +239,7 @@ void ASolver_BiCGStab_Cmplx<AFIELD>::solve(AFIELD &xq, const AFIELD &b, int &Nco
         }
 
         if (rr < m_Stop_cond) {
-            nconv = 2 * (iter + 1); // counting fermion mult
+            nconv = 2 * (iter + 1); // 统计费米子乘法次数
             break;
         }
     }
@@ -429,7 +421,7 @@ void ASolver_BiCGStab_Cmplx<AFIELD>::solve_step(real_t &rr, int &iflg, coeff_t &
                   imag(alpha));
 #endif
 
-    // "r" from here is an alias of "s"
+    // 此处的 "r" 是 "s" 的别名
     axpy(m_r, -alpha, m_v);
     m_fopr->mult(m_t, m_r);
 
@@ -444,7 +436,7 @@ void ASolver_BiCGStab_Cmplx<AFIELD>::solve_step(real_t &rr, int &iflg, coeff_t &
     }
     complex_t omega = omega_n / omega_d;
 
-    // for omega prescription
+    // 用于 omega 的计算方案
     //  const real_t s_norm2=m_r.norm2();
     const double abs_rho = abs(omega_n) / sqrt(omega_d * s_norm2);
 
@@ -458,7 +450,7 @@ void ASolver_BiCGStab_Cmplx<AFIELD>::solve_step(real_t &rr, int &iflg, coeff_t &
     vout.detailed(m_vl, "ASolver_BiCGStab_Cmplx  abs_rho = %23.16e\n", abs_rho);
 #endif
 
-    //- a prescription to improve stability of BiCGStab_Cmplx
+    //- 提高 BiCGStab_Cmplx 稳定性的方案
     if (abs_rho < Omega_tolerance) {
         vout.detailed(m_vl,
                       "ASolver_BiCGStab_Cmplx  abs_rho = %23.16e,  omega   = %23.16e %23.16e  "
@@ -503,7 +495,7 @@ template <typename AFIELD> double ASolver_BiCGStab_Cmplx<AFIELD>::flop_count() {
     return flop;
 }
 
-// explicit instanciation for AField<double>.
+// AField<double> 的显式实例化。
 template <>
 const std::string ASolver_BiCGStab_Cmplx<AField<double, QXS>>::class_name =
     "ASolver_BiCGStab_Cmplx<Afield<double,QXS> >";
@@ -516,7 +508,7 @@ bool init1 = ASolver_BiCGStab_Cmplx<AField<double, QXS>>::register_factory();
 
 template class ASolver_BiCGStab_Cmplx<AField<double, QXS>>;
 
-// explicit instanciation for AField<float>.
+// AField<float> 的显式实例化。
 template <>
 const std::string ASolver_BiCGStab_Cmplx<AField<float, QXS>>::class_name =
     "ASolver_BiCGStab_Cmplx<AField<float,QXS> >";

@@ -1,9 +1,7 @@
 /*!
       @file    bridgeQXS_Wilson.cpp
-      @brief
+      @brief   BridgeQXS 的 Wilson 内核封装（QXS 版本）
       @author  Hideo Matsufuru (matufuru)
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #include "define_vlen.h"

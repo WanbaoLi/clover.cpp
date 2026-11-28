@@ -1,14 +1,10 @@
 /*!
         @file    evalexpr_symbol.h
 
-        @brief
+        @brief   表达式符号表的声明。
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
 */
 
 #ifndef EVALEXPR_SYMBOL_INCLUDED

@@ -1,10 +1,7 @@
 /*!
         @file    aprojection.h
-        @brief
+        @brief   投影到规范群的模板基类。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef APROJECTION_INCLUDED
@@ -17,33 +14,30 @@
 #include "runtime/factory.h"
 #endif
 
-//! Base template class for projection operator into gauge group.
+//! 投影到规范群的投影算符模板基类。
 
 /*!
-  This template class provides the base class of projection into
-  SU(N) gauge field, which is assumed to be combined with smearing
-  operators.
-
-  - Original version                    [07 Apr 2012 H.Matsufuru]
-  - template base class                 [07 Feb 2023 H.Matsufuru]
- */
+  该模板类提供到 SU(N) 规范场的投影基类，假定与涂抹算符配合使用。
+  - 原始版本                     [07 Apr 2012 H.Matsufuru]
+  - 模板基类                     [07 Feb 2023 H.Matsufuru]
+*/
 template <typename AFIELD> class AProjection {
   public:
     AProjection() {}
     virtual ~AProjection() {}
 
   private:
-    // non-copyable
+    // 不可复制
     AProjection(const AProjection &);
     AProjection &operator=(const AProjection &);
 
   public:
-    //! projection V = P[alpha, C, U]
+    //! 投影 V = P[alpha, C, U]
     virtual void project(Field_G &v, const double alpha, const Field_G &C, const Field_G &U) = 0;
 
     virtual void project(AFIELD &v, const double alpha, const AFIELD &C, const AFIELD &U) {};
 
-    //! determination of fields for force calculation
+    //! 为力计算确定场
     virtual void force_recursive(Field_G &Xi, Field_G &iTheta, const double alpha,
                                  const Field_G &Sigmap, const Field_G &C, const Field_G &U) = 0;
 

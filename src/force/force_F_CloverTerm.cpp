@@ -1,10 +1,7 @@
 /*!
         @file    force_F_CloverTerm.cpp
-        @brief
+        @brief   Clover 项对 Clover 费米子作用量贡献的力实现。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: kanamori $
-        @date    $LastChangedDate:: 2026-03-17 18:06:41 #$
-        @version $LastChangedRevision: 2699 $
 */
 
 #include "force/force_F_CloverTerm.h"
@@ -29,7 +26,7 @@ void Force_F_CloverTerm::init(const Parameters &params) {
     if (!params.fetch_string("gamma_matrix_type", repr)) {
         m_repr = repr;
     } else {
-        m_repr = "Dirac"; // default gamma-matrix type
+        m_repr = "Dirac"; // 默认 gamma 矩阵类型
         vout.general(m_vl, "gamma_matrix_type is not given: defalt = %s\n", m_repr.c_str());
     }
 
@@ -165,7 +162,7 @@ void Force_F_CloverTerm::set_parameters_impl(const Parameters &params) {
     }
 #pragma omp barrier
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     double kappa, cSW;
     std::vector<int> bc;
 
@@ -192,7 +189,7 @@ void Force_F_CloverTerm::set_parameters_impl(const double kappa, const double cS
                                              const std::vector<int> bc) {
 #pragma omp barrier
 
-    //- range check
+    //- 范围检查
     assert(bc.size() == m_Ndim);
 
     int ith = ThreadManager::get_thread_id();
@@ -203,7 +200,7 @@ void Force_F_CloverTerm::set_parameters_impl(const double kappa, const double cS
     }
 #pragma omp barrier
 
-    //- print input parameters
+    //- 打印输入参数
     vout.general(m_vl, "%s: parameters\n", class_name.c_str());
     vout.general(m_vl, "  kappa = %12.8f\n", m_kappa);
     vout.general(m_vl, "  cSW   = %12.8f\n", m_cSW);
@@ -233,7 +230,7 @@ void Force_F_CloverTerm::set_config(Field *U) {
     set_component();
 }
 
-// override default force_core() in base class
+// 覆盖基类的默认 force_core()
 void Force_F_CloverTerm::force_core(Field &force, const Field &eta) {
     vout.crucial(m_vl, "Error at %s: force_core() is not available.\n", class_name.c_str());
     exit(EXIT_FAILURE);
@@ -278,7 +275,7 @@ void Force_F_CloverTerm::force_udiv1_impl(Field_G &force, const Field_F &zeta, c
             copy(*m_Unu, 0, *m_U, nu);
 #pragma omp barrier
 
-            // R(1) and R(5)
+            // R(1) 与 R(5)
             mult_Field_Gd(*m_vt1, 0, *m_Cud, index_dir(mu, nu), *m_eta3, 0);
             tensorProd_Field_F(*m_force1, zeta, *m_vt1);
             axpy(force, mu, 1.0, *m_force1, 0);
@@ -295,7 +292,7 @@ void Force_F_CloverTerm::force_udiv1_impl(Field_G &force, const Field_F &zeta, c
             axpy(force, mu, 1.0, *m_force1, 0);
 #pragma omp barrier
 
-            // R(4) and R(8)
+            // R(4) 与 R(8)
             m_shift->backward(*m_vt1, *m_eta3, mu);
             m_shift->backward(*m_zeta_mu, zeta, mu);
             mult_Field_Gn(*m_vt4, 0, *m_Cud, index_dir(mu, nu), *m_zeta_mu, 0);
@@ -336,12 +333,12 @@ void Force_F_CloverTerm::force_udiv1_impl(Field_G &force, const Field_F &zeta, c
             axpy(force, mu, -1.0, *m_force1, 0);
 #pragma omp barrier
 
-        } // nu-loop
+        } // nu 循环
 
         scal(force, mu, fac);
 #pragma omp barrier
 
-    } // mu-loop
+    } // mu 循环
 }
 
 void Force_F_CloverTerm::set_component() {

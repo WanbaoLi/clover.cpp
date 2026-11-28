@@ -1,14 +1,9 @@
 /*!
         @file    threadManager.h
 
-        @brief
+        @brief   声明基于 OpenMP 的线程管理器。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef THREADMANAGER_INCLUDED
@@ -19,119 +14,115 @@
 #include "runtime/commonParameters.h"
 #include "io/bridgeIO.h"
 
-//! Thread manager with OpenMP.
+//! 基于 OpenMP 的线程管理器。
 
 /*!
-   This class wraps OpenMP API functions.
-   The number of available threads is specified as an argument
-   of init() function, which is to be called at the begining of
-   main, soon after Communicator and CommonParameter are
-   initialized.
-   If the specified number of threads (nthread) is not the same
-   as that of OMP_NUM_THREADS environment variable, the number
-   of threads is set to the specified one.
-   If Nthread = 0 is specified, the number of threads is set
-   to OMP_NUM_THREADS or maximum number of platform.
-                                      [29 Aug 2013 H.Matsufuru]
+   本类封装 OpenMP API 函数。
+   可用线程数由 init() 函数的参数指定，该函数应在 main 开头、
+   Communicator 和 CommonParameter 初始化之后立即调用。
+   若指定的线程数（nthread）与 OMP_NUM_THREADS 环境变量的值不同，
+   则把线程数设置为指定值。
+   若指定 Nthread = 0，则线程数设为 OMP_NUM_THREADS 或平台的最大值。
+                                      [2013 年 8 月 29 日 H.Matsufuru]
 
-   Added reduce_sum_global for array  [30 Sep 2019 I.Kanamori]
-   Add complex args                   [08 Aug 2020 Y.Namekawa]
-   Renamed: ThreadManager_OpenMP -> ThreadManager
-                                      [27 Aug 2022 H.Matsufuru]
+   为数组增加 reduce_sum_global  [2019 年 9 月 30 日 I.Kanamori]
+   增加复数参数                   [2020 年 8 月 8 日 Y.Namekawa]
+   重命名：ThreadManager_OpenMP -> ThreadManager
+                                      [2022 年 8 月 27 日 H.Matsufuru]
  */
 
 class ThreadManager {
   private:
-    static int m_Nthread;             //!< number of threads.
-    static Bridge::VerboseLevel m_vl; //!< verbose level.
+    static int m_Nthread;             //!< 线程数。
+    static Bridge::VerboseLevel m_vl; //!< 详细级别。
     static std::vector<dcomplex> m_darray_reductionDC;
     static std::vector<double> m_darray_reduction;
     static std::vector<float> m_darray_reductionF;
 
-    // buffer size for global reduction
+    // 全局归约的缓冲区大小
 #ifdef REDUCTION_EACH_BUF_SIZE_DC
     static const int each_buf_size =
-        REDUCTION_EACH_BUF_SIZE_DC; //!<  reduction buffer size for each thread (dcomplex)
+        REDUCTION_EACH_BUF_SIZE_DC; //!<  每个线程的归约缓冲区大小（dcomplex）
 #else
-    static const int each_buf_sizeDC = 16; //!<  reduction buffer size for each thread (dcomplex)
+    static const int each_buf_sizeDC = 16; //!<  每个线程的归约缓冲区大小（dcomplex）
 #endif
 
 #ifdef REDUCTION_EACH_BUF_SIZE
     static const int each_buf_size =
-        REDUCTION_EACH_BUF_SIZE; //!<  reduction buffer size for each thread (double)
+        REDUCTION_EACH_BUF_SIZE; //!<  每个线程的归约缓冲区大小（double）
 #else
-    static const int each_buf_size = 8; //!<  reduction buffer size for each thread (double)
+    static const int each_buf_size = 8; //!<  每个线程的归约缓冲区大小（double）
 #endif
 
 #ifdef REDUCTION_EACH_BUF_SIZE_F
     static const int each_buf_sizeF =
-        REDUCTION_EACH_BUF_SIZE_F; //!<  reduction buffer size for each thread (float)
+        REDUCTION_EACH_BUF_SIZE_F; //!<  每个线程的归约缓冲区大小（float）
 #else
     static const int each_buf_sizeF =
-        2 * each_buf_size; //!<  reduction buffer size for each thread (float)
+        2 * each_buf_size; //!<  每个线程的归约缓冲区大小（float）
 #endif
 
   private:
-    // non-copyable
+    // 不可拷贝
     ThreadManager(const ThreadManager &);
     ThreadManager &operator=(const ThreadManager &);
 
   public:
     static const std::string class_name;
 
-    //! setup: called in main only once.
+    //! 设置：仅在 main 中调用一次。
     static void init(int Nthread);
 
-    //! finalization.
+    //! 结束处理。
     static void finalize();
 
-    //! returns number of threads (works outside of parallel region).
+    //! 返回线程数（在并行区外也可用）。
     static int get_num_threads_available() { return m_Nthread; }
 
-    //! returns available number of threads.
+    //! 返回可用线程数。
     static int get_num_threads();
 
-    //! returns thread id.
+    //! 返回线程 id。
     static int get_thread_id();
 
-    //! barrier among threads inside a node.
+    //! 节点内线程间的同步。
     static void wait();
 
-    //! barrier among threads inside a node.
+    //! 节点内线程间的同步。
     static void barrier(const int Nthread);
 
-    //! barrier among all the threads and nodes.
+    //! 所有线程和节点间的同步。
     static void sync_barrier_all();
 
-    //! global reduction with summation: dcomplex values are assumed thread local.
+    //! 求和全局归约：dcomplex 值假定为线程局域。
     static void reduce_sum_global(dcomplex &value, const int i_thread, const int Nthread);
 
-    //! global reduction with summation for an array: dcomplex values are assumed thread local.
+    //! 对数组求和全局归约：dcomplex 值假定为线程局域。
     static void reduce_sum_global(dcomplex *value, const int num, const int i_thread,
                                   const int Nthread);
 
-    //! global reduction with summation: double values are assumed thread local.
+    //! 求和全局归约：double 值假定为线程局域。
     static void reduce_sum_global(double &value, const int i_thread, const int Nthread);
 
-    //! global reduction with summation for an array: double values are assumed thread local.
+    //! 对数组求和全局归约：double 值假定为线程局域。
     static void reduce_sum_global(double *value, const int num, const int i_thread,
                                   const int Nthread);
 
-    //! global reduction with summation: float values are assumed thread local.
+    //! 求和全局归约：float 值假定为线程局域。
     static void reduce_sum_global(float &value, const int i_thread, const int Nthread);
 
-    //! global reduction with summation for an array: float values are assumed thread local.
+    //! 对数组求和全局归约：float 值假定为线程局域。
     static void reduce_sum_global(float *value, const int num, const int i_thread,
                                   const int Nthread);
 
-    //! global reduction with max for an array: double values are assumed thread local.
+    //! 对数组求最大值全局归约：double 值假定为线程局域。
     static void reduce_max_global(double *value, const int num, const int i_thread,
                                   const int Nthread);
 
-    //! global reduction with max: double value is assumed thread local.
+    //! 求最大值全局归约：double 值假定为线程局域。
     static void reduce_max_global(double &value, const int i_thread, const int Nthread);
 
-    //! assert currently running on single thread.
+    //! 断言当前运行在单线程上。
     static void assert_single_thread(const std::string &class_name);
 };
 

@@ -1,10 +1,7 @@
 /*!
         @file    aforce_F.h
-        @brief
+        @brief   费米子力计算的模板基类。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef AFORCE_F_INCLUDED
@@ -28,7 +25,7 @@ using Bridge::vout;
 #endif
 
 /*!
-    The base template class of fermion force.
+    费米子力的模板基类。
                                    [06 Nov 2018 H.Matsufuru]
 */
 
@@ -37,12 +34,12 @@ template <typename AFIELD> class AForce_F {
     // Bridge::VerboseLevel m_vl;
     static const std::string class_name;
 
-    Field_G *m_U; //!< Gauge configuration
-    AFIELD m_Ucp; //!< Gauge configuration (converted if necessary)
-    AFIELD m_ut;  //!< working vector for gauge field
+    Field_G *m_U; //!< 规范场组态
+    AFIELD m_Ucp; //!< 规范场组态（必要时转换）
+    AFIELD m_ut;  //!< 规范场工作向量
 
-    // temporary field for corelib implementation
-    Field_G *m_force_tmp; //!< used for corelib implementation
+    // corelib 实现用的临时场
+    Field_G *m_force_tmp; //!< corelib 实现中使用
                           // Field_G *m_force1;     //!< used for corelib implementation
 
   public:
@@ -51,14 +48,14 @@ template <typename AFIELD> class AForce_F {
     virtual ~AForce_F() { tidyup(); }
 
   private:
-    //! non-copyable
+    //! 不可复制
     AForce_F(const AForce_F<AFIELD> &);
 
-    //! non-copyable
+    //! 不可复制
     AForce_F &operator=(const AForce_F &);
 
   public:
-    //! sets parameters by a Parameter object: to be implemented in a subclass.
+    //! 由 Parameter 对象设置参数：在子类中实现。
     virtual void set_parameters(const Parameters &params) {
         vout.crucial("AFopr: set_parameters not implemented.\n");
     }
@@ -67,15 +64,15 @@ template <typename AFIELD> class AForce_F {
         vout.crucial("AFopr: get_parameters not implemented.\n");
     }
 
-    //! sets verbose level.
+    //! 设置详细输出级别。
     // void set_parameter_verboselevel(const Bridge::VerboseLevel vl)
     //{ m_vl = vl; }
 
-    //! sets the gauge configuration.
+    //! 设置规范场组态。
     virtual void set_config(Field *) = 0;
 
-    //! in Force, setting the mode is optional when H is nonhermitian.
-    virtual void set_mode(const std::string &mode) { /* do nothing if not defined in a subclass. */
+    //! 在 Force 中，当 H 非厄米时模式设置是可选的。
+    virtual void set_mode(const std::string &mode) { /* 若子类中未定义则不做任何事。 */
     }
 
     //  virtual void force_core(Field&, const Field&);
@@ -91,10 +88,10 @@ template <typename AFIELD> class AForce_F {
     virtual void force_udiv1(AFIELD &, const AFIELD &, const AFIELD &) {}
 
   private:
-    //! initializer.
+    //! 初始化函数。
     virtual void init();
 
-    //! finalizer.
+    //! 收尾函数。
     virtual void tidyup();
 
     //  virtual void mult_generator(AFIELD&) {}

@@ -1,10 +1,7 @@
 /*!
         @file    projection.h
-        @brief
+        @brief   投影到规范群的基类。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef PROJECTION_INCLUDED
@@ -16,13 +13,12 @@
 #include "runtime/factory.h"
 #endif
 
-//! base class for projection operator into gauge group.
+//! 投影到规范群的投影算符基类。
 
 /*!
-  The base class for projection operator into gauge group.
-
- - original version               [07 Apr 2012 H.Matsufuru]
- - typedef of AProjection<Field>  [07 Feb 2023 H.Matsufuru]
+  投影到规范群的投影算符基类。
+- 原始版本                       [07 Apr 2012 H.Matsufuru]
+ - AProjection<Field> 的类型别名  [07 Feb 2023 H.Matsufuru]
  */
 
 typedef AProjection<Field> Projection;

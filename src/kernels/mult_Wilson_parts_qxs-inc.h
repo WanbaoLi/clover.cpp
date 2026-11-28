@@ -1,10 +1,7 @@
 /*!
       @file    mult_Wilson_parts_qxs-inc.h
-      @brief
+      @brief   Wilson 乘法的 QXS 分块实现片段
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef MULT_WILSON_PARTS_QXS_H
@@ -694,7 +691,7 @@ inline void mult_wilson_ypb(svbool_t &pg1, svbool_t &pg2, Vsimd_t *v2, REALTYPE 
 template <typename REALTYPE>
 inline void mult_wilson_ypb(svbool_t &pg1, svbool_t &pg2, REALTYPE *__restrict v2,
                             REALTYPE *__restrict u, REALTYPE *v1, REALTYPE *v1n) {
-    // always v2 != u, but can be v1==v1n
+    // 始终有 v2 != u，但可能出现 v1==v1n
     svbool_t pg = set_predicate();
 
     svreal_t vt10, vt11, vt12, vt13, vt14, vt15;
@@ -1501,5 +1498,5 @@ inline void mult_wilson_aypx_save(REALTYPE *__restrict v2, REALTYPE a, Vsimd_t *
     }
 }
 
-} // namespace
+} // 命名空间
 #endif

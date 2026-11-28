@@ -1,10 +1,7 @@
 /*!
       @file    afopr_Clover_coarse.h
-      @brief
+      @brief  粗格点 Clover 费米子算符类的声明。
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_AFOPR_CLOVER_COARSE_INCLUDED
@@ -49,7 +46,7 @@ template <typename AFIELD> class AFopr_Clover_coarse : public AFopr<AFIELD> {
     int m_num_testvectors;
     int m_ncol;
     int m_Nc, m_Nc2;
-    int m_Nvc, m_Ndf; //!< caution! not color, but just inner dof.
+    int m_Nvc, m_Ndf; //!< 注意！这不是色自由度，而只是内部自由度。
 
     size_t m_coarse_lvol;
 
@@ -57,20 +54,20 @@ template <typename AFIELD> class AFopr_Clover_coarse : public AFopr<AFIELD> {
     AFIELD m_Clov;
     AFIELD m_v1;
 
-    std::string m_repr; //!< gamma matrix representation
+    std::string m_repr; //!< gamma 矩阵表示
 
-    Bridge::VerboseLevel m_vl; //!< verbose level
+    Bridge::VerboseLevel m_vl; //!< 输出详细级别
 
     AFIELD workvec1, workvec2, workvec3;
 
-    std::string m_mode; //!< mult mode
+    std::string m_mode; //!< mult 模式
 
     AFIELD m_v2;
 
-    AFIELD m_T; //!< clover term
+    AFIELD m_T; //!< clover 项
 
-    int do_comm[4];  // switchs of communication (4=Ndim): (0: n, 1: y).
-    int do_comm_any; // switchs of communication (if any): (0: n, 1: y).
+    int do_comm[4];  // 通信开关（4=Ndim）：(0: n, 1: y)。
+    int do_comm_any; // 通信开关（若需要通信）：(0: n, 1: y)。
 
     std::vector<int> m_bdsize;
     using allocator_t = typename AFIELD::template aligned_allocator<char>;
@@ -84,7 +81,7 @@ template <typename AFIELD> class AFopr_Clover_coarse : public AFopr<AFIELD> {
     std::vector<real_t *> work_shifted;
 
   public:
-    //! constructor.
+    //! 构造函数。
     AFopr_Clover_coarse(const Parameters &params) : AFopr<AFIELD>() {
         init();
         set_parameters(params);
@@ -92,35 +89,35 @@ template <typename AFIELD> class AFopr_Clover_coarse : public AFopr<AFIELD> {
 
     AFopr_Clover_coarse() : AFopr<AFIELD>() { init(); }
 
-    //! destructor.
+    //! 析构函数。
     ~AFopr_Clover_coarse() { tidyup(); }
 
-    //! setting parameters by a Parameter object.
+    //! 通过 Parameter 对象设置参数。
     void set_parameters(const Parameters &params);
 
-    //! setting parameters by values.
+    //! 直接以数值设置参数。
     void set_parameters(const int num_testvectors, const std::vector<int> &coarse_lattice);
 
-    //! setting gauge configuration.
+    //! 设置规范场配置。
     void set_config(Field *u);
 
-    //! QXS version requires convert of spinor field.
+    //! QXS 版本需要转换旋量场。
     bool needs_convert() { return true; }
 
-    //! convert of spinor field.
+    //! 旋量场的转换。
     void convert(AFIELD &v, const Field &w);
 
-    //! reverse of spinor field.
+    //! 旋量场的逆向转换。
     void reverse(Field &v, const AFIELD &w);
 
-    //! returns the pointer to gauge configuration.
+    //! 返回规范场配置的指针。
     //  inline Field* get_conf(void){return &m_U.ptr();};
 
-    //! setting mult mode.
+    //! 设置 mult 模式。
     //  void set_mode(std::string mode){ m_mode = mode; }
     void set_mode(std::string mode);
 
-    //! returns mult mode.
+    //! 返回 mult 模式。
     std::string get_mode() const;
 
     void mult(AFIELD &, const AFIELD &);
@@ -134,41 +131,41 @@ template <typename AFIELD> class AFopr_Clover_coarse : public AFopr<AFIELD> {
 
     void generate_coarse_op(AFopr_dd<AFIELD> *fine_afopr, const std::vector<AFIELD> &testvec);
 
-    //! returns inner size parameter.
+    //! 返回内部自由度大小参数。
     int field_nin() { return 2 * m_Nc; }
 
-    //! returns local volume size parameter.
+    //! 返回局域体积大小参数。
     int field_nvol() { return m_Nst; }
 
-    //! returns external size parameter.
+    //! 返回外部自由度大小参数。
     int field_nex() { return 1; }
 
-    //! returns floating operation counts.
+    //! 返回浮点运算次数。
     double flop_count() { return flop_count(m_mode); }
 
-    //! returns floating operation counts for given mode.
+    //! 返回指定模式下的浮点运算次数。
     double flop_count(const std::string mode);
 
-    // for debug
+    // 用于调试
     void dump();
 
   private:
-    //! initial setup.
+    //! 初始化设置。
     void init();
 
-    //! final tidy-up.
+    //! 收尾清理。
     void tidyup();
 
-    //! setup channels for communication.
+    //! 建立通信用通道。
     void setup_channels();
 
-    //! inpose the boundary condition to link variable.
+    //! 对链接变量施加边界条件。
     void set_boundary();
 
-    //! set_csw now assumes Dirac repr.
+    //! set_csw 现在假定为 Dirac 表示。
     void set_csw();
 
-    //! set_csw now assumes Dirac repr.
+    //! set_csw 现在假定为 Dirac 表示。
     void mult_csw(real_t *, real_t *);
 
     void DdagD(AFIELD &, const AFIELD &);
@@ -178,13 +175,13 @@ template <typename AFIELD> class AFopr_Clover_coarse : public AFopr<AFIELD> {
 
     void mult_gm4(AFIELD &, const AFIELD &);
 
-    //! standard D mult.
+    //! 标准的 D mult。
     void mult_D(AFIELD &, const AFIELD &);
 
-    //! D mult using QWS library.
+    //! 使用 QWS 库的 D mult。
     // void mult_D_qws(AFIELD&, const AFIELD&);
 
-    //! D mult using mult_xp, etc.
+    //! 使用 mult_xp 等的 D mult。
     void mult_D_alt(AFIELD &, const AFIELD &);
     void mult_D_alt_keep(AFIELD &, const AFIELD &);
     void mult_D_alt_keep2(AFIELD &, const AFIELD &);

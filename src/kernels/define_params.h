@@ -1,24 +1,21 @@
 /*!
         @file    define_params.h
-        @brief
+        @brief   QXS 分支的编译期参数与预处理开关
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2022-12-16 15:57:38 #$
-        @version $LastChangedRevision: 2422 $
 */
 
 #ifndef DEFINE_PARAMS_INCLUDED
 #define DEFINE_PARAMS_INCLUDED
 
-// QXS is available only for the SU(3) case.
+// QXS 仅适用于 SU(3) 情形。
 #if defined USE_GROUP_SU3
 #include "kernels/define_params_SU3.h"
 #endif
 
-// #define USE_QXSLIB  // now this macro is defined in Makefile
+// #define USE_QXSLIB  // 该宏现由 Makefile 定义
 
-// #define USE_QXSLIB  // comment out if QXS library is not used.
+// #define USE_QXSLIB  // 不使用 QXS 库时注释掉
 
-// #define USE_BENCHMARK  // if BridgeQXS library separately complied
+// #define USE_BENCHMARK  // 单独编译 BridgeQXS 库时使用
 
 #endif

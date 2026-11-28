@@ -1,9 +1,7 @@
 /*!
       @file    mult_Clover_dd_qxs-inc.h
-      @brief
+      @brief   区域分解 Clover 乘法的 QXS 实现
       @author  Hideo Matsufuru (matufuru)
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef MULT_CLOVER_DD_QXS_INCLUDED
@@ -13,7 +11,7 @@
 
 void BridgeQXS::mult_clover_dd_dirac(real_t *v2, real_t *up, real_t *ct, real_t *v1, real_t kappa,
                                      int *bc, int *Nsize, int *block_size, int ieo) {
-    // lattice size in units of SIMD vector
+    // 以 SIMD 向量为单位的格点尺寸
     int Nxv = Nsize[0];
     int Nyv = Nsize[1];
     int Nz = Nsize[2];
@@ -21,14 +19,14 @@ void BridgeQXS::mult_clover_dd_dirac(real_t *v2, real_t *up, real_t *ct, real_t 
     int Nstv = Nxv * Nyv * Nz * Nt;
     int Nst = Nstv * VLEN;
 
-    // size of block in units of SIMD vector
+    // 以 SIMD 向量为单位的块尺寸
     int Bxv = block_size[0];
     int Byv = block_size[1];
     int Bz = block_size[2];
     int Bt = block_size[3];
     int Bsize = Bxv * Byv * Bz * Bt;
 
-    // numbers of blocks
+    // 块的数量
     int NBx = Nsize[0] / block_size[0];
     int NBy = Nsize[1] / block_size[1];
     int NBz = Nsize[2] / block_size[2];
@@ -155,7 +153,7 @@ void BridgeQXS::mult_clover_dd_dirac(real_t *v2, real_t *up, real_t *ct, real_t 
 void BridgeQXS::mult_clover_dd_dirac_chrot(real_t *v2, real_t *up, real_t *ct, real_t *v1,
                                            real_t kappa, int *bc, int *Nsize, int *block_size,
                                            int ieo) {
-    // lattice size in units of SIMD vector
+    // 以 SIMD 向量为单位的格点尺寸
     int Nxv = Nsize[0];
     int Nyv = Nsize[1];
     int Nz = Nsize[2];
@@ -163,14 +161,14 @@ void BridgeQXS::mult_clover_dd_dirac_chrot(real_t *v2, real_t *up, real_t *ct, r
     int Nstv = Nxv * Nyv * Nz * Nt;
     int Nst = Nstv * VLEN;
 
-    // size of block in units of SIMD vector
+    // 以 SIMD 向量为单位的块尺寸
     int Bxv = block_size[0];
     int Byv = block_size[1];
     int Bz = block_size[2];
     int Bt = block_size[3];
     int Bsize = Bxv * Byv * Bz * Bt;
 
-    // numbers of blocks
+    // 块的数量
     int NBx = Nsize[0] / block_size[0];
     int NBy = Nsize[1] / block_size[1];
     int NBz = Nsize[2] / block_size[2];

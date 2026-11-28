@@ -1,15 +1,10 @@
 /*!
         @file    bridge_setup.h
 
-        @brief
+        @brief   Bridge++ 库的初始化与收尾接口
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: kanamori $
-
-        @date    $LastChangedDate:: 2025-05-27 18:31:04 #$
-
-        @version $LastChangedRevision: 2644 $
-*/
+ */
 
 #ifndef BRIDGE_SETUP_INCLUDED
 #define BRIDGE_SETUP_INCLUDED

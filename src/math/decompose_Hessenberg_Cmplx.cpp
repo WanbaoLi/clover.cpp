@@ -1,33 +1,30 @@
 /*!
         @file    decompose_Hessenberg_Cmplx.cpp
 
-        @brief
+        @brief   复数矩阵的 Hessenberg 分解（Householder 变换）
 
         @author  Satoru Ueda  (sueda)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #include "math/decompose_Hessenberg_Cmplx.h"
 
 void Decompose_Hessenberg_Cmplx::set_matrix(const double *mat) {
     // double epsilon = DBL_EPSILON;
 
-    // matrix copy
+    // 复制矩阵
     for (int i = 0; i < size; ++i) {
         m_H[i] = mat[i];
     }
 
-    // Householder trans for r col.
+    // 对第 r 列做 Householder 变换
     for (int r = 0; r < N - 1; ++r) {
-        // sub diagnal part
+        // 次对角部分
         double &alpha_re = m_H[re(r + 1, r)];
         double &alpha_im = m_H[im(r + 1, r)];
 
-        // make Householder vector v and factor tau.
+        // 构造 Householder 向量 v 与因子 tau。
+        // H = I - tau vv^\dag
+        // H^\dag x = (beta, 0, ...)^T
         // H = I - tau vv^\dag
         // H^\dag x = (beta, 0, ...)^T
         // nu = |x| sign(Re(x_1))
@@ -45,7 +42,7 @@ void Decompose_Hessenberg_Cmplx::set_matrix(const double *mat) {
 
         /*
         if (nu < epsilon) {
-          // assertion?
+          // 是否加断言？
         }
         */
 

@@ -1,10 +1,7 @@
 /*!
         @file    projection_Stout_SU3.h
-        @brief
+        @brief   Stout（指数型）投影到 SU(3) 的声明。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef PROJECTION_STOUT_SU3_INCLUDED
@@ -14,16 +11,15 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Stout(exponential)-type projection to SU(Nc=3) gauge group.
+//! Stout（指数型）投影到 SU(Nc=3) 规范群。
 
 /*!
-    Stout(exponential)-type projection to SU(Nc) gauge group.
-    Present implementation applies to SU(3) case only.
-    The SU(3) properties are explicitly used.
-                                    [08 Apr 2012 H.Matsufuru]
-    Add a strict check for Nc, complement to assert.
-                                    [31 May 2021 Y.Namekawa]
- */
+    Stout（指数型）投影到 SU(Nc) 规范群。
+    当前实现仅适用于 SU(3) 情形，并显式利用了 SU(3) 的性质。
+    [08 Apr 2012 H.Matsufuru]
+                                    新增对 Nc 的严格检查，作为 assert 的补充。
+    [31 May 2021 Y.Namekawa]
+                                    */
 
 class Projection_Stout_SU3 : public Projection {
   public:
@@ -43,10 +39,10 @@ class Projection_Stout_SU3 : public Projection {
 
     void get_parameters(Parameters &param) const;
 
-    //! projection U = P[alpha, C, Uorg]
+    //! 投影 U = P[alpha, C, Uorg]
     void project(Field_G &U, const double alpha, const Field_G &C, const Field_G &Uorg);
 
-    //! determination of fields for force calculation
+    //! 为力计算确定场
     void force_recursive(Field_G &Xi, Field_G &iTheta, const double alpha, const Field_G &Sigmap,
                          const Field_G &C, const Field_G &U);
 

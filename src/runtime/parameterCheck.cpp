@@ -1,15 +1,10 @@
 /*!
         @file    parameterCheck.cpp
 
-        @brief
+        @brief   输入参数检查的实现
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #include "runtime/parameterCheck.h"
 

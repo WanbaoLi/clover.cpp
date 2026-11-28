@@ -1,15 +1,10 @@
 /*!
         @file    commonParameters.h
 
-        @brief
+        @brief   公共参数（单例）
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #ifndef COMMONPARAMETERS_INCLUDED
 #define COMMONPARAMETERS_INCLUDED
@@ -26,16 +21,15 @@ using std::string;
 
 #include "io/bridgeIO.h"
 
-//! Common parameter class: provides parameters as singleton.
+//! 公共参数类：以单例方式提供参数。
 
 /*!
-    At present stage, several sets of parameters are explicitly
-    given in the implementation file corresponding to some
-    strings, for convenience of test.
+    目前阶段，为便于测试，实现文件中针对若干字符串
+    直接给出了几组参数。
                                       [28 Dec 2011 H.Matsufuru]
-    (Coding history will be recovered from trac.)
-    epsilon_criterion is implemented. [14 Nov 2012 Y.Namekawa]
-    General value of Nc become available.
+    （编码历史可从 trac 中找回。）
+    已实现 epsilon_criterion。 [14 Nov 2012 Y.Namekawa]
+    Nc 可取一般值。
                                      [07 May 2014 H.Matsufuru]
  */
 
@@ -44,22 +38,22 @@ class CommonParameters {
     static const std::string class_name;
 
   private:
-    //- color, spinor and space-time dimension
+    //- 色、旋量与时空维数
     static int m_Nc;
     static const int m_Nd;
     static const int m_Ndim;
 
     static const double m_epsilon_criterion;
 
-    //- global lattice size
+    //- 全局格点尺寸
     static int m_Lx, m_Ly, m_Lz, m_Lt;
     static long_t m_Lvol;
 
-    //- Number of processors assigined in each direction
+    //- 各方向上分配的进程数
     static int m_NPEx, m_NPEy, m_NPEz, m_NPEt, m_NPE;
     static char m_map_grid[16];
 
-    //- local lattice size
+    //- 局部格点尺寸
     static int m_Nx, m_Ny, m_Nz, m_Nt, m_Nvol;
 
     static bool m_initialized;
@@ -74,14 +68,14 @@ class CommonParameters {
     static Bridge::VerboseLevel m_vlevel;
 
   public:
-    //! initialization (Nc=3 is assumed).
+    //! 初始化（假定 Nc=3）。
     static void init(const std::vector<int> &lattice_size, const std::vector<int> &grid_size);
 
-    //! initialization with a given value of Nc.
+    //! 用给定的 Nc 值初始化。
     static void init(const std::vector<int> &lattice_size, const std::vector<int> &grid_size,
                      const int Nc);
 
-    //! initialization for default verbose level.
+    //! 初始化默认日志级别。
     static void init_Vlevel(Bridge::VerboseLevel vlevel);
 
     static void print_parameters();

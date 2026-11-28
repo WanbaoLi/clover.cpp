@@ -1,14 +1,11 @@
 /*!
         @file    force_F.cpp
 
-        @brief
+        @brief   费米子力基类 Force_F 的实现与显式实例化。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
 
-        @version $LastChangedRevision: 2693 $
 */
 
 #include "force/force_F.h"
@@ -66,7 +63,7 @@ template <> void Force::mult_generator(Field_G &force) {
     */
 }
 
-// default templates for core and core1
+// core 与 core1 的默认模板
 template <> void Force::force_core(Field &force_, const Field &eta) {
     force_udiv(*m_force_tmp, eta);
 
@@ -85,5 +82,5 @@ template <> void Force::force_core1(Field &force_, const Field &zeta, const Fiel
 #pragma omp barrier
 }
 
-// explicit instanciation.
+// 显式实例化。
 template class AForce_F<Field>;

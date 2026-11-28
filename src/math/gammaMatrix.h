@@ -1,15 +1,10 @@
 /*!
         @file    gammaMatrix.h
 
-        @brief
+        @brief   Gamma 矩阵的接口定义
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #ifndef GAMMAMATRIX_INCLUDED
 #define GAMMAMATRIX_INCLUDED
@@ -22,17 +17,15 @@
 // typedef std::complex<double> dcomplex;
 // typedef std::complex<int> icomplex;
 
-//! Gamma Matrix class.
+//! Gamma 矩阵类。
 
 /*!
-    Gamma matrix is defined.
-    This class just defines the action of gamma matrices.
-    Specific form is not given in this class but outside.
+    定义 Gamma 矩阵。
+    本类只规定 gamma 矩阵的作用，具体形式由类外部给出。
                                         [4 Feb 2012 H.Matsufuru]
-    bug fixed:
-    definition of index of a product of two gamma matrices in
-    mult() and mult_i() was wrong, while there had been no problem
-    so far thanks to the property of the gamma matrices.
+    修复 bug：
+    此前 mult() 与 mult_i() 中两个 gamma 矩阵乘积的索引定义有误，
+    因 gamma 矩阵自身的性质，该问题此前未暴露。
                                         [9 May 2012 H.Matsufuru]
  */
 
@@ -50,7 +43,7 @@ class GammaMatrix {
     std::vector<int> m_gmindex;      // b=m_gmindex[a] if \gamma_{ab} \not=0 (SA)
     std::vector<icomplex> m_gmval_i; // \gamma_{ab} in complex<int> (SA)
     std::vector<dcomplex> m_gmvalue; // \gamma_{ab} in complex<double> (SA)
-    std::vector<int> m_gmindex_c;    // =1(0) if m_gmval_i[a] is pure imaginary(real)  (SA)
+    std::vector<int> m_gmindex_c;    // 若 m_gmval_i[a] 为纯虚数（实部为 0）则为 1，否则为 0  (SA)
     std::vector<double> m_gmvalue_r;
     std::vector<double> m_gmvalue_i;
 

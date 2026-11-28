@@ -1,10 +1,7 @@
 /*!
       @file    afopr_Clover.cpp
-      @brief
+      @brief   Clover 费米子算符的 QXS 实现
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #include "operator/afopr_Clover.h"
@@ -14,7 +11,7 @@
 
 #include "kernels/qxs_precision.h"
 
-#define CHIRAL_ROTATION // chiral rotation in clover term
+#define CHIRAL_ROTATION // Clover 项的手征旋转
 
 #include QXS_WILSON_INTRINSICS
 
@@ -29,12 +26,12 @@
 #include "kernels/bridgeQXS_Wilson.h"
 #include "kernels/bridgeQXS_Clover.h"
 
-// template definition
+// 模板定义
 #include "operator/afopr_Clover-tmpl.h"
 
 template <>
 const std::string AFopr_Clover<AField<real_t, QXS>>::class_name =
     "AFopr_Clover<AField<" QXS_PRECISION_NAME ",QXS> >";
 
-// explicit instanciation
+// 显式实例化
 template class AFopr_Clover<AField<real_t, QXS>>;

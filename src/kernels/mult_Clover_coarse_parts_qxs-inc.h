@@ -1,10 +1,7 @@
 /*!
       @file    mult_Clover_coarse_parts_qxs-inc.h
-      @brief
+      @brief   粗格点 Clover 乘法的 QXS 分块实现片段
       @author  Issaku Kanamori (kanamori)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2023-03-20 10:52:44 +0900 (2023年03月20日 (月)) $
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef MULT_CLOVER_COARSE_PARTS_QXS_H
@@ -130,7 +127,7 @@ inline void accum_mult_u_i(real_t *__restrict__ out, const real_t *__restrict__ 
 }
 
 inline void accum_mult_u(real_t *out, const real_t *in, const real_t *u0,
-                         const int ncol) { // simple implementation
+                         const int ncol) { // 简单实现
     const int nh = ncol / 2;
 
     for (int i = 0; i < nh; i++) {
@@ -266,7 +263,7 @@ inline void accum_mult_udag_i(real_t *out, const real_t *in, const real_t *u0, c
 inline void accum_mult_udag_xm_i(svbool_t &pg1, svbool_t &pg2, real_t *__restrict__ out,
                                  real_t *__restrict__ in, real_t *u1, real_t *u2, int i,
                                  const int ncol) {
-    //  u1 and u2 may overlap
+    // u1 与 u2 可能重叠
     const int nh = ncol / 2;
     svbool_t pg = set_predicate();
     svreal_t out_e1r, out_e1i, out_e2r, out_e2i;
@@ -279,7 +276,7 @@ inline void accum_mult_udag_xm_i(svbool_t &pg1, svbool_t &pg2, real_t *__restric
         real_t *uu1 = u1 + VLEN * 4 * j * ncol;
         real_t *uu2 = u2 + VLEN * 4 * j * ncol;
 
-        // shifted gauge field: for ch -*
+        // 移位规范场：对应 ch -*
         svreal_t u_e1r, u_e1i, u_e2r, u_e2i;
         shift_vec_xfw(pg1, pg2, u_e1r, &uu1[VLEN * (4 * i)], &uu2[VLEN * (4 * i)]);
         shift_vec_xfw(pg1, pg2, u_e1i, &uu1[VLEN * (4 * i + 1)], &uu2[VLEN * (4 * i + 1)]);
@@ -306,7 +303,7 @@ inline void accum_mult_udag_xm_i(svbool_t &pg1, svbool_t &pg2, real_t *__restric
         ymax_vec(pg, out_e2i, u_e2r, in_e1i);
         axpy_vec(pg, out_e2i, u_e2i, in_e1r);
 
-        // shifted gauge field: for ch +*
+        // 移位规范场：对应 ch +*
         shift_vec_xfw(pg1, pg2, u_e1r, &uu1[VLEN * (2 * ncol + 4 * i)],
                       &uu2[VLEN * (2 * ncol + 4 * i)]);
         shift_vec_xfw(pg1, pg2, u_e1i, &uu1[VLEN * (2 * ncol + 4 * i + 1)],
@@ -350,7 +347,7 @@ inline void accum_mult_udag_ym_i(svbool_t &pg1, svbool_t &pg2, real_t *__restric
         real_t *uu1 = u1 + VLEN * 4 * j * ncol;
         real_t *uu2 = u2 + VLEN * 4 * j * ncol;
 
-        // shifted gauge field: for ch -*
+        // 移位规范场：对应 ch -*
         svreal_t u_e1r, u_e1i, u_e2r, u_e2i;
         shift_vec_yfw(pg1, pg2, u_e1r, &uu1[VLEN * (4 * i)], &uu2[VLEN * (4 * i)]);
         shift_vec_yfw(pg1, pg2, u_e1i, &uu1[VLEN * (4 * i + 1)], &uu2[VLEN * (4 * i + 1)]);
@@ -377,7 +374,7 @@ inline void accum_mult_udag_ym_i(svbool_t &pg1, svbool_t &pg2, real_t *__restric
         ymax_vec(pg, out_e2i, u_e2r, in_e1i);
         axpy_vec(pg, out_e2i, u_e2i, in_e1r);
 
-        // shifted gauge field: for ch +*
+        // 移位规范场：对应 ch +*
         shift_vec_yfw(pg1, pg2, u_e1r, &uu1[VLEN * (2 * ncol + 4 * i)],
                       &uu2[VLEN * (2 * ncol + 4 * i)]);
         shift_vec_yfw(pg1, pg2, u_e1i, &uu1[VLEN * (2 * ncol + 4 * i + 1)],
@@ -407,14 +404,14 @@ inline void accum_mult_udag_ym_i(svbool_t &pg1, svbool_t &pg2, real_t *__restric
 }
 
 inline void accum_mult_udag(real_t *out, const real_t *in, const real_t *u0, const int ncol) {
-    // c.c. of U(X,i,s;Y,j,t)  = s t U(Y,j,t;X,i,s)
-    // X,Y: coordiante
-    // i,j: label for testvectors
-    // s,t: +-1 for chirality
-    // mult of
+    // U(X,i,s;Y,j,t) 的复共轭 = s t U(Y,j,t;X,i,s)
+    // X,Y：坐标
+    // i,j：测试向量标号
+    // s,t：手征性取 ±1
+    // 乘法：
     //  sum_{j,t} U(X,i,s; X-mu,j,t) f(X-mu,j,t)
     //  = sum_{j,t}  U(X-mu,j,t; X,i,s)^* s t f(X-mu,j,t)
-    //  [^* is complex conjugate]
+    //  [^* 表示复共轭]
 
     const int nh = ncol / 2;
     for (int i = 0; i < nh; ++i) {
@@ -447,7 +444,7 @@ inline void set_mult_udag(real_t *out, const real_t *in, const real_t *u, const 
 
 inline void accum_buf(real_t *__restrict__ out, real_t *__restrict__ in, const int ncol) {
     svbool_t pg = set_predicate();
-    for (int i = 0; i < 2 * ncol; i++) { // 2 for complex
+    for (int i = 0; i < 2 * ncol; i++) { // 复数占 2 个分量
         svreal_t vin, vout;
         load_vec(pg, vin, &in[VLEN * i]);
         load_vec(pg, vout, &out[VLEN * i]);
@@ -459,7 +456,7 @@ inline void accum_buf(real_t *__restrict__ out, real_t *__restrict__ in, const i
 inline void copy_buf(real_t *__restrict__ out, real_t *__restrict__ in, const int ncol) {
     svbool_t pg = set_predicate();
 
-    for (int i = 0; i < VLEN * 2 * ncol; i += VLEN) { // 2 for complex
+    for (int i = 0; i < VLEN * 2 * ncol; i += VLEN) { // 复数占 2 个分量
         svreal_t vinout;
         load_vec(pg, vinout, &in[i]);
         save_vec(pg, &out[i], vinout);
@@ -759,6 +756,6 @@ inline void mult_coarse_tmb(real_t *out, real_t *u, real_t *in, const int ncol) 
     accum_mult_udag(out, in, u, ncol);
 }
 
-} // namespace
+} // 命名空间
 
 #endif

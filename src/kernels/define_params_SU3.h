@@ -1,10 +1,7 @@
 /*!
         @file    define_params_SU3.h
-        @brief
+        @brief   QXS 分支的 SU(3) 色空间参数定义
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_DEFINE_PARAMS_SU3_INCLUDED

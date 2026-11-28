@@ -1,14 +1,11 @@
 /*!
         @file    force_G_Rectangle.h
 
-        @brief
+        @brief   矩形规范作用量的 HMC 力类。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2021-09-08 06:55:16 #$
 
-        @version $LastChangedRevision: 2314 $
 */
 
 #ifndef FORCE_G_RECTANGLE_INCLUDED
@@ -22,15 +19,15 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! HMC force class for rectangular gauge action.
+//! 矩形规范作用量的 HMC 力类。
 
 /*!
-    Gauge action with plaquette and rectangular Wilson loops.
-    Iwasaki, Luscher-Weisz, DBW2 are examples of this type
-    of action.
-                                   [28 Dec 2011 H.Matsufuru]
-    (Coding history will be recovered from trac.)
-    YAML is implemented.           [14 Nov 2012 Y.Namekawa]
+    由 plaquette 与矩形 Wilson 环构成的作用量。
+    Iwasaki、Luscher-Weisz、DBW2 都属于这类作用量。
+    [28 Dec 2011 H.Matsufuru]
+                                   （编码历史将从 trac 恢复。）
+    实现 YAML。
+    [14 Nov 2012 Y.Namekawa]
  */
 
 class Force_G_Rectangle : public Force_G {
@@ -40,7 +37,7 @@ class Force_G_Rectangle : public Force_G {
   private:
     Bridge::VerboseLevel m_vl;
 
-    //- NB. m_U has been defined in force_G.h
+    //- 注意：m_U 已在 force_G.h 中定义
     // Field_G *m_U;
 
     double m_beta;
@@ -64,7 +61,7 @@ class Force_G_Rectangle : public Force_G {
 
     void get_parameters(Parameters &params) const;
 
-    //- NB. set_config has been defined in force_G.h
+    //- 注意：set_config 已在 force_G.h 中定义
     // void set_config(Field *U);
 
     void force_core(Field &);

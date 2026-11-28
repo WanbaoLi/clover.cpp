@@ -1,10 +1,7 @@
 /*!
         @file    smear_APE.cpp
-        @brief
+        @brief   APE 型链接变量涂抹的实现。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #include "gauge/smear_APE.h"
@@ -93,7 +90,7 @@ void Smear_APE::set_parameters(const Parameters &params) {
         m_vl = vout.set_verbose_level(vlevel);
     }
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     double rho1;
 
     int err = 0;

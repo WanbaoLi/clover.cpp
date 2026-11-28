@@ -1,11 +1,8 @@
 /*!
         @file    complexTraits.h
-        @brief
+        @brief   复数类型特性（traits）定义
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2022-12-29 18:56:53 #$
-        @version $LastChangedRevision: 2439 $
-*/
+ */
 
 #ifndef COMPLEX_TRAITS_INCLUDED
 #define COMPLEX_TRAITS_INCLUDED

@@ -1,14 +1,11 @@
 /*!
         @file    tensorProd.h
 
-        @brief
+        @brief   两个费米子场张量积的声明。
 
         @author  Yusuke Namekawa (namekawa)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
 
-        @version $LastChangedRevision: 1928 $
 */
 
 #ifndef TENSORPROD_INCLUDED

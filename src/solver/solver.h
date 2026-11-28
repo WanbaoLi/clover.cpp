@@ -1,14 +1,9 @@
 /*!
         @file    solver.h
 
-        @brief
+        @brief   线性求解器类族的基类
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef SOLVER_INCLUDED
@@ -22,15 +17,15 @@
 #include "runtime/factory.h"
 #endif
 
-//! Base class for linear solver class family.
+//! 线性求解器类族的基类。
 
 /*!
                                [28 Dec 2011 H.Matsufuru]
-    Introduce unique_ptr to avoid memory leaks.
+    引入 unique_ptr，避免内存泄漏。
                                [21 Mar 2015 Y.Namekawa]
-    Add restart.               [22 Feb 2016 Y.Namekawa]
-    Add flop_count.            [ 8 Aug 2016 Y.Namekawa]
-    Add use_init_guess.       [ 7 Jul 2017 Y.Namekawa]
+    增加 restart。              [22 Feb 2016 Y.Namekawa]
+    增加 flop_count。           [ 8 Aug 2016 Y.Namekawa]
+    增加 use_init_guess。       [ 7 Jul 2017 Y.Namekawa]
  */
 
 class Solver {

@@ -1,5 +1,5 @@
-// The MPI subarray layout follows Bridge++'s FieldIO_LIME_Parallel
-// implementation by Tatsumi Aoyama (aoym).
+// MPI 子数组布局沿用 Bridge++ 的 FieldIO_LIME_Parallel
+// 实现（作者 Tatsumi Aoyama (aoym)）。
 
 #include "io/ildg_io.h"
 #include "runtime/communicator_mpi.h"

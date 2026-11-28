@@ -2,15 +2,9 @@
 
         @file    asolver_MG.cpp
 
-        @brief   multigrid solver (QXS version)
+        @brief   多重网格求解器（QXS 版本）
 
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate::  $
-
-        @version $LastChangedRevision: 2499 $
-
  */
 #include "solver/asolver_MG.h"
 
@@ -18,9 +12,9 @@
 #include "runtime/randomNumberManager.h"
 #include "field/afield.h"
 #include "field/afield-inc.h"
-#include "field/aindex_block_lex.h" // matching btw coasre/fine lattices
+#include "field/aindex_block_lex.h" // 粗/细格点的匹配
 
-// clover specific
+// Clover 专用
 #include "operator/afopr_Clover.h"
 #include "operator/afopr_Clover_dd.h"
 #include "operator/afopr_Clover_coarse.h"
@@ -32,15 +26,15 @@
 typedef AField<float, QXS> AField_f;
 typedef AField<double, QXS> AField_d;
 
-// multigrid
+// 多重网格
 using MultiGrid_t = MultiGrid_Clover<AField_f, AField_f>;
 
-// operators
+// 算符
 template <class Field> using FoprD_t = AFopr_Clover<Field>;
 using FoprF_t = AFopr_Clover_dd<AField_f>;
 using FoprCoarse_t = AFopr_Clover_coarse<AField_f>;
 
-// solver types
+// 求解器类型
 using CoarseSolver_t = ASolver_BiCGStab_Cmplx<AField_f>;
 using Smoother_t = ASolver_SAP<AField_f>;
 

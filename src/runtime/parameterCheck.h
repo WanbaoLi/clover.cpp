@@ -1,24 +1,19 @@
 /*!
         @file    parameterCheck.h
 
-        @brief
+        @brief   输入参数检查
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: aoyama $
+ */
 
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
-
-//! checker of input parameters.
+//! 输入参数检查器。
 
 /*!
-    This checker examines if a parameter satisfies the specified
-    condition such as non-zero. The checker returns EXIT_SUCCESS
-    or EXIT_FAILURE, instead of bool in the original Aoyama-san's code.
+    本检查器判断参数是否满足指定条件（例如非零）。
+    与原 Aoyama 先生代码中用 bool 不同，本检查器返回
+    EXIT_SUCCESS 或 EXIT_FAILURE。
                                       [16 Jun 2013 Y.Namekawa]
-*/
+ */
 
 #ifndef PARAMETERCHECK_INCLUDED
 #define PARAMETERCHECK_INCLUDED

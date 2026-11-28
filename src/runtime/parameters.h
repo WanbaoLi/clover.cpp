@@ -1,14 +1,10 @@
 /*!
         @file    parameters.h
 
-        @brief
+        @brief   参数类与结构化参数集的基础定义。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2021-09-08 06:55:16 #$
-
-        @version $LastChangedRevision: 2314 $
  */
 
 #ifndef PARAMETERS_INCLUDED
@@ -29,18 +25,18 @@ using std::map;
 using std::string;
 using std::vector;
 
-//! Class for parameters
+//! 参数类
 
 /*!
-    Base class of Parameters.
-    This class gives general basis of structured parameter sets.
+    Parameters 的基类。
+    本类为结构化参数集提供通用基础。
                                        [17 Jul 2012 H.Matsufuru]
-    fetch is modified to return int, instead of bool in the original
-    Aoyama-san's code.                 [16 Jun 2013 Y.Namekawa]
+    fetch 已改为返回 int，而非青木（Aoyama）先生原始代码中的 bool。
+                                       [16 Jun 2013 Y.Namekawa]
 
-    Renewed to be a parameter container.
+    重构为参数容器。
                                        [25 June 2016 T.Aoyama]
-    Add set_bool                       [26 Dec 2018 Y.Namekawa]
+    增加 set_bool。                    [26 Dec 2018 Y.Namekawa]
  */
 
 class Parameters {
@@ -100,10 +96,10 @@ class Parameters {
 
     bool is_set(const string &key) const;
 
-    // print contents.
+    // 打印内容。
     void print(const string &indent = "") const;
 
-    // obsolete. just for compatibility.
+    // 已废弃，仅用于保持兼容性。
     void Register_double(const string &key, const double defvalue);
     void Register_int(const string &key, const int defvalue);
     void Register_string(const string &key, const string &defvalue);
@@ -114,20 +110,20 @@ class Parameters {
     void Register_Parameters(const string &key, Parameters *const defvalue);
 
   private:
-    // scalar
+    // 标量
     map<string, double> m_map_double;
     map<string, int> m_map_int;
     map<string, string> m_map_string;
-    // array
+    // 数组
     map<string, vector<double>> m_map_double_vector;
     map<string, vector<int>> m_map_int_vector;
     map<string, vector<string>> m_map_string_vector;
-    // map
+    // 映射
     map<string, Parameters> m_map_parameters;
-    // verbose level
+    // 详细级别
     Bridge::VerboseLevel m_vlevel;
 
-    // utility
+    // 工具函数
     double convert_to_double(const string &) const;
     vector<double> convert_to_double(const vector<string> &) const;
 
@@ -138,10 +134,10 @@ class Parameters {
     bool convert_to_bool(int) const;
 
   public:
-    // for debug
+    // 用于调试
     void dump(const string &indent = "") const;
 
-    // utility
+    // 工具函数
     template <typename T> static string to_string(const vector<T> &v) {
         std::stringstream ss;
 

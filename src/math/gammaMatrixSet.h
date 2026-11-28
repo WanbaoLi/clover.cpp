@@ -1,15 +1,10 @@
 /*!
         @file    gammaMatrixSet.h
 
-        @brief
+        @brief   Gamma 矩阵集合的基类
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #ifndef GAMMAMATRIXSET_INCLUDED
 #define GAMMAMATRIXSET_INCLUDED
@@ -23,14 +18,13 @@
 #include "runtime/factory.h"
 #endif
 
-//! Set of Gamma Matrices: basis class.
+//! Gamma 矩阵集合：基类。
 
 /*!
-   This class defines a set of gamma matrices.
-   Present implementation is applicable only to Ndim=4.
-   Just possible specied of gamma matrices are enumerated in
-   this class, and practical form is given in subclass by
-   implementing virtual function init_GM().
+   本类定义一组 gamma 矩阵。
+   当前实现仅适用于 Ndim=4。
+   本类只枚举 gamma 矩阵可能的种类，
+   具体形式由子类实现虚函数 init_GM() 给出。
                                         [4 Feb 2012 H.Matsufuru]
  */
 
@@ -70,14 +64,14 @@ class GammaMatrixSet {
         int Nd = CommonParameters::Nd();
 
         assert(Nd == 4);
-        m_Nspecies = Nd * (Nd + 1) + 1; // must be 21.
+        m_Nspecies = Nd * (Nd + 1) + 1; // 必须为 21。
         m_gm.resize(m_Nspecies);
     }
 
     virtual ~GammaMatrixSet() {}
 
   private:
-    // non-copyable
+    // 禁止拷贝
     GammaMatrixSet(const GammaMatrixSet &);
     GammaMatrixSet &operator=(const GammaMatrixSet &);
 

@@ -1,14 +1,11 @@
 /*!
         @file    staple.h
 
-        @brief
+        @brief   staple 构造的基类。
 
         @author  Yusuke Namekawa (namekawa)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2021-09-08 06:55:16 #$
 
-        @version $LastChangedRevision: 2314 $
 */
 
 #ifndef STAPLE_INCLUDED
@@ -23,10 +20,10 @@
 #include "runtime/factory.h"
 #endif
 
-//! Base class for Staple construction.
+//! staple 构造的基类。
 
 /*!
-    This class defines interface of Staple-type classes.
+    该类定义 Staple 型类的接口。
                                     [24 Jan 2017 Y.Namekawa]
  */
 
@@ -36,33 +33,33 @@ class Staple {
     virtual ~Staple() {}
 
   private:
-    // non-copyable
+    // 不可复制
     Staple(const Staple &);
     Staple &operator=(const Staple &);
 
   public:
-    //! setting parameters.
+    //! 设置参数。
     virtual void set_parameters(const Parameters &params) = 0;
 
-    //! getting parameters.
+    //! 获取参数。
     virtual void get_parameters(Parameters &params) const = 0;
 
-    //! constructs upper staple in mu-nu plane.
+    //! 构造 mu-nu 平面中的上 staple。
     virtual void upper(Field_G &, const Field_G &, const int mu, const int nu) = 0;
 
-    //! constructs lower staple in mu-nu plane.
+    //! 构造 mu-nu 平面中的下 staple。
     virtual void lower(Field_G &, const Field_G &, const int mu, const int nu) = 0;
 
-    //! constructs staple in mu-direction (summing up nu-direction).
+    //! 构造 mu 方向的 staple（对 nu 方向求和）。
     virtual void staple(Field_G &, const Field_G &, const int mu) = 0;
 
-    //! calculates plaquette value.
+    //! 计算 plaquette 值。
     virtual double plaquette(const Field_G &) = 0;
 
-    //! calculates spatial plaquette value.
+    //! 计算空间 plaquette 值。
     virtual double plaq_s(const Field_G &) = 0;
 
-    //! calculates temporal plaquette value.
+    //! 计算时间方向 plaquette 值。
     virtual double plaq_t(const Field_G &) = 0;
 
 #ifdef USE_FACTORY

@@ -1,14 +1,11 @@
 /*!
         @file    shiftField_eo.h
 
-        @brief
+        @brief   奇偶场移位的声明。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
 
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef SHIFTFIELD_EO_INCLUDED
@@ -22,29 +19,21 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Methods to shift the even-odd field.
+//! 奇偶场的移位方法。
 
 /*!
-    This class defines the methods that shift a given Field
-    instance with even-odd site index in specified direction.
-    The field must have half the size of the numbers of sites
-    in a node, and field on even(odd) sites are shifted to
-    a field on odd (even) sites.
-    Thus the method is called with an argument specifying
-    one of them: ieo (0: even<-odd, 1: odd<-even).
-    The forward shift means, e.g. in mu-direction,
-    v(site) = w(site-\hat{mu}), where v is the shifted field
-    (output, the first argument) and w the original field
-    (input, the second argument).
-    At present, there is no implementation for a field which
-    has both the even and odd entries (and should be written).
-    Names of private functions might be still confusing.
-                                   [25 Dec 2011 H.Matsufuru]
-   Largely modified toward ver.2.0.
-   Multi-threading is incorporated if constructed providing
-   Nin.
-                                   [27 Nov 2021 H.Matsufuru]
- */
+    该类定义将具有奇偶格点索引的 Field 实例沿指定方向移位的方法。
+    场的大小必须是节点内格点数的一半；偶（奇）格点上的场被移到奇（偶）格点上的场。
+    因此调用方法时需用参数 ieo 指定方向：0 为 even<-odd，1 为 odd<-even。
+    前向移位指（例如 mu 方向）v(site) = w(site-\hat{mu})，
+    其中 v 为移位后的场（输出，第一个参数），w 为原始场（输入，第二个参数）。
+    目前尚未实现同时包含偶、奇分量的场（这应当补上）。
+    私有函数的命名可能仍不易理解。
+    [25 Dec 2011 H.Matsufuru]
+    面向 ver.2.0 做了较大修改。
+    若构造时提供 Nin，则启用多线程。
+    [27 Nov 2021 H.Matsufuru]
+    */
 
 class ShiftField_eo {
   public:
@@ -62,14 +51,14 @@ class ShiftField_eo {
 
     std::vector<int> m_yzt_eo;
 
-    Field m_wt_x, m_vt_x; //!< comm. buffer in x-direction
-    Field m_wt_y, m_vt_y; //!< comm. buffer in y-direction
-    Field m_wt_z, m_vt_z; //!< comm. buffer in z-direction
-    Field m_wt_t, m_vt_t; //!< comm. buffer in t-direction
+    Field m_wt_x, m_vt_x; //!< x 方向通信缓冲区
+    Field m_wt_y, m_vt_y; //!< y 方向通信缓冲区
+    Field m_wt_z, m_vt_z; //!< z 方向通信缓冲区
+    Field m_wt_t, m_vt_t; //!< t 方向通信缓冲区
 
-    Field m_we, m_wo; //!< working field (even/odd)
-    Field m_ve, m_vo; //!< working field (even/odd)
-    Field m_w1;       //!< working field (lexical)
+    Field m_we, m_wo; //!< 工作场（偶/奇）
+    Field m_ve, m_vo; //!< 工作场（偶/奇）
+    Field m_w1;       //!< 工作场（词典序）
 
   public:
     ShiftField_eo(const int Nin) { init(Nin); }
@@ -77,22 +66,22 @@ class ShiftField_eo {
     ShiftField_eo() { init(); }
 
   private:
-    // non-copyable
+    // 不可复制
     ShiftField_eo(const ShiftField_eo &);
     ShiftField_eo &operator=(const ShiftField_eo &);
 
   public:
-    // forward shift (mu: direction, ieo = 0: even<-odd, 1: odd<-even)
+    // 前向移位（mu：方向；ieo = 0：even<-odd，1：odd<-even）
     void forward_h(Field &, const Field &, const int mu, const int ieo);
 
-    // backward shift (mu: direction, ieo = 0: even<-odd, 1: odd<-even)
+    // 后向移位（mu：方向；ieo = 0：even<-odd，1：odd<-even）
     void backward_h(Field &, const Field &, const int mu, const int ieo);
 
-    // forward shift with boundary condition
+    // 带边界条件的前向移位
     void forward_h(Field &, const Field &, const int boundary_condition, const int mu,
                    const int ieo);
 
-    // backward shift with boundary condition
+    // 带边界条件的后向移位
     void backward_h(Field &, const Field &, const int boundary_condition, const int mu,
                     const int ieo);
 

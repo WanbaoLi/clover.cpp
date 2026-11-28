@@ -1,26 +1,21 @@
 /*!
         @file    bridge_defs.h
 
-        @brief
+        @brief   全局枚举、方向标签等基础定义
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2025-08-20 16:24:03 #$
-
-        @version $LastChangedRevision: 2653 $
-*/
+ */
 
 #ifndef DEFS_INCLUDED
 #define DEFS_INCLUDED
 
 #include <string>
 
-// for debug
+// 调试用
 // #define LOG printf(">>> %s\n", __PRETTY_FUNCTION__)
 #define LOG
 
-// direction label
+// 方向标签
 enum Direction { XDIR = 0, YDIR = 1, ZDIR = 2, TDIR = 3, WDIR = 4 };
 
 enum ForwardBackward {
@@ -32,7 +27,7 @@ namespace Element_type {
 enum type { REAL = 1, COMPLEX = 2 };
 }
 
-// restrict keyword
+// restrict 关键字
 #ifdef __GNUC__
 #define RESTRICT __restrict__
 #else

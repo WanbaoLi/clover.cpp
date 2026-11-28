@@ -1,9 +1,7 @@
 /*!
       @file    bridgeQXS_Clover.h
-      @brief
+      @brief   BridgeQXS Clover 内核的接口声明
       @author  Hideo Matsufuru (matufuru)
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef BRIDGEQXS_CLOVER_INCLUDED
@@ -89,5 +87,5 @@ void mult_clover_dd_dirac_chrot(float *v2, float *up, float *ct, float *v1, floa
                                 int *Nsize, int *block_size, int ieo);
 
 void mult_clover_cswinv_dirac_chrot(float *v2, float *ct, float *v1, int *Nsize);
-} // namespace BridgeQXS
+} // 命名空间 BridgeQXS
 #endif

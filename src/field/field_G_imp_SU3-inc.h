@@ -1,14 +1,11 @@
 /*!
         @file    field_G_imp_SU3-inc.h
 
-        @brief
+        @brief   Field_G 的 SU(3) 专用实现片段。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2024-12-31 19:58:26 #$
 
-        @version $LastChangedRevision: 2624 $
 */
 
 #define NC 3

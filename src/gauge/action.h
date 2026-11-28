@@ -1,14 +1,11 @@
 /*!
         @file    action.h
 
-        @brief
+        @brief   HMC 作用量类族的基类。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
 
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef ACTION_INCLUDED
@@ -23,12 +20,13 @@
 #include "runtime/factory.h"
 #endif
 
-//! Base class of HMC action class family.
+//! HMC 作用量类族的基类。
 
 /*!
-   This class defines interface of Action-type classes.
+   该类定义 Action 型类的接口。
                                    [28 Dec 2011 H.Matsufuru]
-   Factory is introduced.          [21 Mar 2015 Y.Namekawa]
+   引入工厂。
+ [21 Mar 2015 Y.Namekawa]
  */
 
 class Action {
@@ -38,7 +36,7 @@ class Action {
     virtual ~Action() {}
 
   private:
-    // non-copyable
+    // 不可复制
     Action(const Action &);
     Action &operator=(const Action &);
 
@@ -47,16 +45,16 @@ class Action {
 
     virtual void get_parameters(Parameters &param) const = 0;
 
-    //! setting pointer to the gauge configuration.
+    //! 设置指向规范场组态的指针。
     virtual void set_config(Field *U) = 0;
 
-    //! Langevis step.
+    //! Langevin 步。
     virtual double langevin(RandomNumbers *) = 0;
 
-    //! calculate Hamiltonian of this action term.
+    //! 计算该作用量项的哈密顿量。
     virtual double calcH() = 0;
 
-    //! returns force for molcular dynamical update of conjugate momenta.
+    //! 返回用于分子动力学更新共轭动量的力。
     // virtual const Field force() = 0;
     virtual void force(Field &) = 0;
 

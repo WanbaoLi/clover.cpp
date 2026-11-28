@@ -2,7 +2,7 @@
 
 #include "define_vlen.h"
 
-// Internal header for the sources compiled once per QXS precision.
+// 按 QXS 精度分别编译的源文件所用的内部头文件。
 #if QXS_SINGLE_PRECISION
 #define VLEN VLENS
 #define VLENX VLENXS

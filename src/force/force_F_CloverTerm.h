@@ -1,10 +1,7 @@
 /*!
         @file    force_F_CloverTerm.h
-        @brief
+        @brief   Clover 项力的计算。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef FORCE_F_CLOVERTERM_INCLUDED
@@ -18,14 +15,15 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Force calculation for clover term of clover fermion.
+//! Clover 费米子中 clover 项的力计算。
 
 /*!
-    This class calculates contribution clover term to the clover
-    fermion action.
-                                [28 Dec 2011 H.Matsufuru]
-    YAML is implemented.        [14 Nov 2012 Y.Namekawa]
-    Multi-threading applied.    [03 Jan 2026 H.Matsufuru]
+    该类计算 clover 项对 Clover 费米子作用量的贡献。
+    [28 Dec 2011 H.Matsufuru]
+                                实现 YAML。
+    [14 Nov 2012 Y.Namekawa]
+    应用多线程。
+ [03 Jan 2026 H.Matsufuru]
  */
 
 class Force_F_CloverTerm : public Force {
@@ -33,20 +31,20 @@ class Force_F_CloverTerm : public Force {
     static const std::string class_name;
 
   private:
-    int m_Ndim;                  //!< spacetime dimension
-    double m_kappa;              //!< hopping parameter
-    double m_cSW;                //!< clover coefficient
-    std::vector<int> m_boundary; //!< boundary conditions
-    Bridge::VerboseLevel m_vl;   //!< verbose level
+    int m_Ndim;                  //!< 时空维度
+    double m_kappa;              //!< 跃迁参数
+    double m_cSW;                //!< clover 系数
+    std::vector<int> m_boundary; //!< 边界条件
+    Bridge::VerboseLevel m_vl;   //!< 详细输出级别
 
-    std::string m_repr; //!< gamma matrix representation
+    std::string m_repr; //!< gamma 矩阵表示
 
-    Fopr_CloverTerm *m_fopr_csw; //!< fermion operator
+    Fopr_CloverTerm *m_fopr_csw; //!< 费米子算符
 
-    Field_G *m_Cud; //!< for force calculation
+    Field_G *m_Cud; //!< 用于力计算
 
-    ShiftField_lex *m_shift; //!< Field shifter
-    Staple_lex *m_staple;    //!< Staple constructor
+    ShiftField_lex *m_shift; //!< 场移位器
+    Staple_lex *m_staple;    //!< staple 构造器
 
     Field_F *m_eta;
     Field_F *m_zeta;
@@ -68,59 +66,59 @@ class Force_F_CloverTerm : public Force {
     Field_F *m_vt4;
 
   public:
-    //! Constructor
+    //! 构造函数
     DEPRECATED
-    Force_F_CloverTerm() { init("Dirac"); /* default gamma matrix representation */ }
+    Force_F_CloverTerm() { init("Dirac"); /* 默认 gamma 矩阵表示 */ }
 
     DEPRECATED
     Force_F_CloverTerm(const std::string repr) { init(repr); }
 
     Force_F_CloverTerm(const Parameters &params) { init(params); }
 
-    //! Deconstructor
+    //! 析构函数
     ~Force_F_CloverTerm() { tidyup(); }
 
-    //! Setting parameters of clover fermion force.
+    //! 设置 clover 费米子力的参数。
     void set_parameters(const Parameters &params);
 
-    //! Setting parameters with clover fermion parameters.
+    //! 用 Clover 费米子参数设置参数。
     void set_parameters(const double kappa, const double cSW, const std::vector<int> bc);
 
-    //! Getting parameters of clover fermion force.
+    //! 获取 clover 费米子力的参数。
     void get_parameters(Parameters &params) const;
 
-    //! Setting gauge configuration
+    //! 设置规范场组态
     void set_config(Field *U);
 
-    //! Force determination for clover fermion.
-    void force_core(Field &force, const Field &eta); // override default
+    //! 确定 Clover 费米子的力。
+    void force_core(Field &force, const Field &eta); // 覆盖默认实现
 
-    //! For recursive calculation of smeared force.
+    //! 用于涂抹力的递推计算。
     void force_udiv(Field &force, const Field &eta);
 
-    //! For recursive calculation of smeared force.
+    //! 用于涂抹力的递推计算。
     void force_udiv1(Field &force, const Field &zeta, const Field &eta);
 
   private:
-    //! Obsolete initial setup.
+    //! 已过时的初始化。
     void init(const std::string);
 
-    //! Initial setup with parameters.
+    //! 用参数初始化。
     void init(const Parameters &params);
 
-    //! final clean-up.
+    //! 清理收尾。
     void tidyup();
 
-    //! Setting parameters of clover fermion force.
+    //! 设置 clover 费米子力的参数。
     void set_parameters_impl(const Parameters &params);
 
-    //! Setting parameters with clover fermion parameters.
+    //! 用 Clover 费米子参数设置参数。
     void set_parameters_impl(const double kappa, const double cSW, const std::vector<int> bc);
 
-    //! Core implemetation of clover force calculation.
+    //! clover 力计算的核心实现。
     void force_udiv1_impl(Field_G &force, const Field_F &zeta, const Field_F &eta);
 
-    //! Set building components for force calculation.
+    //! 设置力计算的构建组件。
     void set_component();
 
     int index_dir(const int mu, const int nu) { return mu + m_Ndim * nu; }

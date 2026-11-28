@@ -1,14 +1,10 @@
 /*!
         @file    parameters.cpp
 
-        @brief
+        @brief   参数容器的实现：类型转换、取值、查找与打印。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
  */
 
 #include "runtime/parameters.h"
@@ -19,7 +15,7 @@
 const std::string Parameters::class_name = "Parameters";
 
 Parameters::Parameters() : m_vlevel(CommonParameters::Vlevel()) {
-    // default verbosity from common_parameters.
+    // 详细级别默认取自 common_parameters。
 }
 
 void Parameters::set_bool(const string &key, const bool value) {
@@ -50,10 +46,10 @@ void Parameters::set_Parameters(const string &key, const Parameters &value) {
 
 void Parameters::set_VerboseLevel(const Bridge::VerboseLevel value) { m_vlevel = value; }
 
-// floating-point parameter values:
-//   processed by EvalExpr class that accepts
-//   literal values, arithmetic expressions, predefined symbols (e.g. pi).
-//   see Tools/evalexpr.h
+// 浮点参数值：
+//   由 EvalExpr 类处理，接受
+//   字面值、算术表达式和预定义符号（如 pi）。
+//   参见 Tools/evalexpr.h
 //
 
 double Parameters::convert_to_double(const string &value) const { return EvalExpr(value).parse(); }
@@ -66,15 +62,15 @@ vector<double> Parameters::convert_to_double(const vector<string> &value) const 
     return v;
 }
 
-// integer parameter values:
+// 整型参数值：
 //   [-+]{digits}
 //
-// example:
+// 示例：
 //    42
 //    -7
 //    +6
-//   - 99  <- not allowed. sign and digits are not spaced.
-//    3 7  <- not allowed. only one number is accepted.
+//   - 99  <- 不允许：符号与数字之间不能有空格。
+//    3 7  <- 不允许：只接受一个数字。
 //
 
 namespace {
@@ -97,7 +93,7 @@ bool _init = do_init();
 } // namespace
 
 int Parameters::convert_to_int(const string &value) const {
-    // sanity check
+    // 合理性检查
     if (_init && (regexec(&regobj, value.c_str(), 0, NULL, 0) == 0)) {
     } else {
         vout.crucial("%s: warning: irregular integer expression \"%s\".\n", class_name.c_str(),
@@ -116,25 +112,25 @@ vector<int> Parameters::convert_to_int(const vector<string> &value) const {
     return v;
 }
 
-// boolean parameter values:
-//   true  = { "true", "yes", "on", "1", positive integer values }
-//   false = otherwise
+// 布尔参数值：
+//   true  = { "true", "yes", "on", "1", 正整数 }
+//   false = 其他值
 //
 
 bool Parameters::convert_to_bool(const string &value) const {
     if ((value == "true") || (value == "TRUE") || (value == "True") || (value == "yes") ||
-        (value == "YES") || (value == "Yes") || (value == "1") // for backward compatibility
+        (value == "YES") || (value == "Yes") || (value == "1") // 为向后兼容保留
     ) {
         return true;
     } else if ((value == "false") || (value == "FALSE") || (value == "False") || (value == "no") ||
-               (value == "NO") || (value == "No") || (value == "0") // for backward compatibility
+               (value == "NO") || (value == "No") || (value == "0") // 为向后兼容保留
     ) {
         return false;
     } else {
         vout.crucial("%s: warning: unrecognized value for boolean parameter \"%s\".\n",
                      class_name.c_str(), value.c_str());
         exit(EXIT_FAILURE);
-        return false; // never reached
+        return false; // 不会执行到此处
     }
 }
 
@@ -432,7 +428,7 @@ bool Parameters::find_int(const string &key) const {
 }
 
 bool Parameters::find_unsigned_long(const string &key) const {
-    // unsigned long value is stored as a string.
+    // unsigned long 值以字符串形式保存。
     return m_map_string.find(key) != m_map_string.end();
 }
 

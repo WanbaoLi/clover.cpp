@@ -1,24 +1,19 @@
 /*!
         @file    randomNumbers_MT19937.h
 
-        @brief
+        @brief   MT19937 随机数生成器的声明。
 
         @author  Satoru Ueda  (maintained by kanamori)
-                 $LastChangedBy: kanamori $
 
-        @date    $LastChangedDate:: 2022-02-27 21:51:34 #$
-
-        @version $LastChangedRevision: 2352 $
 */
 
 #ifndef RANDOMNUMBERS_MT19937_INCLUDED
 #define RANDOMNUMBERS_MT19937_INCLUDED
 
-//  Random number generator.
-//     MT19937 random number generator.
-//     Original version in C was written by
-//     Takuji Nishimura and Makoto Matsumoto.
-//     See URL http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/MT2002/mt19937ar.html
+//  随机数生成器。
+//     MT19937 随机数生成器。
+//     最初的 C 版本由 Takuji Nishimura 和 Makoto Matsumoto 编写。
+//     参见网址 http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/MT2002/mt19937ar.html
 //
 //                                 25 Dec 2004  H.Matsufuru
 
@@ -64,22 +59,22 @@ class RandomNumbers_MT19937 : public RandomNumbers {
     void nextState() const;
     unsigned long twist(unsigned long u, unsigned long v) const;
 
-    // return [0,0xffffffff]
+    // 返回 [0,0xffffffff]
     unsigned long randInt32() const;
 
-    // return [0,0x7fffffff]
+    // 返回 [0,0x7fffffff]
     long randInt31() const;
 
-    // return [0,1] random number
+    // 返回 [0,1] 区间随机数
     double randDouble1() const;
 
-    // return [0,1) random number
+    // 返回 [0,1) 区间随机数
     double randDouble2() const;
 
-    // return (0,1) random number
+    // 返回 (0,1) 区间随机数
     double randDouble3() const;
 
-    // return [0,1) random number with 53-bit resolution
+    // 返回 53 位分辨率的 [0,1) 区间随机数
     double randRes53() const;
 
     enum { N = 624, M = 397 };

@@ -1,10 +1,7 @@
 /*!
         @file    vsimd_float-inc.h
-        @brief
+        @brief   SIMD 后端的单精度基本类型与操作
         @author  Hideo Matsufuru (matufuru)
-        $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_VSIMD_INCLUDED

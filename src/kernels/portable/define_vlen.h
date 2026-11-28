@@ -1,10 +1,7 @@
 /*!
         @file    define_vlen.h
-        @brief
+        @brief   SIMD 后端的向量长度定义
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-        @version $LastChangedRevision: 2499 $
 */
 
 /*!

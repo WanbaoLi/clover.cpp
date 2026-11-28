@@ -1,14 +1,10 @@
 /*!
         @file    evalexpr.cpp
 
-        @brief
+        @brief   数学表达式求值器的实现。
 
         @author  Tatsumi Aoyama (aoym)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
 */
 
 #include "runtime/evalexpr.h"
@@ -21,7 +17,7 @@
 #define USE_STRDUP
 #endif
 
-// global symbol entries
+// 全局符号条目
 namespace {
 struct _init_function {
     char const *name;
@@ -34,10 +30,10 @@ struct _init_variable {
 };
 } // namespace
 
-// import global symbol definitions
+// 导入全局符号定义
 #include "runtime/evalexpr_global.h"
 
-// register global symbols
+// 注册全局符号
 namespace {
 SymbolTable init_global_symbol() {
     SymbolTable table;
@@ -56,7 +52,7 @@ SymbolTable init_global_symbol() {
 
 SymbolTable EvalExpr::global_symbol_table = init_global_symbol();
 
-// lexer interface for parser
+// 供解析器使用的词法分析器接口
 int yylex(EvalExpr::semantic_type *yylval, EvalExpr &driver) { return driver.next_token(*yylval); }
 
 int EvalExpr::next_token(semantic_type &yylval) {
@@ -67,7 +63,7 @@ int EvalExpr::next_token(semantic_type &yylval) {
 
     int c = *p;
 
-    // skip spaces
+    // 跳过空格
     while ((c == ' ') || (c == '\t')) {
         c = *++p;
         ++m_pos;
@@ -79,7 +75,7 @@ int EvalExpr::next_token(semantic_type &yylval) {
     if (c == '\n')
         return token::EOL;
 
-    // find number [0-9](.[0-9]*)(e[+-]?[0-9]+)
+    // 识别数字 [0-9](.[0-9]*)(e[+-]?[0-9]+)
     if (isdigit(c)) {
         enum { IN_INT, IN_FRAC, IN_EXP, IN_EXP_DIGIT } state = IN_INT;
 
@@ -92,21 +88,21 @@ int EvalExpr::next_token(semantic_type &yylval) {
                 } else if (c == 'e') {
                     state = IN_EXP;
                 } else {
-                    break; // accept
+                    break; // 接受
                 }
             } else if (state == IN_FRAC) {
                 if (isdigit(c)) {
                 } else if (c == 'e') {
                     state = IN_EXP;
                 } else {
-                    break; // accept
+                    break; // 接受
                 }
             } else if ((state == IN_EXP) || (state == IN_EXP_DIGIT)) {
                 if (isdigit(c)) {
                 } else if ((state == IN_EXP) && ((c == '+') || (c == '-'))) {
                     state = IN_EXP_DIGIT;
                 } else {
-                    break; // accept
+                    break; // 接受
                 }
             } else {
                 exit(EXIT_FAILURE);
@@ -133,7 +129,7 @@ int EvalExpr::next_token(semantic_type &yylval) {
         return token::NUMBER;
     }
 
-    // find identifier [a-zA-Z]([.a-zA-Z0-9]*)
+    // 识别标识符 [a-zA-Z]([.a-zA-Z0-9]*)
     if (isalpha(c)) {
         int i;
         for (i = 0; isalnum(p[i]) || p[i] == '.'; ++i) {
@@ -166,7 +162,7 @@ double EvalExpr::parse() {
 
     parser.set_debug_level(m_trace);
 
-    int retv = parser.parse(); // returns 0 if successful.
+    int retv = parser.parse(); // 成功时返回 0。
 
     if (retv == 0) {
         if (m_trace)
@@ -179,7 +175,7 @@ double EvalExpr::parse() {
         vout.crucial("EvalExpr: parse failed.\n");
         exit(EXIT_FAILURE);
 
-        // return double();  // should throw exception or abort.
+        // return double();  // 应抛出异常或中止。
     }
 }
 

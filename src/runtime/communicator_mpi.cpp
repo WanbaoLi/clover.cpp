@@ -1,26 +1,21 @@
 /*!
         @file    communicator_mpi.cpp
 
-        @brief
+        @brief   实现基于 MPI 的通信子类。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate: 2012-11-15 16:42:21 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
-#include <unistd.h> // for usleep
+#include <unistd.h> // 用于 usleep
 #include "runtime/layout.h"
 
-// exception handler for uncaught throw.
+// 未捕获异常的处理函数。
 static std::terminate_handler default_handler = std::set_terminate(Communicator::abort);
 
-// define static members
+// 定义静态成员
 #ifdef ENABLE_MULTI_INSTANCE
-int Communicator_impl::m_Ninstance = 1;   // number of instances
-int Communicator_impl::m_instance_id = 0; // id of present instance
+int Communicator_impl::m_Ninstance = 1;   // 实例数
+int Communicator_impl::m_instance_id = 0; // 当前实例的 id
 #endif
 
 int Communicator_impl::m_global_rank = 0;
@@ -33,7 +28,7 @@ MPI_Comm Communicator_impl::m_comm;
 
 char Communicator_impl::default_grid_map[] = "xyzt";
 
-// class methods
+// 类方法
 int Communicator_impl::init(int *pargc, char ***pargv) {
     LOG;
 
@@ -61,11 +56,11 @@ int Communicator_impl::init(int *pargc, char ***pargv) {
     MPI_Comm_size(MPI_COMM_WORLD, &m_global_size);
     MPI_Comm_rank(MPI_COMM_WORLD, &m_global_rank);
 
-    // grid size and rank equal to global ones for a moment until layout is set.
+    // 在布局设置之前，网格尺寸和 rank 暂时与全局值相同。
     m_grid_size = m_global_size;
     m_grid_rank = m_global_rank;
 
-    //- initialize m_comm, thanks to Aoyama-san.
+    //- 初始化 m_comm，感谢 Aoyama 先生。
     MPI_Comm_dup(MPI_COMM_WORLD, &m_comm);
 
     return EXIT_SUCCESS;
@@ -144,10 +139,10 @@ int Communicator_impl::setup(const std::vector<int> &lattice_size, std::vector<i
 void Communicator_impl::abort() {
     LOG;
     MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);
-    // unreached.
+    // 不会到达。
 }
 
-// information
+// 信息
 bool Communicator_impl::is_primary() { return m_grid_rank == 0; }
 
 int Communicator_impl::self() { return m_grid_rank; }
@@ -164,17 +159,17 @@ int Communicator_impl::world_id() { return m_instance_id; }
 
 #endif
 
-// synchronize
+// 同步
 int Communicator_impl::sync() {
     LOG;
     return MPI_Barrier(m_comm);
 }
 
-// sync w/o (possible) busy wait
+// 不（可能）忙等的同步
 int Communicator_impl::sync_usleep() {
     LOG;
     char dummy = '\0';
-    const int interval = 100000; // 100ms
+    const int interval = 100000; // 100 毫秒
     MPI_Request req;
     MPI_Ibcast(&dummy, 1, MPI_BYTE, 0, m_comm, &req);
 
@@ -197,7 +192,7 @@ int Communicator_impl::sync_global() {
 
 #endif
 
-// data transfer: base cases
+// 数据传输：基类情形
 int Communicator_impl::Base::broadcast(size_t size, void *data, int sender) {
     LOG;
     return MPI_Bcast(data, size, MPI_BYTE, sender, m_comm);
@@ -212,15 +207,15 @@ int Communicator_impl::Base::exchange(size_t size, void *recv_buf, void *send_bu
 
     assert(ipm == 1 || ipm == -1);
 
-    if (Layout::m_grid_dims[idir] == 1) { // no need to transfer
+    if (Layout::m_grid_dims[idir] == 1) { // 无需传输
         memcpy(recv_buf, send_buf, size);
         return EXIT_SUCCESS;
     }
 
-    if (ipm == 1) { // downward shift
+    if (ipm == 1) { // 向下移位
         p_send = Layout::m_ipe_dn[idir];
         p_recv = Layout::m_ipe_up[idir];
-    } else { // upward shift
+    } else { // 向上移位
         p_send = Layout::m_ipe_up[idir];
         p_recv = Layout::m_ipe_dn[idir];
     }
@@ -248,7 +243,7 @@ int Communicator_impl::Base::send_1to1(size_t size, void *recv_buf, void *send_b
             MPI_Recv(recv_buf, size, MPI_BYTE, recv_from, tag, m_comm, &status);
     }
 
-    // sync should be taken outside.
+    // 同步应在外部进行。
 
     return EXIT_SUCCESS;
 }
@@ -260,20 +255,20 @@ int Communicator_impl::Base::reduce(int count, void *recv_buf, void *send_buf, M
                          Layout::m_sub_comm[pattern]);
 }
 
-// data transfer for specific datatypes
+// 特定数据类型的数据传输
 int Communicator_impl::broadcast_string(int count, string &data, int sender) {
     LOG;
     assert(count == 1);
 
     size_t size = 0;
 
-    // broadcast string length.
+    // 广播字符串长度。
     if (Communicator::self() == sender) {
         size = data.size();
     }
     MPI_Bcast((void *)&size, sizeof(size_t), MPI_BYTE, sender, m_comm);
 
-    // allocate buffer. pack data at sender.
+    // 分配缓冲区。在 sender 处打包数据。
     char *buf = new char[size + 1];
     memset(buf, '\0', size + 1);
 
@@ -281,7 +276,7 @@ int Communicator_impl::broadcast_string(int count, string &data, int sender) {
         data.copy(buf, size, 0);
     }
 
-    // do broadcast.
+    // 执行广播。
     int retv = MPI_Bcast((void *)buf, size, MPI_BYTE, sender, m_comm);
 
     if (Communicator::self() != sender) {
@@ -293,10 +288,10 @@ int Communicator_impl::broadcast_string(int count, string &data, int sender) {
     return retv;
 }
 
-// info
+// 信息
 double Communicator_impl::get_time() { return MPI_Wtime(); }
 
-// debug
+// 调试
 int Communicator_impl::status() {
 #ifdef DEBUG
 #ifdef ENABLE_MULTI_INSTANCE

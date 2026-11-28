@@ -1,10 +1,7 @@
 /*!
      @file    vsimd_double-inc.h
-     @brief
+     @brief   SIMD 后端的双精度基本类型与操作
      @author  Hideo Matsufuru (matufuru)
-     $LastChangedBy: matufuru $
-     @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-     @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_VSIMD_INCLUDED
@@ -112,7 +109,7 @@ inline void set_predicate_ym(svbool_t &pg1, svbool_t &pg2) {
     pg1 = svnot_z(pg0, pg2);
 }
 
-// Nitadori-san's implementation
+// Nitadori 的实现
 inline void set1_at(const int i, svbool_t &pg) {
     svbool_t pg0 = svptrue_b64();
     svbool_t pg1 = svwhilelt_b64(0, i);
@@ -122,7 +119,7 @@ inline void set1_at(const int i, svbool_t &pg) {
 }
 
 inline void rot1_R(uint64_t *u, const int len = VLENXD) {
-    uint64_t tmp = u[len - 1]; // tail
+    uint64_t tmp = u[len - 1]; // 末元素
     for (int i = len - 1; i >= 1; i--) {
         u[i] = u[i - 1];
     }
@@ -130,14 +127,14 @@ inline void rot1_R(uint64_t *u, const int len = VLENXD) {
 }
 
 inline void rot1_L(uint64_t *u, const int len = VLENXD) {
-    uint64_t tmp = u[0]; // head
+    uint64_t tmp = u[0]; // 首元素
     for (int i = 0; i < len - 1; ++i) {
         u[i] = u[i + 1];
     }
     u[len - 1] = tmp;
 }
 
-// Nitadori-san's implementation
+// Nitadori 的实现
 inline void set_idx_predicate_xp_eo(svbool_t &pg, svuint64_t &idx, const int ieo) {
     uint64_t u[VLEN];
     for (int i = 0; i < VLEN; ++i) {
@@ -146,14 +143,14 @@ inline void set_idx_predicate_xp_eo(svbool_t &pg, svuint64_t &idx, const int ieo
 
     pg = svpfalse();
     if (0 == ieo) {
-        // L-shift odd rows
+        // 左移奇数行
         for (int i = VLENXD; i < VLEN; i += 2 * VLENXD) {
             set1_at(i, pg);
             rot1_L(u + i, VLENXD);
         }
     }
     if (1 == ieo) {
-        // L-shift env rows
+        // 左移偶数行
         for (int i = 0; i < VLEN; i += 2 * VLENXD) {
             set1_at(i, pg);
             rot1_L(u + i, VLENXD);
@@ -170,14 +167,14 @@ inline void set_idx_predicate_xm_eo(svbool_t &pg, svuint64_t &idx, const int ieo
 
     pg = svpfalse();
     if (0 == ieo) {
-        // R-shift evn rows
+        // 右移偶数行
         for (int i = 0; i < VLEN; i += 2 * VLENXD) {
             set1_at(i + VLENXD - 1, pg); // 3, 11
             rot1_R(u + i, VLENXD);
         }
     }
     if (1 == ieo) {
-        // R-shift odd rows
+        // 右移奇数行
         for (int i = VLENXD; i < VLEN; i += 2 * VLENXD) {
             set1_at(i + VLENXD - 1, pg); // 7, 15
             rot1_R(u + i, VLENXD);
@@ -246,7 +243,7 @@ inline void flip_sign(svbool_t pg, svfloat64_t &v) { v = svneg_f64_m(v, pg, v); 
 inline void flip_sign(svbool_t pg, svfloat64_t &v1, svfloat64_t &v2) {
     v1 = svneg_f64_m(v2, pg, v2);
 }
-} // namespace
+} // 命名空间
 
 #endif // __ARM_FEATURE_SVE
 

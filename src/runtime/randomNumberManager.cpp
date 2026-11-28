@@ -1,14 +1,10 @@
 /*!
         @file    randomNumberManager.cpp
 
-        @brief
+        @brief   随机数管理器的实现。
 
         @author  Tatsumi Aoyama (aoym)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
 */
 
 #include "runtime/randomNumberManager.h"

@@ -1,10 +1,7 @@
 /*!
         @file    afield-inc.h
-        @brief
+        @brief   AField<QXS> 基本运算（copy、axpy、dot）的实现片段。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef QXS_AFIELD_INC_INCLUDED
@@ -386,7 +383,7 @@ template <typename REALTYPE>
 void dotc_and_norm2(typename AField<REALTYPE, QXS>::complex_t &dotc, REALTYPE &v_norm2,
                     REALTYPE &w_norm2, const AField<REALTYPE, QXS> &v,
                     const AField<REALTYPE, QXS> &w) {
-    // returns <v|w>, <v|v>, <w|w>
+    // 返回 <v|w>、<v|v>、<w|w>
     assert(v.nex() == w.nex());
     assert(v.nvol() == w.nvol());
     assert(v.nin() == w.nin());

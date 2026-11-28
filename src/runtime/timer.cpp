@@ -1,15 +1,10 @@
 /*!
         @file    timer.cpp
 
-        @brief
+        @brief   计时器的实现
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #include "runtime/timer.h"
 

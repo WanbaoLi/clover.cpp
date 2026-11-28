@@ -1,9 +1,7 @@
 /*!
-      @file    vsimd_common_double-inc.h
-      @brief
+      @file    vsimd_common_float-inc.h
+      @brief   SIMD 后端的单精度公共操作
       @author  Hideo Matsufuru (matufuru)
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_VSIMD_COMMON_INCLUDED
@@ -202,7 +200,7 @@ inline void set_index_ym(svint_t &svindex_ym) {
     }
 }
 
-// to be discarded
+// 待删除
 template <typename REALTYPE> inline void load_vec(Vsimd_t *vt, REALTYPE *vp, int Nin) {
     for (int in = 0; in < Nin; ++in) {
         for (int k = 0; k < VLEN; ++k) {
@@ -395,7 +393,7 @@ inline void clear_vec(svbool_t pg, Vsimd_t &vt) {
     }
 }
 
-// to be discarded
+// 待删除
 inline void clear_vec(Vsimd_t *vt, int Nin) {
     for (int in = 0; in < Nin; ++in) {
         for (int k = 0; k < VLEN; ++k) {
@@ -404,7 +402,7 @@ inline void clear_vec(Vsimd_t *vt, int Nin) {
     }
 }
 
-// to be discarded
+// 待删除
 template <typename REALTYPE> inline void add_vec(REALTYPE *x, Vsimd_t *vt, int Nin) {
     for (int in = 0; in < Nin; ++in) {
         for (int k = 0; k < VLEN; ++k) {
@@ -413,7 +411,7 @@ template <typename REALTYPE> inline void add_vec(REALTYPE *x, Vsimd_t *vt, int N
     }
 }
 
-// to be discarded
+// 待删除
 inline void add_vec(Vsimd_t *x, Vsimd_t *y, int Nin) {
     for (int in = 0; in < Nin; ++in) {
         for (int k = 0; k < VLEN; ++k) {
@@ -465,7 +463,7 @@ inline void copy_vec(Vsimd_t *x, Vsimd_t *y, int Nin) {
     }
 }
 
-// to be discarded
+// 待删除
 template <typename REALTYPE> inline void set_vec(Vsimd_t *x, REALTYPE a, Vsimd_t *y, int Nin) {
     for (int in = 0; in < Nin; ++in) {
         for (int k = 0; k < VLEN; ++k) {
@@ -481,7 +479,7 @@ template <typename REALTYPE> inline void set_vec(svbool_t pg, Vsimd_t &x, REALTY
     }
 }
 
-// to be discarded
+// 待删除
 template <typename REALTYPE> inline void axpy_vec(Vsimd_t *y, REALTYPE a, Vsimd_t *x, int Nin) {
     for (int in = 0; in < Nin; ++in) {
         for (int k = 0; k < VLEN; ++k) {
@@ -511,7 +509,7 @@ inline void ymax_vec(svbool_t pg, Vsimd_t &y, Vsimd_t &a, Vsimd_t &x) {
     }
 }
 
-// to be discarded
+// 待删除
 template <typename REALTYPE> inline void aypx_vec(REALTYPE a, Vsimd_t *x, Vsimd_t *y, int Nin) {
     for (int in = 0; in < Nin; ++in) {
         for (int k = 0; k < VLEN; ++k) {
@@ -541,7 +539,7 @@ inline void scal_vec(svbool_t pg, Vsimd_t &x, Vsimd_t &a) {
     }
 }
 
-// to be discarded
+// 待删除
 template <typename REALTYPE> inline void scal_vec(Vsimd_t *x, REALTYPE a, int Nin) {
     for (int in = 0; in < Nin; ++in) {
         for (int k = 0; k < VLEN; ++k) {
@@ -568,7 +566,7 @@ template <typename REALTYPE> inline void norm2_vec(REALTYPE &a, Vsimd_t *x, int 
     }
 }
 
-// to be discarded
+// 待删除
 template <typename REALTYPE> inline void reduce_vec(REALTYPE &a, Vsimd_t *x, int Nin) {
     a = REALTYPE(0.0);
     for (int in = 0; in < Nin; ++in) {
@@ -586,7 +584,7 @@ template <typename REALTYPE> inline void reduce_vec(svbool_t pg, REALTYPE &a, Vs
     }
 }
 
-// to be discarded
+// 待删除
 inline void add_norm2_vec(Vsimd_t *y, Vsimd_t *x, int Nin) {
     for (int in = 0; in < Nin; ++in) {
         for (int k = 0; k < VLEN; ++k) {
@@ -602,7 +600,7 @@ inline void add_norm2_vec(svbool_t pg, Vsimd_t &y, Vsimd_t &x) {
     }
 }
 
-// to be discaeded
+// 待删除
 inline void add_dot_vec(Vsimd_t *y, Vsimd_t *x, Vsimd_t *w, int Nin) {
     for (int in = 0; in < Nin; ++in) {
         for (int k = 0; k < VLEN; ++k) {
@@ -618,7 +616,7 @@ inline void add_dot_vec(svbool_t pg, Vsimd_t &y, Vsimd_t &x, Vsimd_t &w) {
     }
 }
 
-// to be discarded
+// 待删除
 inline void sub_dot_vec(Vsimd_t *y, Vsimd_t *x, Vsimd_t *w, int Nin) {
     for (int in = 0; in < Nin; ++in) {
         for (int k = 0; k < VLEN; ++k) {
@@ -963,7 +961,7 @@ inline void set1_at(const int i, svbool_t &pg) {
 }
 
 inline void rot1_R(uint_t *u) {
-    uint_t tmp = u[VLENX - 1]; // tail
+    uint_t tmp = u[VLENX - 1]; // 末元素
     for (int i = VLENX - 1; i >= 1; --i) {
         u[i] = u[i - 1];
     }
@@ -971,7 +969,7 @@ inline void rot1_R(uint_t *u) {
 }
 
 inline void rot1_L(uint_t *u) {
-    uint_t tmp = u[0]; // head
+    uint_t tmp = u[0]; // 首元素
     for (int i = 0; i < VLENX - 1; ++i) {
         u[i] = u[i + 1];
     }
@@ -985,14 +983,14 @@ inline void set_idx_predicate_xp_eo(svbool_t &pg, svuint_t &idx, const int ieo) 
     }
     pg = set_predicate_false();
     if (ieo == 0) {
-        // L-shift odd rows
+        // 左移奇数行
         for (int i = VLENX; i < VLEN; i += 2 * VLENX) {
             set1_at(i, pg);
             rot1_L(u + i);
         }
     }
     if (ieo == 1) {
-        // L-shift env rows
+        // 左移偶数行
         for (int i = 0; i < VLEN; i += 2 * VLENX) {
             set1_at(i, pg);
             rot1_L(u + i);
@@ -1010,14 +1008,14 @@ inline void set_idx_predicate_xm_eo(svbool_t &pg, svuint_t &idx, const int ieo) 
     }
     pg = set_predicate_false();
     if (ieo == 0) {
-        // R-shift evn rows
+        // 右移偶数行
         for (int i = 0; i < VLEN; i += 2 * VLENX) {
             set1_at(i + VLENX - 1, pg); // 3, 11
             rot1_R(u + i);
         }
     }
     if (ieo == 1) {
-        // R-shift odd rows
+        // 右移奇数行
         for (int i = VLENX; i < VLEN; i += 2 * VLENX) {
             set1_at(i + VLENX - 1, pg); // 7, 15
             rot1_R(u + i);
@@ -1056,6 +1054,6 @@ inline void set_idx_predicate_ym(svbool_t &pg1, svuint_t &idx) {
         idx.v[k] = u[k];
     }
 }
-} // namespace
+} // 命名空间
 
 #endif

@@ -1,14 +1,11 @@
 /*!
         @file    staple_lex.cpp
 
-        @brief
+        @brief   词典序规范场的 staple 构造实现。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: kanamori $
 
-        @date    $LastChangedDate:: 2025-05-27 18:31:04 #$
 
-        @version $LastChangedRevision: 2644 $
 */
 
 #include "gauge/staple_lex.h"

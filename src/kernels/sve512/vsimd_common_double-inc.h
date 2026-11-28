@@ -1,9 +1,7 @@
 /*!
-      @file    vsimd_common_double-inc.h
-      @brief
+      @file    vsimd_common_float-inc.h
+      @brief   SIMD 后端的单精度公共操作
       @author  Hideo Matsufuru (matufuru)
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_VSIMD_COMMON_INCLUDED
@@ -220,7 +218,7 @@ inline void sub_dot_vec(Vsimd_t *y, Vsimd_t *x, Vsimd_t *w, int Nin) {
     }
 }
 
-// setup of index for gather load / scatter store
+// gather load / scatter store 的索引设置
 inline void set_index_xp(svint_t &svindex_xp) {
     int_t index[VLEN];
     for (int iy = 0; iy < VLENY; ++iy) {
@@ -672,7 +670,7 @@ inline void shift_vec2_yfw(Vsimd_t *v, REALTYPE *w, REALTYPE *y, int Nin) {
     }
 }
 
-// the following definitions are to be discarded.
+// 以下定义待删除。
 
 template <typename REALTYPE> inline void shift_vec0_bw(REALTYPE *v, REALTYPE *w, int Nin) {
     for (int in = 0; in < Nin; ++in) {
@@ -793,6 +791,6 @@ inline void load_add_gather(svbool_t pg2, svreal_t &vt, REALTYPE *v, svuint_t &i
     v2 = svtbl(v1, index);
     vt = svsel(pg2, v2, vt);
 }
-} // namespace
+} // 命名空间
 
 #endif

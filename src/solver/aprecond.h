@@ -1,9 +1,7 @@
 /*!
       @file    aprecond.h
-      @brief
+      @brief   多重网格预条件器的抽象基类
       @author  Hideo Matsufuru (matufuru)
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef APRECOND_H

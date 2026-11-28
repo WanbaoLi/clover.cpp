@@ -1,10 +1,7 @@
 /*!
         @file    fopr_Wilson_impl_common-inc.h
-        @brief
+        @brief  Wilson 算符实现共用的内联函数定义。
         @author  HIDeo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef FOPR_WILSON_IMPL_COMMON_INC_INCLUDED
@@ -244,6 +241,6 @@ inline void set_sp4_tm_chiral(double *v, double w1r, double w1i, double w2r, dou
     v[0 + ID4] -= w2r;
     v[1 + ID4] -= w2i;
 }
-} // namespace
+} // namespace 结束
 
 #endif

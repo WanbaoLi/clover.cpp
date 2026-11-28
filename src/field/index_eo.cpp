@@ -1,14 +1,11 @@
 /*!
         @file    index_eo.cpp
 
-        @brief
+        @brief   Index_eo 的成员函数实现。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
 
-        @version $LastChangedRevision: 2499 $
 */
 
 #include <assert.h>
@@ -36,13 +33,13 @@ void Index_eo::init() {
         exit(EXIT_FAILURE);
     }
 
-    // grid coordinate
+    // 网格坐标
     const int ipex = Communicator::ipe(0);
     const int ipey = Communicator::ipe(1);
     const int ipez = Communicator::ipe(2);
     const int ipet = Communicator::ipe(3);
 
-    // node even/odd
+    // 节点奇偶性
     m_node_eo = (ipex * m_Nx + ipey * m_Ny + ipez * m_Nz + ipet * m_Nt) % 2;
 
     m_yzt_eo.resize(m_Ny * m_Nz * m_Nt);

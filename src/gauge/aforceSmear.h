@@ -1,10 +1,7 @@
 /*!
         @file    aforceSmear.h
-        @brief
+        @brief   涂抹算符力计算的模板基类。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef AFORCESMEAR_INCLUDED
@@ -19,12 +16,12 @@
 #include "runtime/factory.h"
 #endif
 
-//! Base class for force calculation of smeared operators.
+//! 涂抹算符力计算的基类。
 
 /*!
-   Base class for force calculation of smeared operators.
+   涂抹算符力计算的基类。
                                      [28 Dec 2011 H.Matsufuru]
-   - converted to template base class.
+   - 改为模板基类。
                                      [21 Mar 2023 H.Matsufuru]
  */
 
@@ -35,7 +32,7 @@ template <typename AFIELD> class AForceSmear {
     virtual ~AForceSmear() {}
 
   private:
-    // non-copyable
+    // 不可复制
     AForceSmear(const AForceSmear &);
     AForceSmear &operator=(const AForceSmear &);
 

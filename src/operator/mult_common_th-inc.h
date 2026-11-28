@@ -1,10 +1,7 @@
 /*!
       @file    mult_common_th-inc.h
-      @brief
+      @brief  多线程 mult 共用的内联定义。
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-       @date   $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef MULT_COMMON_TH_INCLUDED
@@ -15,7 +12,7 @@
 #endif
 
 namespace {
-// case (a): tasks are equally assgined to all threads
+// 情况 (a)：任务均分给所有线程
 
 /*
 inline void set_threadtask_mult(int& ith, int& nth, int& is, int& ns,
@@ -29,7 +26,7 @@ inline void set_threadtask_mult(int& ith, int& nth, int& is, int& ns,
 
 }
 */
-// case (b): tasks are almost assigned to slave threads.
+// 情况 (b)：任务主要分配给从线程。
 
 /*
 inline void set_threadtask_mult(int& ith, int& nth, int& is, int& ns,
@@ -51,7 +48,7 @@ inline void set_threadtask_mult(int& ith, int& nth, int& is, int& ns,
 
 }
 */
-// case (c): tasks are assigned only to slave threads.
+// 情况 (c)：任务只分配给从线程。
 
 inline void set_threadtask_mult(int &ith, int &nth, int &is, int &ns, const int size) {
 #ifdef USE_BENCHMARK
@@ -73,6 +70,6 @@ inline void set_threadtask_mult(int &ith, int &nth, int &is, int &ns, const int 
     }
 }
 
-} // namespace
+} // 匿名 namespace 结束
 
 #endif

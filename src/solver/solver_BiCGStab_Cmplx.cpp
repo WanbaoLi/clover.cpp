@@ -1,14 +1,9 @@
 /*!
         @file    solver_BiCGStab_Cmplx.cpp
 
-        @brief
+        @brief   复数 BiCGStab 求解器
 
         @author  Yusuke Namekawa (namekawa)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #include "solver/solver_BiCGStab_Cmplx.h"
@@ -27,7 +22,7 @@ void Solver_BiCGStab_Cmplx::set_parameters(const Parameters &params) {
         m_vl = vout.set_verbose_level(vlevel);
     }
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     int Niter, Nrestart;
     double Stop_cond;
     bool use_init_guess;
@@ -64,13 +59,13 @@ void Solver_BiCGStab_Cmplx::set_parameters(const int Niter, const int Nrestart,
                                            const double Stop_cond) {
     ThreadManager::assert_single_thread(class_name);
 
-    //- print input parameters
+    //- 打印输入参数
     vout.general(m_vl, "%s: input parameters\n", class_name.c_str());
     vout.general(m_vl, "  Niter     = %d\n", Niter);
     vout.general(m_vl, "  Nrestart  = %d\n", Nrestart);
     vout.general(m_vl, "  Stop_cond = %8.2e\n", Stop_cond);
 
-    //- range check
+    //- 范围检查
     int err = 0;
     err += ParameterCheck::non_negative(Niter);
     err += ParameterCheck::non_negative(Nrestart);
@@ -81,7 +76,7 @@ void Solver_BiCGStab_Cmplx::set_parameters(const int Niter, const int Nrestart,
         exit(EXIT_FAILURE);
     }
 
-    //- store values
+    //- 保存数值
     m_Niter = Niter;
     m_Nrestart = Nrestart;
     m_Stop_cond = Stop_cond;
@@ -91,14 +86,14 @@ void Solver_BiCGStab_Cmplx::set_parameters(const int Niter, const int Nrestart,
                                            const double Stop_cond, const bool use_init_guess) {
     ThreadManager::assert_single_thread(class_name);
 
-    //- print input parameters
+    //- 打印输入参数
     vout.general(m_vl, "%s: input parameters\n", class_name.c_str());
     vout.general(m_vl, "  Niter          = %d\n", Niter);
     vout.general(m_vl, "  Nrestart       = %d\n", Nrestart);
     vout.general(m_vl, "  Stop_cond      = %8.2e\n", Stop_cond);
     vout.general(m_vl, "  use_init_guess = %s\n", use_init_guess ? "true" : "false");
 
-    //- range check
+    //- 范围检查
     int err = 0;
     err += ParameterCheck::non_negative(Niter);
     err += ParameterCheck::non_negative(Nrestart);
@@ -109,7 +104,7 @@ void Solver_BiCGStab_Cmplx::set_parameters(const int Niter, const int Nrestart,
         exit(EXIT_FAILURE);
     }
 
-    //- store values
+    //- 保存数值
     m_Niter = Niter;
     m_Nrestart = Nrestart;
     m_Stop_cond = Stop_cond;
@@ -119,13 +114,13 @@ void Solver_BiCGStab_Cmplx::set_parameters(const int Niter, const int Nrestart,
 void Solver_BiCGStab_Cmplx::set_parameters_BiCGStab_series(const double Omega_tolerance) {
     ThreadManager::assert_single_thread(class_name);
 
-    //- print input parameters
+    //- 打印输入参数
     vout.general(m_vl, "  Omega_tolerance = %8.2e\n", Omega_tolerance);
 
-    //- range check
-    // NB. Omega_tolerance == 0.0 is allowed.
+    //- 范围检查
+    // 注：允许 Omega_tolerance == 0.0。
 
-    //- store values
+    //- 保存数值
     m_Omega_tolerance = Omega_tolerance;
 }
 
@@ -134,7 +129,7 @@ void Solver_BiCGStab_Cmplx::set_parameters(const int Niter, const int Nrestart,
                                            const double Omega_tolerance) {
     ThreadManager::assert_single_thread(class_name);
 
-    //- print input parameters
+    //- 打印输入参数
     vout.general(m_vl, "%s: input parameters\n", class_name.c_str());
     vout.general(m_vl, "  Niter          = %d\n", Niter);
     vout.general(m_vl, "  Nrestart       = %d\n", Nrestart);
@@ -142,20 +137,20 @@ void Solver_BiCGStab_Cmplx::set_parameters(const int Niter, const int Nrestart,
     vout.general(m_vl, "  use_init_guess = %s\n", use_init_guess ? "true" : "false");
     vout.general(m_vl, "  Omega_tolerance = %8.2e\n", Omega_tolerance);
 
-    //- range check
+    //- 范围检查
     int err = 0;
     err += ParameterCheck::non_negative(Niter);
     err += ParameterCheck::non_negative(Nrestart);
     err += ParameterCheck::square_non_zero(Stop_cond);
 
-    // NB. Omega_tolerance == 0.0 is allowed.
+    // 注：允许 Omega_tolerance == 0.0。
 
     if (err) {
         vout.crucial(m_vl, "Error at %s: parameter range check failed.\n", class_name.c_str());
         exit(EXIT_FAILURE);
     }
 
-    //- store values
+    //- 保存数值
     m_Niter = Niter;
     m_Nrestart = Nrestart;
     m_Stop_cond = Stop_cond;
@@ -184,7 +179,7 @@ bool Solver_BiCGStab_Cmplx::try_solve(Field &xq, const Field &b, int &Nconv, dou
 
     bool is_converged = false;
     int Nconv2 = 0;
-    double diff2 = 1.0; // superficial initialization
+    double diff2 = 1.0; // 表面初始化
     double rr;
 
     int Nconv_unit = 1;
@@ -192,7 +187,7 @@ bool Solver_BiCGStab_Cmplx::try_solve(Field &xq, const Field &b, int &Nconv, dou
     //   Nconv_unit = 2;
     // }
 
-    // The source remains live until the final true residual, including for solve(b, b).
+    // 源向量一直保留到最终真实残差计算，solve(b, b) 也不例外。
     const bool use_output = &xq != &b && b.field_element_type() == Element_type::COMPLEX &&
                             xq.field_element_type() == Element_type::COMPLEX &&
                             xq.check_size(b.nin(), b.nvol(), b.nex());
@@ -219,7 +214,7 @@ bool Solver_BiCGStab_Cmplx::try_solve(Field &xq, const Field &b, int &Nconv, dou
             vout.detailed(m_vl, "    iter: %8d  %22.15e\n", Nconv2, rr / bnorm2);
         }
 
-        //- calculate true residual
+        //- 计算真实残差
         m_fopr->mult(m_t, x);
         axpy(m_t, -1.0, b);
         diff2 = m_t.norm2();
@@ -235,7 +230,7 @@ bool Solver_BiCGStab_Cmplx::try_solve(Field &xq, const Field &b, int &Nconv, dou
 
             break;
         } else {
-            //- restart with new approximate solution
+            //- 用新的近似解重启
             solve_init(x, b, rr);
 
             vout.detailed(m_vl, "%s: restarted.\n", class_name.c_str());
@@ -323,7 +318,7 @@ void Solver_BiCGStab_Cmplx::solve_step(Field &x, double &rr) {
     const dcomplex aden = dotc(m_rh, m_v); // aden = rh * v;
     const dcomplex alpha = rho / aden;
 
-    // r is no longer needed after this point. Hold s = r - alpha v in its storage.
+    // 此后不再需要 r，用其存储保存 s = r - alpha v。
     axpy(m_r, -alpha, m_v);
 #pragma omp barrier
     m_fopr->mult(m_t, m_r);
@@ -335,7 +330,7 @@ void Solver_BiCGStab_Cmplx::solve_step(Field &x, double &rr) {
 
     const double s_norm2 = m_r.norm2();
 
-    //- a prescription to improve stability of BiCGStab
+    //- 提高 BiCGStab 稳定性的方案
     const double abs_rho = abs(omega_numer) / sqrt(omega_denom * s_norm2);
     if (abs_rho < m_Omega_tolerance) {
         omega *= m_Omega_tolerance / abs_rho;
@@ -361,8 +356,8 @@ void Solver_BiCGStab_Cmplx::solve_step(Field &x, double &rr) {
 double Solver_BiCGStab_Cmplx::flop_count() {
     const int NPE = CommonParameters::NPE();
 
-    //- NB1 Nin = 2 * Nc * Nd, Nex = 1  for field_F
-    //- NB2 Nvol = CommonParameters::Nvol()/2 for eo
+    //- 注1：field_F 时 Nin = 2 * Nc * Nd，Nex = 1
+    //- 注2：eo 时 Nvol = CommonParameters::Nvol()/2
     const int Nin = m_r.nin();
     const int Nvol = m_r.nvol();
     const int Nex = m_r.nex();

@@ -1,10 +1,7 @@
 /*!
         @file    afield_dd-inc.h
-        @brief
+        @brief   按块的双精度运算（dotc 与 norm2）实现片段。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_AFIELD_DD_INC_INCLUDED

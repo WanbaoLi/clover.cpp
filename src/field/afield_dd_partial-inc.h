@@ -1,5 +1,5 @@
-// Per-site block algebra for SAP blocks that split a QXS register.
-// The full-pack kernels remain available when both block lengths are aligned.
+// 针对拆分 QXS 寄存器的 SAP 块，实现按格点的块代数。
+// 当两个块长度都满足对齐时，仍可使用整包内核。
 template <typename INDEX> bool partial_xy_block(const INDEX &index) {
     return index.block_size(0) % VLENX || index.block_size(1) % VLENY;
 }
@@ -12,7 +12,7 @@ void for_partial_blocks(const INDEX &index, const ACTION &action) {
         action(block);
 }
 
-// The offset of an imaginary part is one vector beyond its real part.
+// 虚部的偏移在实部之后一个向量处。
 template <typename INDEX, typename AFIELD, typename ACTION>
 void for_block_components(const INDEX &index, const AFIELD &field, int block,
                           const ACTION &action) {

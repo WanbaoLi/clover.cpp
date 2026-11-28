@@ -1,14 +1,9 @@
 /*!
         @file    fopr_CloverTerm_impl.cpp
 
-        @brief
+        @brief  Clover 项的具体实现。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2025-09-02 15:10:15 #$
-
-        @version $LastChangedRevision: 2654 $
 */
 
 #include "operator/fopr_CloverTerm.h"

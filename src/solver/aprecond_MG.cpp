@@ -1,18 +1,11 @@
-// Time-stamp: <2021-03-24 16:14:58 kanamori>
 
 /*!
 
-        @file    $Id: apreccond_MG.cpp #$
+        @file    aprecond_MG.cpp
 
-        @brief   multi grid peconditionor with afield (QXS version)
+        @brief   基于 AField 的多重网格预条件器（QXS 版本）
 
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate::  $
-
-        @version $LastChangedRevision: 2499 $
-
  */
 
 #include "field/afield.h"
@@ -22,11 +15,8 @@
 
 /*!
       @file    apreccond_MG-tmpl.h
-      @brief   multi grid peconditionor with afield
+      @brief   基于 AField 的多重网格预条件器（模板版本）
       @author  KANAMORI Issaku (kanamori)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate::  $
-      @version $LastChangedRevision: 2499 $
  */
 
 #include <cassert>
@@ -51,12 +41,12 @@ template <typename FineField> inline void add(FineField &v, const FineField &w) 
 }
 #endif
 
-static inline int get_flop_restrict_site(int ncol) // ncol=2*nvec; spin proj + mult
+static inline int get_flop_restrict_site(int ncol) // ncol=2*nvec；自旋投影 + 乘法
 {
     return ncol * (2 * 6 + 8 * 12);
 }
 
-static inline int get_flop_prolong_site(int ncol) // ncol=2*nvec; spin proj + mult
+static inline int get_flop_prolong_site(int ncol) // ncol=2*nvec；自旋投影 + 乘法
 {
     return ncol * (2 * 6 + 8 * 12);
 }
@@ -65,7 +55,7 @@ template <typename INDEX, typename FineField>
 void convert(const INDEX &, FineField &w, const INDEX &, const FineField &v) {
     copy(w, v);
 }
-} // namespace
+} // 命名空间
 
 template <typename FineField, typename WorkingField>
 void APrecond_MG<FineField, WorkingField>::init() {
@@ -116,7 +106,7 @@ void APrecond_MG<FineField, WorkingField>::mult(FineField &v, const FineField &w
     Timer timer;
     Timer timer_each;
     timer.start();
-    //  want to solve |v> =Dinv |w>
+    // 求解 |v> = Dinv |w>
 
 #pragma omp master
     {
@@ -127,7 +117,7 @@ void APrecond_MG<FineField, WorkingField>::mult(FineField &v, const FineField &w
     timer_each.reset();
     timer_each.start();
     double time0 = 0.0;
-    // use the normalized source
+    // 使用归一化后的源
     double norm2_in = norm2(w);
     double scale_in = sqrt(norm2_in);
     copy(v, w);
@@ -137,40 +127,40 @@ void APrecond_MG<FineField, WorkingField>::mult(FineField &v, const FineField &w
     double time_double = time1 - time0;
     time0 = time1;
 
-    // float <- double on fine lattice assuming lexical indexing
+    // 在细格点上按词典序索引做 double -> float 转换
     timer_each.start();
     AIndex_lex<real_t0, IMPL> index_d;
-    AIndex_lex<real_t, IMPL2> index_f;      // assumes float
-    convert(index_f, m_fine_w, index_d, v); // if AFILED==WorkingField, calls the local version
+    AIndex_lex<real_t, IMPL2> index_f;      // 假定为 float
+    convert(index_f, m_fine_w, index_d, v); // 若 AFIELD==WorkingField，则调用本地版本
     timer_each.stop();
     time1 = timer_each.elapsed_sec();
     double time_d2f = time1 - time0;
     time0 = time1;
 
-    // single precision part
+    // 单精度部分
     //  timer_each.start();
     mult_single(m_fine_v, m_fine_w);
     //  timer_each.stop();
     //  time1=timer_each.elapsed_sec();
     //  double time_mult_single=time1-time0; time0=time1;// measured in mult_sinle
 
-    // double <- float
+    // double <- float 转换
     timer_each.start();
-    convert(index_d, v, index_f, m_fine_v); // if AFILED==WorkingField, calls the local version
+    convert(index_d, v, index_f, m_fine_v); // 若 AFIELD==WorkingField，则调用本地版本
     timer_each.stop();
     time1 = timer_each.elapsed_sec();
     double time_f2d = time1 - time0;
     time0 = time1;
 
     timer_each.start();
-    v.scal(scale_in); // recover the normalization
+    v.scal(scale_in); // 恢复归一化因子
     timer_each.stop();
     time1 = timer_each.elapsed_sec();
     time_double += (time1 - time0);
     time0 = time1;
 
 #pragma omp master
-    { // flop counting
+    { // 浮点运算计数
         const size_t Lvol = CommonParameters::Lvol();
         const double flop_other_double = 4 * 24 * static_cast<double>(Lvol);
         m_accum_flop_double += flop_other_double;
@@ -194,23 +184,23 @@ void APrecond_MG<FineField, WorkingField>::mult(FineField &v, const FineField &w
 
 template <typename FineField, typename WorkingField>
 void APrecond_MG<FineField, WorkingField>::mult_single(WorkingField &v, const WorkingField &w) {
-    //  want to solve |v> =Dinv |w>
-    //  float [pre]
-    //     guess: |v> = |w>
+    // 求解 |v> = Dinv |w>
+    //  float [预条件]
+    // 初始猜测：|v> = |w>
     //            |r> = |w> - D|v>  = |v> -D|v>
-    //  one more time
+    // 再来一次
     //
     //
-    //  float: coarse
+    // float：粗格点
     //            |ww> = Dinv[coarse]|r>
     //            |v> := |v> + |ww>
-    //  float: calc res.
+    // float：计算残差
     //            |r> = |w> - D|v>
-    //  float: smoother
+    // float：平滑器
     //            |ww> = Dinv[smoother]|rr>
     //            |v> := |v> + |ww>
 
-    // initial barrier --- no need as m_afoprF has a barrier
+    // 初始屏障 --- m_afoprF 已有屏障，无需再加
     // #pragma omp barrier
 
     Timer timer;
@@ -227,7 +217,7 @@ void APrecond_MG<FineField, WorkingField>::mult_single(WorkingField &v, const Wo
     double time_residual = time1 - time0;
     time0 = time1;
 
-    // restriction: corase vector <- fine vector
+    // 限制：粗向量 <- 细向量
     timer.start();
     m_multigrid->make_coarse_vector(m_coarse_v, m_fine_r);
 #pragma omp barrier
@@ -236,7 +226,7 @@ void APrecond_MG<FineField, WorkingField>::mult_single(WorkingField &v, const Wo
     double time_restriction = time1 - time0;
     time0 = time1;
 
-    // coarse solver: coarse_w = (Dinv) coarse_v
+    // 粗格点求解：coarse_w = (Dinv) coarse_v
     timer.start();
     int coarse_nconv = -1;
     real_t coarse_diff = -1.0;
@@ -251,7 +241,7 @@ void APrecond_MG<FineField, WorkingField>::mult_single(WorkingField &v, const Wo
     //  vout.general("  time for coarse solver = %e sec\n",
     //               time_coarse_solver);
 
-    // prolong the solution to the fine grid
+    // 将解延拓到细格点
     // coarse_w => fine_tmp
     timer.start();
     m_multigrid->make_fine_vector(m_fine_tmp, m_coarse_w);
@@ -260,7 +250,7 @@ void APrecond_MG<FineField, WorkingField>::mult_single(WorkingField &v, const Wo
     double time_prolongation = time1 - time0;
     time0 = time1;
 
-    // update solution and calculate residual vector
+    // 更新解并计算残差向量
     // -|v> := |w> - D |v>
     timer.start();
     sub(v, m_fine_tmp);
@@ -277,9 +267,9 @@ void APrecond_MG<FineField, WorkingField>::mult_single(WorkingField &v, const Wo
     time_residual += (time1 - time0);
     time0 = time1;
 
-    // call smoother
-    // |tmp> = Dinv[fine] |v>    smoother
-    // |w> = |w> + |tmp>         update solution
+    // 调用平滑器
+    // |tmp> = Dinv[fine] |v>    平滑器
+    // |w> = |w> + |tmp>         更新解
     timer.start();
 #pragma omp barrier
 
@@ -294,7 +284,7 @@ void APrecond_MG<FineField, WorkingField>::mult_single(WorkingField &v, const Wo
     double time_smoother = time1 - time0;
     time0 = time1;
 
-    // update the solution
+    // 更新解
     timer.start();
     sub(v, m_fine_tmp);
 #ifdef DEBUG
@@ -419,7 +409,7 @@ void APrecond_MG<FineField, WorkingField>::report_timer() {
                  flop_prolong / m_time_prolongation * 1.0e-9);
 }
 
-// explicit instanciation.
+// 显式实例化
 
 template <>
 const std::string APrecond_MG<AField<double, QXS>, AField<float, QXS>>::class_name =

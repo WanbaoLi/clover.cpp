@@ -1,10 +1,7 @@
 /*!
       @file    mult_common_th-inc.h
-      @brief
+      @brief   QXS 内核的线程任务划分辅助函数
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_MULT_COMMON_TH_INCLUDED
@@ -17,7 +14,7 @@
 #endif
 
 namespace {
-// case (a): tasks are equally assgined to all threads
+// 情形 (a)：任务平均分配给所有线程
 
 inline void set_threadtask(int &ith, int &nth, int &is, int &ns, const int size) {
     nth = ThreadManager::get_num_threads();
@@ -27,7 +24,7 @@ inline void set_threadtask(int &ith, int &nth, int &is, int &ns, const int size)
     ns = size * (ith + 1) / nth;
 }
 
-// case (b): tasks are almost assigned to slave threads.
+// 情形 (b)：任务几乎全部分配给从线程。
 
 /*
 inline void set_threadtask(int& ith, int& nth, int& is, int& ns,
@@ -49,7 +46,7 @@ inline void set_threadtask(int& ith, int& nth, int& is, int& ns,
 
 }
 */
-// case (c): tasks are assigned only to slave threads.
+// 情形 (c)：任务只分配给从线程。
 
 /*
 inline void set_threadtask(int& ith, int& nth, int& is, int& ns,
@@ -106,6 +103,6 @@ inline void set_threadtask_without_master(int &ith, int &nth, int &is, int &ns, 
     }
 }
 
-} // namespace
+} // 命名空间
 
 #endif

@@ -1,17 +1,14 @@
 /*!
         @file    field_F_imp_SU3-inc.h
 
-        @brief
+        @brief   Field_F 的 SU(3)、Nd=4 专用实现片段。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2024-12-31 19:58:26 #$
 
-        @version $LastChangedRevision: 2624 $
 */
 
-// This implementation only applies to SU(3) group and Nd=4 case.
+// 本实现仅适用于 SU(3) 群且 Nd=4 的情形。
 #define NC 3
 #define NC2 6
 #define NDF 18

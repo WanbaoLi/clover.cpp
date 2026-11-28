@@ -1,10 +1,7 @@
 /*!
       @file    index_block_lex.h
-      @brief
+      @brief   块化词典序格点索引（QXS 版）。
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_AINDEX_BLOCK_LEX_INCLUDED
@@ -19,13 +16,12 @@
 #include "kernels/define_params.h"
 #include "field/aindex_block_lex_base.h"
 
-//! Blocked site index.
+//! 块化格点索引。
 
 /*!
-  This class defines lexicographycal site index for alternative
-  code set: QXS version.
-                                       [10 Mar 2021 H.Matsufuru]
-*/
+  该类为替代代码集（QXS 版）定义块化词典序格点索引。
+  [10 Mar 2021 H.Matsufuru]
+                                       */
 template <typename REALTYPE> class AIndex_block_lex<REALTYPE, QXS> {
   private:
     int m_coarse_lattice[4];
@@ -37,7 +33,7 @@ template <typename REALTYPE> class AIndex_block_lex<REALTYPE, QXS> {
     int m_block_nvol;
 
   public:
-    AIndex_block_lex() { /* do nothing */ }
+    AIndex_block_lex() { /* 不做任何事 */ }
 
     AIndex_block_lex(const std::vector<int> &coarse_lattice) {
         std::vector<int> fine_lattice(4);
@@ -96,7 +92,7 @@ template <typename REALTYPE> class AIndex_block_lex<REALTYPE, QXS> {
             m_fine_nvol *= m_fine_lattice[mu];
             m_block_nvol *= m_block_size[mu];
         }
-        // sanity check
+        // 合法性检查
         {
             int vlen = 1;
             if (sizeof(REALTYPE) == 4) {

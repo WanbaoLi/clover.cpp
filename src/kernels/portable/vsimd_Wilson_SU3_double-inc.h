@@ -1,9 +1,7 @@
 /*!
-      @file    vsimd_Wilson_SU3_double-inc.h
-      @brief
+      @file    vsimd_Wilson_SU3_float-inc.h
+      @brief   SIMD 后端的 SU(3) Wilson 单精度内核
       @author  Hideo Matsufuru (matufuru)
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_VSIMD_WILSON_SU3_INCLUDED
@@ -52,7 +50,7 @@ inline void load_udag(svbool_t pg, svreal_t &u0, svreal_t &u1, svreal_t &u2, svr
     load_vec_gather(pg, u5, &u[VLEN * 5], index);
 }
 
-// to be discarded
+// 待删除
 inline void mult_uv(Vsimd_t *x, Vsimd_t *u, Vsimd_t *w, int Nc) {
     for (int k = 0; k < VLEN; ++k) {
         x[0].v[k] = u[0].v[k] * w[0].v[k] - u[1].v[k] * w[1].v[k] + u[6].v[k] * w[2].v[k] -
@@ -73,7 +71,7 @@ inline void mult_uv(svbool_t pg, svreal_t &yr, svreal_t &yi, svreal_t u0, svreal
     }
 }
 
-// to be discarded
+// 待删除
 inline void mult_udagv(Vsimd_t *x, Vsimd_t *u, Vsimd_t *w, int Nc) {
     for (int k = 0; k < VLEN; ++k) {
         x[0].v[k] = u[0].v[k] * w[0].v[k] + u[1].v[k] * w[1].v[k] + u[2].v[k] * w[2].v[k] +
@@ -685,6 +683,6 @@ template <typename REALTYPE> inline void mult_gm5_dirac_vec(svbool_t pg, REALTYP
         v[k + VLEN * (ID2 + 1)] = -w[k + VLEN * (ID4 + 1)];
     }
 }
-} // namespace
+} // 命名空间
 
 #endif

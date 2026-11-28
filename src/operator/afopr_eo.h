@@ -1,14 +1,9 @@
 /*!
         @file    afopr_eo.h
 
-        @brief
+        @brief  奇偶预条件费米子算符基类 AFopr_eo 的声明。
 
         @author  Satoru Ueda  (sueda)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2022-03-07 17:24:38 #$
-
-        @version $LastChangedRevision: 2359 $
 */
 
 #ifndef AFOPR_EO_INCLUDED
@@ -16,19 +11,17 @@
 
 #include "operator/afopr.h"
 
-//! Base class of fermion operator family.
+//! 费米子算符族的基类。
 
 /*!
-    In Bridge-OF, the fermion operator implies an operator which
-    transforms a field to other field, irrespective of physical
-    formulation.
-    This class defines the interface of the fermion operators.
-    At present, void functions mult(v,w) and mult_dag(v,w) is
-    not purely virtual, because some of subclass have not
-    implemented them yet.
+    在 Bridge-OF 中，费米子算符指把场变换为另一个场的算符，
+    与具体物理形式无关。
+    本类定义费米子算符的接口。
+    目前，mult(v,w) 与 mult_dag(v,w) 这两个返回 void 的函数
+    并非纯虚函数，因为有些子类尚未实现。
                           [20 Dec 2011  H.Matsufuru]
-    unique_ptr is introduced to avoid memory leaks
-                          [21 Mar 2015 Y.Namekawa]
+    引入 unique_ptr 以避免内存泄漏。
+                          [21 Mar 2015  Y.Namekawa]
 */
 
 template <typename AFIELD> class AFopr_eo : public AFopr<AFIELD> {
@@ -38,26 +31,26 @@ template <typename AFIELD> class AFopr_eo : public AFopr<AFIELD> {
   public:
     virtual ~AFopr_eo() {}
 
-    // methods for even odd fermion operator
+    // 奇偶费米子算符相关方法
     virtual void preProp(AFIELD &, AFIELD &, const AFIELD &) = 0;
     virtual void postProp(AFIELD &, const AFIELD &, const AFIELD &) = 0;
 
-    //! setting pointer to the gauge configuration.
+    //! 设置规范场配置的指针。
     virtual void set_config(Field *) = 0;
 
-    //! \brief multiplies fermion operator to a given field (2nd argument)
-    //   and set the resultant field to the 1st argument.
+    //! \brief 将费米子算符作用于给定场（第二个参数）
+    //   并把结果场存入第一个参数。
     virtual void mult(AFIELD &, const AFIELD &) {}
 
-    //! hermitian conjugate of mult(Field&, const Field&).
+    //! mult(Field&, const Field&) 的厄米共轭。
     virtual void mult_dag(AFIELD &, const AFIELD &) {}
 
     virtual void mult(AFIELD &, const AFIELD &, const std::string) {}
 
     virtual void mult_dag(AFIELD &, const AFIELD &, const std::string) {}
 
-    //! \brief setting the mode of multiplication if necessary.
-    //!  Default implementation here is just to avoid irrelevant call.
+    //! \brief 必要时设置乘法模式。
+    //!  这里的默认实现仅用于避免无关调用。
     virtual void set_mode(const std::string mode) {
         vout.general("AFopr_eo: set_mode not implemented.\n");
     }
@@ -67,13 +60,13 @@ template <typename AFIELD> class AFopr_eo : public AFopr<AFIELD> {
         return std::string();
     }
 
-    //! returns the volume for which the fermion operator is defined.
+    //! 返回费米子算符定义所在的体积。
     virtual int field_nvol() = 0;
 
-    //! returns the on-site d.o.f. for which the fermion operator is defined.
+    //! 返回费米子算符定义处的格点内自由度。
     virtual int field_nin() = 0;
 
-    //! returns the external d.o.f. for which the fermion operator is defined.
+    //! 返回费米子算符定义处的外部自由度。
     virtual int field_nex() = 0;
 };
 #endif

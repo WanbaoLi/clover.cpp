@@ -19,64 +19,64 @@ template <typename AFIELD> class ASolver_BiCGStab : public ASolver<AFIELD> {
     using InitialGuess = typename ASolver<AFIELD>::InitialGuess;
 
   private:
-    AFopr<AFIELD> *m_fopr; //!< fermion operator.
+    AFopr<AFIELD> *m_fopr; //!< 费米子算符。
 
-    int m_Niter;        //!< maximum iteration number.
-    real_t m_Stop_cond; //!< stopping criterion (squared).
+    int m_Niter;        //!< 最大迭代次数。
+    real_t m_Stop_cond; //!< 停止判据（平方）。
 
-    real_t m_Omega_tolerance; //!< tolerance for the stability
+    real_t m_Omega_tolerance; //!< 稳定性容差
 
-    real_t m_ecrit; //!< to avoid too small denominator denominator.
+    real_t m_ecrit; //!< 避免分母过小。
 
-    //! Matsufuru added: new AField_dev implementation
+    //! Matsufuru 添加：新的 AField_dev 实现
     AFIELD m_x, m_r, m_p, m_s, m_rh, m_v, m_t;
     //  real_t  m_rho_prev, m_alpha_prev, m_omega_prev;
 
   protected:
-    //! to remember convergence iteration to provide flop count.
+    //! 记录收敛时的迭代次数，用于计算浮点运算次数。
     int m_nconv;
 
-    //! to remember convergence iteration to provide flop count.
+    //! 记录收敛时的迭代次数，用于计算浮点运算次数。
     int m_init_mult;
 
-    //! mode switch for initial guess
+    //! 初始猜测模式开关
     InitialGuess m_initial_mode;
 
-    //! calling constructor without fermion operator is forbidden.
+    //! 禁止调用不带费米子算符的构造函数。
     ASolver_BiCGStab() {}
 
   public:
-    //! constructor.
+    //! 构造函数。
     ASolver_BiCGStab(AFopr<AFIELD> *fopr) : m_Niter(0), m_Stop_cond(0.0L) {
         m_fopr = fopr;
         this->init();
     }
 
-    //! destructor.
+    //! 析构函数。
     ~ASolver_BiCGStab() { this->tidyup(); }
 
-    //! setting parameters by a Parameter object.
+    //! 通过 Parameter 对象设置参数。
     void set_parameters(const Parameters &params);
 
-    //! setting parameters.
+    //! 设置参数。
     void set_parameters(const int Niter, const real_t Stop_cond);
 
-    //! setting parameters.
+    //! 设置参数。
     void set_parameters(const int Niter, const real_t Stop_cond, const InitialGuess init_mode);
 
-    //! setting the initial guess mode
+    //! 设置初始猜测模式
     void set_init_mode(const InitialGuess init_guess) { m_initial_mode = init_guess; }
 
-    //! setting BiCGStab specific parameters.
+    //! 设置 BiCGStab 专用参数。
     void set_parameters_BiCGStab_series(const real_t Omega_tolerance);
 
-    //! solver main.
+    //! 求解主流程。
     void solve(AFIELD &xq, const AFIELD &b, int &nconv, real_t &diff);
 
-    //! returns the pointer to the fermion operator.
+    //! 返回费米子算符指针。
     AFopr<AFIELD> *get_fopr() { return m_fopr; }
 
-    //! returns the floating point operation count.
+    //! 返回浮点运算次数。
     double flop_count();
 
   protected:

@@ -1,30 +1,25 @@
 /*!
         @file    bridge_complex.h
 
-        @brief
+        @brief   复数类型的选择与复数运算函数封装
 
         @author  Satoru Ueda  (sueda)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
-*/
+ */
 
 #ifndef BRIDGE_COMPLEX_INCLUDED
 #define BRIDGE_COMPLEX_INCLUDED
 
-//- chose the complex type
+//- 选择复数类型
 // std::complex (c++) -> USE_STD_COMPLEX
 // _Complex (C99)     -> USE_C99_COMPLEX
 //
-// When you make original complex class, you have to implement such functions:
-// cmplx(T real, T imag), return your complex type, real + i imag,
-// real(complex& z), imag(complex& z), return real(imaginary) part of the complex number z.
-// abs(complex& z), return absolute value |z|,
-// norm(complex& z), return squared norm |z|^2,
-// arg(complex& z), return phase angle of the complex number z,
-// conj(complex& z), return complex conjugate of the complex number z.
+// 自定义复数类时，必须实现下列函数：
+// cmplx(T real, T imag)：返回自定义复数类型，值为 real + i*imag；
+// real(complex& z)、imag(complex& z)：返回复数 z 的实部（虚部）；
+// abs(complex& z)：返回绝对值 |z|；
+// norm(complex& z)：返回范数的平方 |z|^2；
+// arg(complex& z)：返回复数 z 的相位角；
+// conj(complex& z)：返回复数 z 的复共轭。
 
 #if defined USE_STD_COMPLEX
 // std::complex

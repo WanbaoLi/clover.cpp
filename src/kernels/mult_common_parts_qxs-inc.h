@@ -1,10 +1,7 @@
 /*!
       @file    mult_common_parts_qxs-inc.h
-      @brief
+      @brief   QXS 内核共用的复数与 SIMD 辅助函数
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef MULT_COMMON_PATRS_QXS_H
@@ -141,6 +138,6 @@ inline void load_udag(svbool_t pg1, svuint_t idx1, svreal_t &u0, svreal_t &u1, s
     shift_vec(pg1, idx1, u4, &ux[VLEN * 4], &un[VLEN * 4]);
     shift_vec(pg1, idx1, u5, &ux[VLEN * 5], &un[VLEN * 5]);
 }
-} // namespace
+} // 命名空间
 
 #endif

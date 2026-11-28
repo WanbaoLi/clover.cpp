@@ -1,10 +1,7 @@
 /*!
-        @file    afopr_SAP_MINRES.cpp
-        @brief   MINRES solver inside a SAP solver (QXS version)
+        @file    asolver_SAP_MINRES.cpp
+        @brief   SAP 求解器内的 MINRES 求解器（QXS 版本）
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate::  $
-        @version $LastChangedRevision: 2499 $
  */
 
 #include "solver/asolver_SAP_MINRES.h"

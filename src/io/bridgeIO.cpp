@@ -1,14 +1,9 @@
 /*!
         @file    bridgeIO.cpp
 
-        @brief
+        @brief   BridgeIO 的实现：并行环境下可控制日志级别的输出
 
         @author  Satoru Ueda (maintained by I.Kanamori)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2026-01-05 17:32:57 #$
-
-        @version $LastChangedRevision: 2680 $
  */
 
 #include "io/bridgeIO.h"
@@ -17,8 +12,8 @@
 
 int Bridge::BridgeIO::m_indent_level = 0;
 
-// verbose output for c style
-// default verbose level, node 0
+// C 风格日志输出
+// 默认日志级别，进程 0
 
 namespace Bridge {
 const std::string BridgeIO::class_name = "BridgeIO";
@@ -44,14 +39,14 @@ BridgeIO::BridgeIO(const std::string &filename, int node, std::ios_base::openmod
 BridgeIO::~BridgeIO() { tidyup_(); }
 
 void BridgeIO::init(const std::string &filename) {
-    // open in all ranks, the default output rank is 0
+    // 所有进程都打开，默认输出进程为 0
     int this_node = Communicator::self();
     init(filename, this_node, std::ios::out);
-    m_node_write = 0; // force the default output rank to 0
+    m_node_write = 0; // 强制默认输出进程为 0
 }
 
 void BridgeIO::init(const std::string &filename, int node) {
-    // open in specified rank, the default output rank is the same
+    // 在指定进程中打开，默认输出进程与之一致
     init(filename, node, std::ios::out);
 }
 
@@ -168,7 +163,7 @@ VerboseLevel BridgeIO::set_verbose_level(const std::string &str) {
     if ((str == "NULL") || (str == "null"))
         return CommonParameters::Vlevel();
 
-    // safe default
+    // 安全的默认值
     return Bridge::GENERAL;
 }
 
@@ -259,7 +254,7 @@ void BridgeIO::paranoiac(const char *format, ...) {
     }
 }
 
-// input verbose level, node 0
+// 指定日志级别，进程 0
 void BridgeIO::crucial(VerboseLevel vl, const char *format, ...) {
     if (vl < Bridge::CRUCIAL)
         return;
@@ -318,7 +313,7 @@ void BridgeIO::paranoiac(VerboseLevel vl, const char *format, ...) {
     }
 }
 
-// input verbose level, input node
+// 指定日志级别与进程
 void BridgeIO::crucial(VerboseLevel vl, int node, const char *format, ...) {
     if (vl < Bridge::CRUCIAL)
         return;
@@ -336,8 +331,8 @@ void BridgeIO::crucial(VerboseLevel vl, int node, const char *format, ...) {
         } else {
 #ifdef DEBUG
             if (!isOpen()) {
-                // if the output is stdout, it is always open
-                // and m_node_rank != node can be by intention
+                // 若输出为 stdout，则始终处于打开状态
+                // 且 m_node_rank != node 可能是刻意设置
                 fprintf(stderr,
                         "BridgeIO::curical: the stream is open for rank %d but specified %d\n",
                         m_node_write, node);
@@ -425,8 +420,8 @@ bool BridgeIO::isOpen() { return os_ && *os_; }
 
 void BridgeIO::increase_indent() {
     int ith = ThreadManager::get_thread_id();
-    // synchronization with omp barrier is omitted
-    // as m_indent_level is used only in the master thread
+    // 省略与 omp barrier 的同步
+    // 因为 m_indent_level 只在主线程中使用
     if (ith == 0) {
         ++m_indent_level;
     }
@@ -435,8 +430,8 @@ void BridgeIO::increase_indent() {
 
 void BridgeIO::decrease_indent() {
     int ith = ThreadManager::get_thread_id();
-    // synchronization with omp barrier is omitted
-    // as m_indent_level is used only in the master thread
+    // 省略与 omp barrier 的同步
+    // 因为 m_indent_level 只在主线程中使用
     if (ith == 0) {
         --m_indent_level;
     }
@@ -445,8 +440,8 @@ void BridgeIO::decrease_indent() {
 
 void BridgeIO::set_indent(const int level) {
     int ith = ThreadManager::get_thread_id();
-    // synchronization with omp barrier is omitted
-    // as m_indent_level is used only in the master thread
+    // 省略与 omp barrier 的同步
+    // 因为 m_indent_level 只在主线程中使用
     if (ith == 0) {
         m_indent_level = level;
     }

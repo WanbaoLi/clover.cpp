@@ -1,15 +1,10 @@
 /*!
         @file    commonParameters.cpp
 
-        @brief
+        @brief   公共参数的实现
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2021-03-19 16:02:19 #$
-
-        @version $LastChangedRevision: 2195 $
-*/
+ */
 
 #include "runtime/commonParameters.h"
 
@@ -18,7 +13,7 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-// The following setup of NC was changed [18 Mar 2021]
+// 以下 NC 的设置已修改 [18 Mar 2021]
 #ifdef USE_GROUP_SU3
 #define NC 3
 #else
@@ -31,9 +26,9 @@ using Bridge::vout;
 #endif
 #endif
 
-// initialize static parameters
-// color, spinor and space-time dimension
-int CommonParameters::m_Nc = NC; // `const' removed. [07 May 2014]
+// 初始化静态参数
+// 色、旋量与时空维数
+int CommonParameters::m_Nc = NC; // 去掉了 const 限定。 [07 May 2014]
 const int CommonParameters::m_Nd = 4;
 const int CommonParameters::m_Ndim = 4;
 
@@ -52,7 +47,7 @@ int CommonParameters::m_NPEz = 0;
 int CommonParameters::m_NPEt = 0;
 int CommonParameters::m_NPE = 0;
 
-// note: obsolete. moved to MPI/Communicator_impl.
+// 注：已废弃，移至 MPI/Communicator_impl。
 char CommonParameters::m_map_grid[] = "xyzt";
 
 int CommonParameters::m_Nx = 0;

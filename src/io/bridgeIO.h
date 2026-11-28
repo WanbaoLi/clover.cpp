@@ -1,14 +1,9 @@
 /*!
         @file    bridgeIO.h
 
-        @brief
+        @brief   并行环境下可控制日志级别的输出
 
         @author  Satoru Ueda (maintained by I.Kanamori)
-                 $LastChangedBy: kanamori $
-
-        @date    $LastChangedDate:: 2025-05-27 18:31:04 #$
-
-        @version $LastChangedRevision: 2644 $
  */
 
 #ifndef BRIDGEIO_INCLUDED
@@ -21,22 +16,22 @@
 #include <cstdarg>
 #include "runtime/communicator.h"
 
-//! BridgeIO for output under parallel environment with verbose level control.
+//! BridgeIO：并行环境下可控制日志级别的输出。
 
 /**
-   BridgeIO provides output under parallel environment with verbose level control.
-   There are 4 verbose levels as follows from strong to weak:
+   BridgeIO 在并行环境下提供可控制日志级别的输出。
+   日志级别由强到弱共 4 级：
 
     CRUCIAL,
     GENERAL,
     DETAILED,
     PARANOIAC
 
-   Multi-threaded.  [3 Mar 2015 Y.Namekawa]
+   支持多线程。  [3 Mar 2015 Y.Namekawa]
 
-   * Can specify the node and only the specified node open the file.
-   * removed ildg_os_
-   * thread safe indentation
+   * 可指定进程，只有指定的进程打开文件。
+   * 移除了 ildg_os_
+   * 缩进线程安全
        [22 April 2025 I.Kanamori]
 */
 
@@ -48,38 +43,38 @@ class BridgeIO {
     static const std::string class_name;
 
   public:
-    // Constructor
+    // 构造函数
     BridgeIO(const std::string &filename = "stdout");
     BridgeIO(const std::string &filename, int node);
     BridgeIO(const std::string &filename, int node, std::ios_base::openmode mode);
 
     virtual ~BridgeIO();
 
-    // set output to file or stream
+    // 设置输出到文件或流
     void init(const std::string &filename);
     void init(const std::string &filename, int node);
     void init(const std::string &filename, int node, std::ios_base::openmode mode);
 
-    void init(const std::ostream &os);           // for a safe sprintf
-    void init(const std::ostream &os, int node); // for a safe sprintf
+    void init(const std::ostream &os);           // 用于安全的 sprintf
+    void init(const std::ostream &os, int node); // 用于安全的 sprintf
 
-    // pop out current output stream
+    // 弹出当前输出流
     void unset();
 
-    // verbose output for c style
-    // default verbose level, node 0
+    // C 风格日志输出
+    // 默认日志级别，进程 0
     void crucial(const char *format, ...);
     void general(const char *format, ...);
     void detailed(const char *format, ...);
     void paranoiac(const char *format, ...);
 
-    // input verbose level, node 0
+    // 指定日志级别，进程 0
     void crucial(VerboseLevel vl, const char *format, ...);
     void general(VerboseLevel vl, const char *format, ...);
     void detailed(VerboseLevel vl, const char *format, ...);
     void paranoiac(VerboseLevel vl, const char *format, ...);
 
-    // input verbose level, input node
+    // 指定日志级别与进程
     void crucial(VerboseLevel vl, int node, const char *format, ...);
     void general(VerboseLevel vl, int node, const char *format, ...);
     void detailed(VerboseLevel vl, int node, const char *format, ...);
@@ -106,40 +101,40 @@ class BridgeIO {
     //    std::ostream& getILDGStream();
     // #endif
 
-    // convert between VerboseLevel and string expression
+    // VerboseLevel 与字符串表示之间的转换
     static VerboseLevel set_verbose_level(const std::string &str);
     static std::string get_verbose_level(const VerboseLevel vl);
 
   private:
-    // Hide copy constructor and assignment.
+    // 禁用拷贝构造与赋值。
     BridgeIO(const BridgeIO &);
     BridgeIO &operator=(const BridgeIO &);
 
-    // main method for verbose output for c style
+    // C 风格日志输出的主方法
     inline void print(VerboseLevel level, VerboseLevel write_level, int node, const char *format,
                       va_list &arg);
 
-    // internal methods
+    // 内部方法
     void push_();
     void rewind_();
     void tidyup_();
 
   private:
-    // current output target
+    // 当前输出目标
     std::ostream *os_;
 
-    // previous output targets
+    // 先前的输出目标
     // std::stack<std::ostream *> stack_;
 
-    // workarea
+    // 工作缓冲区
     char buff_[1024];
 
     static int m_indent_level;
 
-    // current output information
+    // 当前输出信息
     int m_node_write;
 
-    // previous information
+    // 先前的信息
     struct os_info {
         std::ostream *os;
         int node_write;

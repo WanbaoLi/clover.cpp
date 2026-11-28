@@ -1,9 +1,7 @@
 /*!
       @file    mult_Wilson_parts_qxs_org-inc.h
-      @brief
+      @brief  Wilson 算符 mult 各分量运算的原始 QXS 实现。
       @author  Hideo Matsufuru (matufuru)
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef MULT_WILSON_PARTS_QXS_H

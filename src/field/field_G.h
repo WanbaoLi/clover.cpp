@@ -1,14 +1,11 @@
 /*!
         @file    field_G.h
 
-        @brief
+        @brief   SU(N) 规范场的声明。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2022-12-30 20:02:17 #$
 
-        @version $LastChangedRevision: 2442 $
 */
 
 #ifndef FIELD_G_INCLUDED
@@ -20,24 +17,23 @@
 #include "math/mat_SU_N.h"
 using namespace SU_N;
 
-//! SU(N) gauge field.
+//! SU(N) 规范场。
 
 /*!
-    This class defines SU(N) gauge field, which is used such as
-    gauge configuration.
-    Original version of this class was written by J.Noaki.
-    H.Matsufuru added several functions and modified intefaces
-    of several functionality.
-                                     [28 Dec 2011 H.Matsufuru]
-    (Coding history will be recovered from trac.)
-    reunit is added.                 [26 May 2014 Y.Namekawa]
-    unique_ptr is introduced to avoid memory leaks
-                                     [21 Mar 2015 Y.Namekawa]
- */
+    该类定义 SU(N) 规范场，用作规范场组态等。
+    本类的原始版本由 J.Noaki 编写。
+    H.Matsufuru 增加了若干函数，并修改了部分功能的接口。
+    [28 Dec 2011 H.Matsufuru]
+    （编码历史将从 trac 恢复。）
+                                     新增 reunit。
+    [26 May 2014 Y.Namekawa]
+    引入 unique_ptr 以避免内存泄漏。
+    [21 Mar 2015 Y.Namekawa]
+                                     */
 class Field_G : public Field {
   private:
-    int m_Nc;  // number of color elements
-    int m_Ndf; // number of components as real values
+    int m_Nc;  // 色分量数
+    int m_Ndf; // 以实值计的分量数
 
   public:
     explicit Field_G(const int Nvol = CommonParameters::Nvol(), const int Nex = 1)
@@ -49,26 +45,26 @@ class Field_G : public Field {
 
     Field_G clone() const { return Field_G(nvol(), nex()); }
 
-    // conversion from Field type
+    // 从 Field 类型转换
 
     Field_G(const Field &x) : Field(x), m_Nc(CommonParameters::Nc()), m_Ndf(x.nin()) {
         assert(m_Ndf == 2 * m_Nc * m_Nc);
         check();
     }
 
-    // assignment
+    // 赋值
     // Field_G& operator=(const double a) { field = a; return *this; }
     Field_G &operator=(const Field_G &v) {
         copy(*this, v);
         return *this;
     }
 
-    // resize field
+    // 调整场的大小
     void reset(const int Nvol, const int Nex) { Field::reset(m_Ndf, Nvol, Nex); }
 
     int nc() const { return m_Nc; }
 
-    // accessors
+    // 访问器
     double cmp_r(const int cc, const int site, const int mn = 0) const {
         return field[myindex(2 * cc, site, mn)];
     }
@@ -153,11 +149,11 @@ class Field_G : public Field {
     void reunit();
 
   private:
-    //! check of assumptions for performance implementation.
+    //! 检查性能实现所依赖的假设。
     void check();
 };
 
-// function style
+// 函数形式
 
 void mult_Field_Gnn(Field_G &W, const int ex, const Field_G &U1, const int ex1, const Field_G &U2,
                     const int ex2);

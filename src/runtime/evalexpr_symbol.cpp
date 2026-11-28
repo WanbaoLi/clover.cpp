@@ -1,14 +1,10 @@
 /*!
         @file    evalexpr_symbol.cpp
 
-        @brief
+        @brief   表达式符号表的实现。
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
 */
 
 #include "runtime/evalexpr_symbol.h"

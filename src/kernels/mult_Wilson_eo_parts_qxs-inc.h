@@ -1,10 +1,7 @@
 /*!
       @file    mult_Wilson_eo_parts_qxs-inc.h
-      @brief
+      @brief   奇偶 Wilson 乘法的 QXS 分块实现片段
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef MULT_WILSON_EO_PARTS_QXS_H
@@ -702,6 +699,6 @@ inline void mult_wilson_eo_xmb(svbool_t &pg1, svbool_t &pg2, svbool_t &pg3, REAL
         set_sp4_xm(pg, v2, wt1r, wt1i, wt2r, wt2i, ic);
     }
 }
-} // namespace
+} // 命名空间
 
 #endif

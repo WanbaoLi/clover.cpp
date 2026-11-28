@@ -1,14 +1,9 @@
 /*!
         @file    fopr_Clover_eo.cpp
 
-        @brief
+        @brief  奇偶预条件 Clover 费米子算符的实现。
 
         @author  Satoru Ueda (maintained by h.Matsufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #include "operator/fopr_Clover_eo.h"
@@ -36,7 +31,7 @@ void Fopr_Clover_eo::init(const Parameters &params) {
     if (!params.fetch_string("gamma_matrix_type", repr)) {
         m_repr = repr;
     } else {
-        m_repr = "Dirac"; // default
+        m_repr = "Dirac"; // 默认
     }
     if ((m_repr != "Dirac") && (m_repr != "Chiral")) {
         vout.crucial("Error in %s: irrelevant mult mode = %s\n", class_name.c_str(),
@@ -115,7 +110,7 @@ void Fopr_Clover_eo::set_parameters(const Parameters &params) {
     }
 #pragma omp barrier
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     double kappa, cSW;
     std::vector<int> bc;
 
@@ -131,7 +126,7 @@ void Fopr_Clover_eo::set_parameters(const Parameters &params) {
 
     set_parameters(kappa, cSW, bc);
 
-    //- propagate parameters to components
+    //- 把参数传给各组件
     if (!m_is_initial_step) {
         m_fopr_w->set_parameters(params);
         m_fopr_csw->set_parameters(params);
@@ -305,8 +300,8 @@ void Fopr_Clover_eo::Ddag(Field &v, const Field &w) {
 }
 
 void Fopr_Clover_eo::Meo(Field &v, const Field &f, const int ieo) {
-    // ieo=0: even <-- odd
-    // ieo=1: odd  <-- even
+    // ieo=0：偶 <-- 奇
+    // ieo=1：奇 <-- 偶
 
     m_fopr_w->Meo(m_v1, f, ieo);
     m_fopr_csw->mult_csw_inv(v, m_v1, ieo);
@@ -325,22 +320,22 @@ void Fopr_Clover_eo::mult_isigma(Field_F &w, const Field_F &f, const int mu, con
 }
 
 double Fopr_Clover_eo::flop_count() {
-    // Counting of floating point operations in giga unit.
-    // defined only for D, Dag, H, DDdag, DdagD which can be called
-    // from the solver algorithms.
-    // Since the flop_count() of Fopr_Wilson_eo defines flop of
-    // (1 - Meo*Moe), flop of clover term is twice added together with
-    // contribution of addition.
+    // 以 giga 为单位统计浮点运算次数，
+    // 仅对 D、Dag、H、DDdag、DdagD 给出，
+    // 这些模式可由求解器算法调用。
+    // 由于 Fopr_Wilson_eo 的 flop_count() 统计的是
+    // (1 - Meo*Moe) 的浮点运算，因此 clover 项的浮点运算要计入两次，
+    // 并加上加法部分的贡献。
 
-    // this is for aypx + Meo * 2 with Wilson_eo
+    // 这是 Wilson_eo 下 aypx + Meo * 2 的计数
     const double gflop_w = m_fopr_w->flop_count();
 
-    // this is for inversion of (1 - clover term)
+    // 这是 (1 - clover term) 求逆的计数
     const double gflop_csw = m_fopr_csw->flop_count();
 
     double gflop = gflop_w + 2 * gflop_csw;
 
-    // Additional twice mult of clover term
+    // 额外两次 clover 项乘法
     if ((m_mode == "DdagD") || (m_mode == "DDdag"))
         gflop += 2 * gflop_csw;
 

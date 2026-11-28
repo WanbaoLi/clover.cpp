@@ -1,14 +1,11 @@
 /*!
         @file    staple_eo.h
 
-        @brief
+        @brief   奇偶规范场的 staple 构造声明。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
 
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef STAPLE_EO_INCLUDED
@@ -20,14 +17,15 @@
 
 #include "io/bridgeIO.h"
 
-//! Staple construction.
+//! staple 构造。
 
 /*!
-    Staple construction for even-odd gauge field.
+    奇偶规范场的 staple 构造。
                                     [28 Dec 2011 H.Matsufuru]
-    Factory is introduced.          [24 Jan 2017 Y.Namekawa]
-    Multi-threading is applied.
-                                    [02 Dec 2021 H.Matsufuru]
+    引入工厂。
+    [24 Jan 2017 Y.Namekawa]
+                                    应用多线程。
+ [02 Dec 2021 H.Matsufuru]
  */
 
 class Staple_eo : public Staple {
@@ -73,13 +71,13 @@ class Staple_eo : public Staple {
     void staple(Field_G &, const Field_G &, const int);
 
   private:
-    // initial setup (obsolete).
+    // 初始化（已过时）。
     void init();
 
-    // initial setup.
+    // 初始化。
     void init(const Parameters &params);
 
-    // final clean-up.
+    // 清理收尾。
     void tidyup();
 
     double plaq_s_omp(const Field_G &);

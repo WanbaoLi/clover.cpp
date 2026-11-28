@@ -10,8 +10,8 @@
 #include <stdexcept>
 #include <vector>
 
-// Restarted flexible GCR using Bridge++ fields and the existing MG cycle.
-// The paired direction/image basis follows multigrid.cpp's native GCR.
+// 使用 Bridge++ 场与现有多重网格循环的重启灵活 GCR。
+// 成对的方向/镜像基沿用 multigrid.cpp 原生 GCR 的做法。
 template <class Field> class ASolver_GCR : public ASolver<Field> {
     using Real = typename Field::real_t;
     using Complex = typename Field::complex_t;
@@ -73,7 +73,7 @@ template <class Field> class ASolver_GCR : public ASolver<Field> {
                 m_op->mult(q, z);
                 ++applications;
 
-                // Modified Gram-Schmidt applies the same transform to z and D*z.
+                // 改进 Gram-Schmidt 对 z 与 D*z 施加相同变换。
                 for (int j = 0; j < active; ++j) {
                     const Complex beta = dotc(m_images[j], q);
                     axpy(q, -beta, m_images[j]);

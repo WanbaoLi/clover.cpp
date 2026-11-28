@@ -1,15 +1,10 @@
 /*!
         @file    vec_SU_N.h
 
-        @brief
+        @brief   SU(N) 向量类
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
-*/
+ */
 
 #ifndef VEC_SU_N_INCLUDED
 #define VEC_SU_N_INCLUDED
@@ -28,7 +23,7 @@ class Vec_SU_N {
 
   public:
     Vec_SU_N(int Nci = CommonParameters::Nc(), double r = 0.0)
-        : Nc(Nci), va(r, 2 * Nc) // N.B. arg ordering of valarray constructor.
+        : Nc(Nci), va(r, 2 * Nc) // 注：valarray 构造函数的参数顺序。
     {}
 
     Vec_SU_N(const Vec_SU_N &v) : Nc(v.nc()), va(v.va) {}
@@ -136,7 +131,7 @@ inline Vec_SU_N &Vec_SU_N::operator/=(const double &rhs) {
     return *this;
 }
 
-//- fixed thanks to a report by Hiroki Ohata.
+//- 根据 Hiroki Ohata 的报告修正。
 inline Vec_SU_N &Vec_SU_N::operator/=(const dcomplex &rhs) {
     std::valarray<double> tmp = va;
 

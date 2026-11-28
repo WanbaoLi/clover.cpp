@@ -1,14 +1,10 @@
 /*!
         @file    randomNumberManager.h
 
-        @brief
+        @brief   随机数管理器的声明。
 
         @author  Tatsumi Aoyama (aoym)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
 */
 
 #ifndef RANDOMNUMBER_MANAGER_INCLUDED
@@ -19,35 +15,33 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Manager class for RandomNumbers
+//! RandomNumbers 的管理器类
 
 /*!
-   This class manages a global instance of RandomNumbers class.
+   本类管理 RandomNumbers 类的全局实例。
                                  [7 July 2016 T.Aoyama]
 
-   Usage:
+   用法：
 
      RandomNumberManager::initialize(rng_type, seed);
-       -- initialize global RNG by creating an instance of rng_type with
-          the specified seed.
+       -- 用指定种子创建 rng_type 的实例，初始化全局 RNG。
 
      RandomNumbers* rand = RandomNumberManager::getInstance();
-       -- fetch the global RNG. the program terminates unless initialized.
+       -- 获取全局 RNG。若尚未初始化，程序将终止。
 
      RandomNumberManager::reset(seed);
-       -- reset the state of the global RNG.
+       -- 重置全局 RNG 的状态。
 
      RandomNumberManager::save_state(filename);
      RandomNumberManager::restore_state(filename);
-       -- save/restore the state of the global RNG to/from the file.
+       -- 将全局 RNG 的状态保存到文件／从文件恢复。
 
      RandomNumberManager::finalize();
-       -- finalize the global RNG by releasing the instance.
+       -- 释放实例，结束全局 RNG。
 
 
      RandomNumbers* rand = RandomNumberManager::New(rng_type, seed);
-       -- factory for RandomNumbers class. an instance of rng_type
-          is new'ed and returned.
+       -- RandomNumbers 类的工厂。新建并返回 rng_type 的实例。
  */
 
 class RandomNumberManager {
@@ -62,7 +56,7 @@ class RandomNumberManager {
 
     virtual ~RandomNumberManager() {}
 
-    // class methods
+    // 类方法
     static RandomNumbers *getInstance();
 
     static bool initialize(const std::string &rng_type, unsigned long seed);
@@ -73,11 +67,11 @@ class RandomNumberManager {
     static void restore_state(const std::string &filename);
     static void save_state(const std::string &filename);
 
-    // factory
+    // 工厂
     static RandomNumbers *New(const std::string &rng_type, unsigned long seed);
 
   private:
-    // non-copyable
+    // 不可拷贝
     RandomNumberManager(const RandomNumberManager &);
     RandomNumberManager &operator=(const RandomNumberManager &);
 

@@ -1,14 +1,11 @@
 /*!
         @file    shiftField_lex.cpp
 
-        @brief
+        @brief   ShiftField_lex 的成员函数实现。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
 
-        @version $LastChangedRevision: 2499 $
 */
 
 #include "field/shiftField_lex.h"
@@ -52,7 +49,7 @@ void ShiftField_lex::init(const int Nin) {
 void ShiftField_lex::backward(Field &v, const Field &w, const int mu) {
     const int boundary_condition = 1;
 
-    if (mu == 0) { // x-direction
+    if (mu == 0) { // x 方向
         up_x(v, w, boundary_condition);
     } else if (mu == 1) {
         up_y(v, w, boundary_condition);
@@ -85,7 +82,7 @@ void ShiftField_lex::forward(Field &v, const Field &w, const int mu) {
 
 void ShiftField_lex::backward(Field &v, const Field &w, const int boundary_condition,
                               const int mu) {
-    if (mu == 0) { // x-direction
+    if (mu == 0) { // x 方向
         up_x(v, w, boundary_condition);
     } else if (mu == 1) {
         up_y(v, w, boundary_condition);

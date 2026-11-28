@@ -1,14 +1,10 @@
 /*!
         @file    randomNumbers_Mseries.cpp
 
-        @brief
+        @brief   M 序列随机数生成器的实现。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #include "runtime/randomNumbers_Mseries.h"

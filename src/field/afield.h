@@ -1,10 +1,7 @@
 /*!
       @file    afield.h
-      @brief
+      @brief   AField 模板类：带偏移的数组容器及其基本运算。
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_AFIELD_INCLUDED
@@ -15,7 +12,7 @@
 #include <vector>
 #include <string>
 
-#include "field/afield_base.h" // primary template
+#include "field/afield_base.h" // 主模板
 
 #include "bridge_defs.h"
 #include "bridge_complex.h"
@@ -35,7 +32,7 @@ template <typename REALTYPE> class AField<REALTYPE, QXS> {
   public:
     typedef REALTYPE real_t;
     typedef typename ComplexTraits<REALTYPE>::complex_t complex_t;
-    typedef Element_type::type element_type; // see bridge_defs.h
+    typedef Element_type::type element_type; // 见 bridge_defs.h
     static const Impl IMPL = QXS;
     template <typename T>
     using aligned_allocator =
@@ -50,39 +47,39 @@ template <typename REALTYPE> class AField<REALTYPE, QXS> {
     Bridge::VerboseLevel m_vl;
 
     std::size_t m_nsize;
-    std::size_t m_nsize_off; // size with offset
+    std::size_t m_nsize_off; // 含偏移的大小
     std::size_t m_nsizev;    // m_nsize/VLEN
     std::size_t m_offset;
     std::vector<real_t, aligned_allocator<real_t>> m_field;
 
-    int m_size_unit;                                         //!< unit of reduction
+    int m_size_unit;                                         //!< 归约单元大小
     int m_size_rem;                                          //!< nsize % m_size_unit
     std::size_t m_size_quot;                                 //!< nsize/m_size_unit
-    std::vector<real_t, aligned_allocator<real_t>> m_reduce; //!< array for reduction
+    std::vector<real_t, aligned_allocator<real_t>> m_reduce; //!< 归约用数组
 
   public:
-    //! constructor without argument
+    //! 无参构造函数
     AField() { init(0, 0, 0, Element_type::COMPLEX); }
 
-    //! constructor
+    //! 构造函数
     AField(const int nin, const int nvol, const int nex,
            const element_type cmpl = Element_type::COMPLEX) {
         init(nin, nvol, nex, cmpl);
     }
 
-    //! copy constructor
+    //! 复制构造函数
     AField(const AField<real_t, QXS> &w) {
         init(w.nin(), w.nvol(), w.nex(), w.field_element_type());
         copy(w);
     }
 
-    //! copy constructor
+    //! 复制构造函数
     AField(const Field &w) {
         init(w.nin(), w.nvol(), w.nex(), w.field_element_type());
         copy(w);
     }
 
-    //! destructor
+    //! 析构函数
     ~AField() { tidyup(); }
 
   private:
@@ -92,7 +89,7 @@ template <typename REALTYPE> class AField<REALTYPE, QXS> {
     void tidyup();
 
   public:
-    // resetting object.
+    // 重置对象。
     void reset(const int nin, const int nvol, const int nex,
                const element_type cmpl = Element_type::COMPLEX) {
         if (check_size(nin, nvol, nex) && (m_element_type == cmpl))
@@ -101,19 +98,19 @@ template <typename REALTYPE> class AField<REALTYPE, QXS> {
         init(nin, nvol, nex, cmpl);
     }
 
-    //! returning size of inner (on site) d.o.f.
+    //! 返回内部（格点上）自由度大小
     int nin() const { return m_nin; }
 
-    //! returning size of site d.o.f.
+    //! 返回格点自由度大小
     int nvol() const { return m_nvol; }
 
-    //! returning size of extra d.o.f.
+    //! 返回外部自由度大小
     int nex() const { return m_nex; }
 
-    //! returning element_type (real or complex).
+    //! 返回 element_type（实型或复型）。
     element_type field_element_type() const { return m_element_type; }
 
-    //! checking size parameters.
+    //! 检查尺寸参数。
     bool check_size(const int nin, const int nvol, const int nex) const {
         bool chk = true;
         if ((m_nin != nin) || (m_nvol != nvol) || (m_nex != nex))
@@ -128,13 +125,13 @@ template <typename REALTYPE> class AField<REALTYPE, QXS> {
         return chk;
     }
 
-    //! reference of data element.  to be discarded.
+    //! 数据元素的引用。待废弃。
     inline real_t &e(const int index) { return m_field[m_offset + index]; }
 
-    //! return the array size
+    //! 返回数组大小
     inline int size(void) const { return m_nsize; }
 
-    //! return the array size
+    //! 返回数组大小
     inline int ntot(void) const { return m_nsize; }
 
     real_t *ptr(int i) { return &m_field[m_offset + i]; }
@@ -147,7 +144,7 @@ template <typename REALTYPE> class AField<REALTYPE, QXS> {
         return (const complex_t *)&m_field[m_offset + 2 * i];
     }
 
-    //! reference of data element
+    //! 数据元素的引用
     real_t cmp(const int index) const { return m_field[m_offset + index]; }
 
     void set(const int index, const real_t a) { m_field[m_offset + index] = a; }
@@ -160,7 +157,7 @@ template <typename REALTYPE> class AField<REALTYPE, QXS> {
 
     void copy(const int ex, const AField<real_t, QXS> &w, const int ex_w);
 
-    //! this is to be discarded.
+    //! 此项待废弃。
 
     /*
     void copy(const int index,
@@ -181,7 +178,7 @@ template <typename REALTYPE> class AField<REALTYPE, QXS> {
 
     void aypx(const real_t ar, const real_t ai, const AField<real_t, QXS> &w);
 
-    //! this is to be discarded.
+    //! 此项待废弃。
     void axpy(const int index, const real_t a, const AField<real_t, QXS> &w, const int index_w,
               const int size);
 

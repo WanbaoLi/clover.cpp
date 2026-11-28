@@ -1,10 +1,7 @@
 /*!
         @file    force_F_Clover_Nf2.cpp
-        @brief
+        @brief   Nf=2 Clover 夸克作用量力的实现。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #include "force/force_F_Clover_Nf2.h"
@@ -29,7 +26,7 @@ void Force_F_Clover_Nf2::init(const Parameters &params) {
     if (!params.fetch_string("gamma_matrix_type", repr)) {
         m_repr = repr;
     } else {
-        m_repr = "Dirac"; // default gamma-matrix type
+        m_repr = "Dirac"; // 默认 gamma 矩阵类型
         vout.general(m_vl, "gamma_matrix_type is not given: defalt = %s\n", m_repr.c_str());
     }
 
@@ -129,7 +126,7 @@ void Force_F_Clover_Nf2::set_parameters_impl(const Parameters &params) {
     }
 #pragma omp barrier
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     double kappa, cSW;
     std::vector<int> bc;
 
@@ -150,7 +147,7 @@ void Force_F_Clover_Nf2::set_parameters(const double kappa, const double cSW,
                                         const std::vector<int> bc) {
     set_parameters_impl(kappa, cSW, bc);
 
-    //- propagate parameters
+    //- 传播参数
     Parameters params;
     get_parameters(params);
 
@@ -174,7 +171,7 @@ void Force_F_Clover_Nf2::set_parameters_impl(const double kappa, const double cS
     }
 #pragma omp barrier
 
-    //- print input parameters
+    //- 打印输入参数
     vout.general(m_vl, "%s: parameters:\n", class_name.c_str());
     vout.general(m_vl, "  gamma-matrix type = %s\n", m_repr.c_str());
     vout.general(m_vl, "  kappa = %12.8f\n", kappa);

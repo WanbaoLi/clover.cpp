@@ -1,14 +1,9 @@
 /*!
         @file    fopr_CloverTerm.h
 
-        @brief
+        @brief  Clover 项类 Fopr_CloverTerm 的声明。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef FOPR_CLOVERTERM_IMPL_IMP_INCLUDED
@@ -22,33 +17,30 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Clover term operator.
+//! Clover 项算符。
 
 /*!
-    This class implements the clover term for the clover
-    (improved Wilson) fermion operator.
-    This part was separated from the Fopr_Clover class.
-    The field strength is calculate when the function
-    set_config() is called.
-    The `mode' for setting fermion operator mode is now only
-    defined to the case 'D'.
+    本类实现 clover（改进 Wilson）费米子算符的 clover 项。
+    这部分是从 Fopr_Clover 类中分离出来的。
+    调用 set_config() 时计算场强。
+    设置费米子算符模式的 `mode' 目前只定义了 'D' 这一种情况。
                 [30 Sep 2012 H.Matsufuru,
                  original clover operator: 24 Dec 2011 H.M.]
-    (Coding history will be recovered from trac.)
-    YAML is implemented.            [14 Nov 2012 Y.Namekawa]
-    Selector is implemented.        [03 Mar 2013 Y.Namekawa]
-    (Selectors are replaced with factories by Aoyama-san)
-    unique_ptr is introduced to avoid memory leaks
+    （编码历史可从 trac 恢复。）
+    YAML 已实现。            [14 Nov 2012 Y.Namekawa]
+    Selector 已实现。        [03 Mar 2013 Y.Namekawa]
+    （Selector 已由 Aoyama 先生替换为工厂。）
+    引入 unique_ptr 以避免内存泄漏
                                     [21 Mar 2015 Y.Namekawa]
-    A mode 'F' is added.
-    Note: mult with mode 'D' or 'F' multiplies
+    新增模式 'F'。
+    注意：以模式 'D' 或 'F' 调用 mult 时，乘的是
 
       csw kappa sigma_{mu nu} F_{mu nu}.
 
-    (this is different from that in fopr_CloverTerm_eo,
-     which multiplies 1 - csw kappa sigma_{mu nu} F_{mu nu}. )
+    （这与 fopr_CloverTerm_eo 中的做法不同，
+     那里乘的是 1 - csw kappa sigma_{mu nu} F_{mu nu}。）
                             [12 Jan, 22 Jan 2019 I.Kanamori]
-    Mult-threading is applied to set_config.
+    set_config 已应用多线程。
                                     [1 Dec 2021 H.Matsufuru]
  */
 
@@ -73,18 +65,18 @@ class Fopr_CloverTerm : public Fopr {
     int m_Nc, m_Nd, m_NinF, m_Ndim;
     int m_Nvol;
 
-    const Field_G *m_U; //!< pointer to gauge configuration.
+    const Field_G *m_U; //!< 规范场配置的指针
 
     ShiftField_lex *m_shift;
     Staple_lex m_staple;
 
-    Field_G m_Bx, m_By, m_Bz; //!< field strength (magnetic components)
+    Field_G m_Bx, m_By, m_Bz; //!< 场强（磁分量）
     // Bx = -iF(1,2), By = -iF(2,0), Bz = -iF(0,1)
 
-    Field_G m_Ex, m_Ey, m_Ez; //!< field strength (electric components)
+    Field_G m_Ex, m_Ey, m_Ez; //!< 场强（电分量）
     // Ex = -iF(3,0), Ey = -iF(3,1), Ez = -iF(3,2)
 
-    Field_G m_Cup, m_Cdn, m_v1, m_v2; //!< working vectors
+    Field_G m_Cup, m_Cdn, m_v1, m_v2; //!< 工作向量
 
     std::vector<GammaMatrix> m_SG;
     GammaMatrix m_GM5;
@@ -96,7 +88,7 @@ class Fopr_CloverTerm : public Fopr {
     DEPRECATED
     Fopr_CloverTerm(const std::string repr) { init(repr); }
 
-    //! standard constructor for ver.2.0 and later.
+    //! ver.2.0 及之后版本的标准构造函数。
     Fopr_CloverTerm(const Parameters &params) { init(params); }
 
     ~Fopr_CloverTerm() { tidyup(); }
@@ -127,7 +119,7 @@ class Fopr_CloverTerm : public Fopr {
     int field_nin() { return 2 * m_Nc * m_Nd; }
     int field_nex() { return 1; }
 
-    //! this returns the number of floating point operations.
+    //! 返回浮点运算次数。
     double flop_count();
 
   private:
@@ -149,8 +141,8 @@ class Fopr_CloverTerm : public Fopr {
     void gm5_dirac(Field &, const Field &);
     void gm5_chiral(Field &, const Field &);
 
-    // multiplies csw kappa sigma_{mu nu} F_{mu nu}
-    // NOTE: this is NOT 1 - csw kappa sigma_{mu nu} F_{mu nu}
+    // 乘以 csw kappa sigma_{mu nu} F_{mu nu}
+    // 注意：这里乘的不是 1 - csw kappa sigma_{mu nu} F_{mu nu}
     void mult_csw(Field &, const Field &);
     void mult_csw_dirac(Field &, const Field &);
     void mult_csw_chiral(Field &, const Field &);
@@ -160,7 +152,7 @@ class Fopr_CloverTerm : public Fopr {
 
     int sg_index(const int mu, const int nu) { return mu * m_Ndim + nu; }
 };
-} // namespace Imp
+} // namespace Imp 结束
 
 using Fopr_CloverTerm = Imp::Fopr_CloverTerm;
 

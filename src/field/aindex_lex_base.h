@@ -1,10 +1,7 @@
 /*!
         @file    aindex_lex_base.h
-        @brief
+        @brief   词典序格点索引的基类。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef AINDEX_LEX_BASE_INCLUDED

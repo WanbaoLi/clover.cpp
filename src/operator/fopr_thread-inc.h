@@ -1,10 +1,7 @@
 /*!
         @file    fopr_thread-inc.h
-        @brief
+        @brief  费米子算符多线程循环共用的宏与内联定义。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef FOPR_THREAD_INC_INCLUDED
@@ -13,7 +10,7 @@
 #include "runtime/threadManager.h"
 
 namespace {
-// Equal tasks for all threads
+// 为所有线程均分任务
 inline void set_threadtask(int &ith, int &nth, int &is, int &ns, const int size) {
     nth = ThreadManager::get_num_threads();
     ith = ThreadManager::get_thread_id();
@@ -23,6 +20,6 @@ inline void set_threadtask(int &ith, int &nth, int &is, int &ns, const int size)
     is = int(is2);
     ns = int(ns2);
 }
-} // namespace
+} // 匿名 namespace 结束
 
 #endif

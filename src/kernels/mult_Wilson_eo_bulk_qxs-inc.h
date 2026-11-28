@@ -1,4 +1,4 @@
-// Shared EO stencil. The caller consumes each site before its accumulator expires.
+// 共享的 EO stencil。调用方在每个格点的累加器失效前消费该格点。
 #ifndef MULT_WILSON_EO_BULK_QXS_INCLUDED
 #define MULT_WILSON_EO_BULK_QXS_INCLUDED
 
@@ -8,7 +8,7 @@ inline bool eo_halo_site(int x, int y, int z, int t, const int *n, const int *co
            (comm[2] && (z == 0 || z == n[2] - 1)) || (comm[3] && (t == 0 || t == n[3] - 1));
 }
 
-// A temporary owns the expanded SIMD tile until the stencil call returns.
+// 临时对象持有展开后的 SIMD tile，直到 stencil 调用返回。
 template <bool Recon> struct EoLink;
 template <> struct EoLink<false> {
     real_t *get(real_t *u, int site, int block, int volume, const int *, const int *, const int *) {
@@ -24,22 +24,22 @@ template <> struct EoLink<true> {
         const int dir = block / 2;
         const real_t *src = u + BridgeQXS::NDF12 * VLEN * (site + block * volume);
         for (int c = 0; c < 3; ++c) {
-            // QXS component order is column, row, real/imaginary, SIMD lane.
+            // QXS 分量顺序为列、行、实/虚、SIMD lane。
             real_t *out = data + 6 * VLEN * c;
             for (int i = 0; i < 4 * VLEN; ++i)
                 out[i] = src[4 * VLEN * c + i];
             const real_t *a = src + 4 * VLEN * ((c + 1) % 3);
             const real_t *b = src + 4 * VLEN * ((c + 2) % 3);
             for (int k = 0; k < VLEN; ++k) {
-                // Column c of conj(row0 x row1).
+                // conj(row0 x row1) 的第 c 列。
                 out[4 * VLEN + k] = ((a[k] * b[2 * VLEN + k] - a[VLEN + k] * b[3 * VLEN + k]) -
                                      (b[k] * a[2 * VLEN + k] - b[VLEN + k] * a[3 * VLEN + k]));
                 out[5 * VLEN + k] = ((b[k] * a[3 * VLEN + k] + b[VLEN + k] * a[2 * VLEN + k]) -
                                      (a[k] * b[3 * VLEN + k] + a[VLEN + k] * b[2 * VLEN + k]));
             }
         }
-        // The cross product contains the boundary phase twice. Correct row 2
-        // at the origin of this link, irrespective of the hopping direction.
+        // 叉积中包含边界相位两次。在链接原点处修正第 2 行，
+        // 与跃迁方向无关。
         if (bc[dir] != 1 && bc[dir] != 0) {
             const int yzt = site / n[0];
             const int tile[] = {site % n[0], yzt % n[1], yzt / n[1] % n[2], yzt / (n[1] * n[2])};
@@ -67,8 +67,8 @@ template <bool Recon> struct EoGauge {
     int volume;
     const int *size, *boundary, *leo;
 
-    // Each argument to a shifted load gets its own scratch tile. The
-    // temporary lasts through the enclosing call, including two-tile x/y loads.
+    // 移位加载的每个实参都有独立的暂存 tile。
+    // 该临时对象存活到外层调用结束，包括双 tile 的 x/y 加载。
     real_t *link(int block, int site, EoLink<Recon> &&scratch = {}) const {
         return scratch.get(links, site, block, volume, size, boundary, leo);
     }
@@ -200,5 +200,5 @@ inline void wilson_eo_bulk(real_t *up, real_t *v1, const real_t *ct, int *Nsize,
         store(site, ix, iy, iz, it, v2v);
     }
 }
-} // namespace
+} // 命名空间
 #endif

@@ -1,14 +1,11 @@
 /*!
         @file    field_F.h
 
-        @brief
+        @brief   Wilson 型费米子场（4-旋量）的声明。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
 
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef FIELD_F_INCLUDED
@@ -22,23 +19,21 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Wilson-type fermion field.
+//! Wilson 型费米子场。
 
 /*!
-   This class defines 4-spinor (in the case of Ndim=4) fermion
-   field, which is mainly used by Wilson-type fermions.
-   Original version of this class was written by J.Noaki.
-   H.Matsufuru added several functions and modified intefaces
-   of several functionality.
-                                     [28 Dec 2011 H.Matsufuru]
-   mult_GMproj2 is generalized for Wilson_General.
+   该类定义主要用于 Wilson 型费米子的 4-旋量（Ndim=4 时）费米子场。
+   本类的原始版本由 J.Noaki 编写。
+   H.Matsufuru 增加了若干函数，并修改了部分功能的接口。
+   [28 Dec 2011 H.Matsufuru]
+   mult_GMproj2 已推广到 Wilson_General。
                                      [21 Mar 2015 Y.Namekawa]
- */
+   */
 class Field_F : public Field {
   private:
-    int m_Nc;  // num of the color elements
-    int m_Nc2; // num of the double color elements
-    int m_Nd;  // num of the spinor elements
+    int m_Nc;  // 色分量数
+    int m_Nc2; // 双色元素数（2*Nc）
+    int m_Nd;  // 旋量分量数
 
     inline int myindex(const int c2, const int s, const int site, const int ex) const {
         return Field::myindex(c2 + m_Nc2 * s, site, ex);
@@ -55,7 +50,7 @@ class Field_F : public Field {
 
     Field_F clone() const { return Field_F(nvol(), nex()); }
 
-    // conversion from Field type
+    // 从 Field 类型转换
 
     Field_F(const Field &x)
         : Field(x), m_Nc(CommonParameters::Nc()), m_Nc2(2 * CommonParameters::Nc()),
@@ -65,7 +60,7 @@ class Field_F : public Field {
 
     void reset(int Nvol, int Nex) { Field::reset(m_Nc2 * m_Nd, Nvol, Nex); }
 
-    // assignment
+    // 赋值
     // Field_F& operator=(const double a) { field = a; return *this; }
     Field_F &operator=(const Field_F &v) {
         copy(*this, v);
@@ -76,7 +71,7 @@ class Field_F : public Field {
     int nc2() const { return m_Nc2; }
     int nd() const { return m_Nd; }
 
-    // accessors
+    // 访问器
     double cmp_r(const int cc, const int s, const int site, const int e = 0) const {
         return field[myindex(2 * cc, s, site, e)];
     }
@@ -129,11 +124,11 @@ class Field_F : public Field {
     }
 
   private:
-    //! check several assumptions for performance implementation.
+    //! 检查性能实现所依赖的若干假设。
     void check();
 };
 
-//- function style
+//- 函数形式
 void mult_Field_Gn(Field_F &y, const int ex, const Field_G &u, int ex1, const Field_F &x, int ex2);
 
 void mult_Field_Gd(Field_F &y, const int ex, const Field_G &u, int ex1, const Field_F &x, int ex2);
@@ -144,19 +139,19 @@ void multadd_Field_Gn(Field_F &y, const int ex, const Field_G &u, int ex1, const
 void multadd_Field_Gd(Field_F &y, const int ex, const Field_G &u, int ex1, const Field_F &x,
                       int ex2, const double a);
 
-//! gamma matrix multiplication
+//! gamma 矩阵乘法
 void mult_GM(Field_F &y, const GammaMatrix &gm, const Field_F &x);
 
-//! gamma matrix multiplication (i is multiplied)
+//! gamma 矩阵乘法（乘以 i）
 void mult_iGM(Field_F &y, const GammaMatrix &gm, const Field_F &x);
 
-//! projection with gamma matrix: (1 \pm gamma)/2
+//! 用 gamma 矩阵投影：(1 \pm gamma)/2
 void mult_GMproj(Field_F &y, const int pm, const GammaMatrix &gm, const Field_F &x);
 
-//! projection with gamma matrix: (1 \pm gamma)
+//! 用 gamma 矩阵投影：(1 \pm gamma)
 void mult_GMproj2(Field_F &y, const int pm, const GammaMatrix &gm, const Field_F &x);
 
-//! projection with gamma matrix: (r_s \pm nu_s * gamma)
+//! 用 gamma 矩阵投影：(r_s \pm nu_s * gamma)
 void mult_GMproj2(Field_F &y, const double nu_s, const int pm, const double r_s,
                   const GammaMatrix &gm, const Field_F &x);
 

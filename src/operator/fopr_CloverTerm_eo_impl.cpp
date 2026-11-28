@@ -1,14 +1,9 @@
 /*!
         @file    fopr_CloverTerm_eo_impl.cpp
 
-        @brief
+        @brief  奇偶预条件 Clover 项的具体实现。
 
         @author  UEDA, Satoru (maintained by H.Matsufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #include "operator/fopr_CloverTerm_eo.h"

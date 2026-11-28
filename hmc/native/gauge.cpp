@@ -18,7 +18,7 @@ void do_drift(double dt) {
                 p.set_ri(c, x, mu, a.real(), a.imag());
                 u.set_ri(c, x, mu, b.real(), b.imag());
             }
-    // Bridge++ partitions sites among the threads calling this routine.
+    // Bridge++ 在调用此例程的各线程间划分格点。
 #pragma omp parallel if (ThreadManager::get_num_threads_available() > 1)
     {
         mult_exp_Field_G(out, dt, p, u, 20);

@@ -1,10 +1,7 @@
 /*!
       @file    aindex_lex.h
-      @brief
+      @brief   词典序格点索引（QXS 版）。
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_AINDEX_LEX_INCLUDED
@@ -59,13 +56,12 @@ template <typename REALTYPE> inline int set_Nyv(const int Ny) { return Ny / VLEN
 template <> inline int set_Nyv<float>(const int Ny) { return Ny / VLENYS; }
 } // namespace AIndex_lex_qxs
 
-//! Lexical site index.
+//! 词典序格点索引。
 
 /*!
-  This class defines lexicographycal site index for alternative
-  code set: QXS version.
-                                       [23 Feb 2021 H.Matsufuru]
-*/
+  该类为替代代码集（QXS 版）定义词典序格点索引。
+  [23 Feb 2021 H.Matsufuru]
+                                       */
 template <typename REALTYPE> class AIndex_lex<REALTYPE, QXS> {
   protected:
     int m_Nc, m_Nd, m_Ndf, m_Nvcd;

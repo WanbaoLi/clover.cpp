@@ -1,30 +1,25 @@
 /*!
         @file    bridge_long.h
 
-        @brief
+        @brief   Bridge++ 中 long 类型的定义
 
         @author  Yusuke Namekawa  (namekawa)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2021-09-08 06:55:16 #$
-
-        @version $LastChangedRevision: 2314 $
-*/
+ */
 
 #ifndef BRIDGE_LONG_INCLUDED
 #define BRIDGE_LONG_INCLUDED
 
-//! definition of long for Bridge++
+//! Bridge++ 的 long 类型定义
 
 /*!
-    This header defines long for Bridge++ on 32/64 bit machine.
+    本头文件为 Bridge++ 定义 32/64 位机器上使用的 long 类型。
                                    [15 Mar 2018 Y.Namekawa]
-    Add system bit selection by WORDSIZE, thanks to Aoyama-san
+    增加按 WORDSIZE 选择系统位宽，感谢 Aoyama 先生
                                    [18 May 2018 Y.Namekawa]
  */
 
-//-- choose long type
-//- NB. size_t is not recommended due to its environment dependence
+//-- 选择 long 类型
+//- 注：size_t 依赖具体环境，不建议使用
 
 #include <cstdint>
 
@@ -37,7 +32,7 @@ typedef int32_t long_t;
 #error unknown environment, not 32bit nor 64bit ?
 #endif
 
-// NB. some variables such as Lvol may overflow
-//   ex. Lvol = 256^3 x 128 = 2147483648 (max_int = 2147483647)
+// 注：Lvol 等变量可能溢出
+//   例：Lvol = 256^3 x 128 = 2147483648（max_int = 2147483647）
 
 #endif // BRIDGE_LONG_INCLUDED

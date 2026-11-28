@@ -1,14 +1,11 @@
 /*!
         @file    shiftField_eo.cpp
 
-        @brief
+        @brief   ShiftField_eo 的成员函数实现。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
 
-        @version $LastChangedRevision: 2499 $
 */
 
 #include "field/shiftField_eo.h"
@@ -79,13 +76,13 @@ void ShiftField_eo::init(const int Nin) {
 void ShiftField_eo::backward_h(Field &v, const Field &w, const int mu, const int ieo) {
     const int boundary_condition = 1;
 
-    if (mu == 0) { // x-direction
+    if (mu == 0) { // x 方向
         up_xh(v, w, boundary_condition, ieo);
-    } else if (mu == 1) { // y-direction
+    } else if (mu == 1) { // y 方向
         up_yh(v, w, boundary_condition, ieo);
-    } else if (mu == 2) { // z-direction
+    } else if (mu == 2) { // z 方向
         up_zh(v, w, boundary_condition, ieo);
-    } else if (mu == 3) { // t-direction
+    } else if (mu == 3) { // t 方向
         up_th(v, w, boundary_condition, ieo);
     } else {
         vout.crucial(m_vl, "Error at %s: wrong mu = %d\n", class_name.c_str(), mu);
@@ -96,13 +93,13 @@ void ShiftField_eo::backward_h(Field &v, const Field &w, const int mu, const int
 void ShiftField_eo::forward_h(Field &v, const Field &w, const int mu, const int ieo) {
     const int boundary_condition = 1;
 
-    if (mu == 0) { // x-direction
+    if (mu == 0) { // x 方向
         dn_xh(v, w, boundary_condition, ieo);
-    } else if (mu == 1) { // y-direction
+    } else if (mu == 1) { // y 方向
         dn_yh(v, w, boundary_condition, ieo);
-    } else if (mu == 2) { // z-direction
+    } else if (mu == 2) { // z 方向
         dn_zh(v, w, boundary_condition, ieo);
-    } else if (mu == 3) { // t-direction
+    } else if (mu == 3) { // t 方向
         dn_th(v, w, boundary_condition, ieo);
     } else {
         vout.crucial(m_vl, "Error at %s: wrong mu = %d\n", class_name.c_str(), mu);
@@ -112,13 +109,13 @@ void ShiftField_eo::forward_h(Field &v, const Field &w, const int mu, const int 
 
 void ShiftField_eo::backward_h(Field &v, const Field &w, const int boundary_condition, const int mu,
                                const int ieo) {
-    if (mu == 0) { // x-direction
+    if (mu == 0) { // x 方向
         up_xh(v, w, boundary_condition, ieo);
-    } else if (mu == 1) { // y-direction
+    } else if (mu == 1) { // y 方向
         up_yh(v, w, boundary_condition, ieo);
-    } else if (mu == 2) { // z-direction
+    } else if (mu == 2) { // z 方向
         up_zh(v, w, boundary_condition, ieo);
-    } else if (mu == 3) { // t-direction
+    } else if (mu == 3) { // t 方向
         up_th(v, w, boundary_condition, ieo);
     } else {
         vout.crucial(m_vl, "Error at %s: wrong mu = %d\n", class_name.c_str(), mu);
@@ -128,13 +125,13 @@ void ShiftField_eo::backward_h(Field &v, const Field &w, const int boundary_cond
 
 void ShiftField_eo::forward_h(Field &v, const Field &w, const int boundary_condition, const int mu,
                               const int ieo) {
-    if (mu == 0) { // x-direction
+    if (mu == 0) { // x 方向
         dn_xh(v, w, boundary_condition, ieo);
-    } else if (mu == 1) { // y-direction
+    } else if (mu == 1) { // y 方向
         dn_yh(v, w, boundary_condition, ieo);
-    } else if (mu == 2) { // z-direction
+    } else if (mu == 2) { // z 方向
         dn_zh(v, w, boundary_condition, ieo);
-    } else if (mu == 3) { // t-direction
+    } else if (mu == 3) { // t 方向
         dn_th(v, w, boundary_condition, ieo);
     } else {
         vout.crucial(m_vl, "Error at %s: wrong mu = %d\n", class_name.c_str(), mu);

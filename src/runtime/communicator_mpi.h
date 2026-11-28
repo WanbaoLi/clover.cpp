@@ -1,14 +1,9 @@
 /*!
         @file    communicator_mpi.h
 
-        @brief
+        @brief   声明基于 MPI 的通信子实现类。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef COMMUNICATOR_MPI_INCLUDED
@@ -22,12 +17,11 @@
 #include "runtime/communicator.h"
 #include "runtime/channel.h"
 
-//! MPI-realisation of communicator class implementation
+//! 通信子类实现的 MPI 版本
 
 /**
-   Communicator_impl class provides implementation of communication
-   between parallel processes using MPI.
-   Interface is basically the same as the abstract communicator class.
+   Communicator_impl 类提供使用 MPI 的并行进程间通信的实现。
+   接口与抽象通信子类基本相同。
  */
 
 class Communicator_impl {
@@ -41,41 +35,41 @@ class Communicator_impl {
     static int setup(const std::vector<int> &lattice_size, std::vector<int> &grid_size,
                      int Ninstance = 1);
 
-    // info about rank
+    // rank 进程信息
     static bool is_primary();
 
 #ifdef ENABLE_MULTI_INSTANCE
     static bool is_primary_master();
 #endif
 
-    static int self(); //< rank within small world.
-    static int size(); //< size of small world.
+    static int self(); //< 小世界内的 rank 进程。
+    static int size(); //< 小世界的大小。
 
 #ifdef ENABLE_MULTI_INSTANCE
     static int self_global();
     static int world_id();
 #endif
 
-    // world
-    static MPI_Comm &world() { return m_comm; } //!< retrieves current communicator.
+    // 世界
+    static MPI_Comm &world() { return m_comm; } //!< 获取当前通信子。
 
-    // synchronize
-    static int sync(); //< synchronize within small world.
+    // 同步
+    static int sync(); //< 在小世界内同步。
 
-    // synchronize (uses usleep to avoid busy wait)
-    static int sync_usleep(); //< synchronize within small world. (w/o busy wait)
+    // 同步（使用 usleep 避免忙等）
+    static int sync_usleep(); //< 在小世界内同步。（不忙等）
 
 #ifdef ENABLE_MULTI_INSTANCE
-    static int sync_global(); //< synchronize all processes.
+    static int sync_global(); //< 同步所有进程。
 #endif
 
-    // info
+    // 信息
     static double get_time();
 
-    // debug
+    // 调试
     static int status();
 
-    // base case
+    // 基类
     class Base {
       public:
         static int reduce(int count, void *recv_buf, void *send_buf, MPI_Datatype type, MPI_Op op,
@@ -88,10 +82,10 @@ class Communicator_impl {
                              int recv_from, int tag);
     };
 
-    // for specific datatypes
+    // 用于特定数据类型
     static int broadcast_string(int count, string &data, int sender);
 
-    // logical and physical layout
+    // 逻辑与物理布局
     class Layout;
 
   private:
@@ -102,8 +96,8 @@ class Communicator_impl {
     ~Communicator_impl() {}
 
 #ifdef ENABLE_MULTI_INSTANCE
-    static int m_Ninstance;   // number of instances
-    static int m_instance_id; // id of present instance
+    static int m_Ninstance;   // 实例数
+    static int m_instance_id; // 当前实例的 id
 
     static int m_global_rank;
     static int m_global_size;

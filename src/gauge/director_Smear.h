@@ -1,10 +1,7 @@
 /*!
         @file    director_Smear.h
-        @brief
+        @brief   涂抹配置管理器的声明。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef DIRECTOR_SMEAR_INCLUDED
@@ -18,15 +15,17 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Manager of smeared configurations.
+//! 涂抹后规范场组态的管理器。
 
 /*!
-    This director class handles smeared configurations.
+    该 director 类管理涂抹后的规范场组态。
                              [28 Dec 2011 H.Matsufuru]
-    YAML is implemented.     [14 Nov 2012 Y.Namekawa]
-    unique_ptr is introduced to avoid memory leaks
-                             [21 Mar 2015 Y.Namekawa]
-    Multi-threading applied. [01 Feb 2026 H.Matsufuru]
+    实现 YAML。
+    [14 Nov 2012 Y.Namekawa]
+                             引入 unique_ptr 以避免内存泄漏。
+    [21 Mar 2015 Y.Namekawa]
+ 应用多线程。
+ [01 Feb 2026 H.Matsufuru]
  */
 
 class Director_Smear : public Director {
@@ -36,38 +35,38 @@ class Director_Smear : public Director {
   private:
     Bridge::VerboseLevel m_vl;
 
-    int m_Nsmear;                  //!< number of smearing to be applied
-    Smear *m_smear;                //!< smearing operator
-    Field_G *m_U;                  //!< original thin link var.
-    std::vector<Field_G> m_Usmear; //!< smeared configs.
-    int m_status_linkv;            //!< set to zero when link var. is updated
+    int m_Nsmear;                  //!< 涂抹次数
+    Smear *m_smear;                //!< 涂抹算符
+    Field_G *m_U;                  //!< 原始细链接变量
+    std::vector<Field_G> m_Usmear; //!< 涂抹后的组态
+    int m_status_linkv;            //!< 链接变量更新时置零
 
   public:
-    //! constructor requires pointer to Smear object
+    //! 构造函数需要 Smear 对象指针
     Director_Smear(Smear *smear) : m_smear(smear) { init(); }
 
     Director_Smear(Smear *smear, const Parameters &params) : m_smear(smear) { init(params); }
 
-    //! set parameters, must be called before set_config
+    //! 设置参数，必须在 set_config 之前调用
     void set_parameters(const Parameters &params);
     void set_parameters(const int Nsmear);
 
-    //! get parameters
+    //! 获取参数
     void get_parameters(Parameters &params) const;
 
-    //! get number of applied smearing operation
+    //! 获取已应用的涂抹次数
     int get_Nsmear() { return m_Nsmear; }
 
-    //! get pointer to i-th smeared config (0th is original thin link)
+    //! 获取第 i 个涂抹组态的指针（第 0 个为原始细链接）
     Field *getptr_smearedConfig(const int i_smear);
 
-    Field_G *get_config();                  // smeared config
-    Field_G *get_config(const int i_smear); // intermediate config
+    Field_G *get_config();                  // 涂抹后的组态
+    Field_G *get_config(const int i_smear); // 中间组态
 
-    //! set pointer to original thin link variable
+    //! 设置指向原始细链接变量的指针
     void set_config(Field *U);
 
-    //! to be called when configuration is updated
+    //! 组态更新时调用
     void notify_linkv() { m_status_linkv = 0; }
 
   private:
@@ -75,7 +74,7 @@ class Director_Smear : public Director {
 
     void init();
 
-    //! smearing is performed by calling a function of Smear object
+    //! 通过调用 Smear 对象的函数执行涂抹
     void smear();
 };
 #endif

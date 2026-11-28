@@ -45,9 +45,9 @@ inline void check(int code, const char *what) {
     }
 }
 
-// The controller and native ranks share a regular file. Each rank owns a
-// disjoint hyperrectangle in its [t,z,y,x,component] layout. Join adjacent
-// rows into a single I/O operation wherever the decomposition permits it.
+// 控制器与原生进程共享同一个普通文件。每个进程在
+// [t,z,y,x,component] 布局中占有一个互不相交的超矩形。只要分解允许，
+// 就把相邻行合并为一次 I/O 操作。
 inline void transfer(const char *path, double *buffer, int components, bool writing) {
     static_assert(sizeof(off_t) >= 8, "HMC requires large-file offsets");
     std::uint64_t global_sites = 1;
@@ -169,7 +169,7 @@ inline bool request(int &mode, double &num, double &den, double &tolerance, int 
         header = {{1, mode, limit}};
         params = {{num, den, tolerance}};
     }
-    // Other persistent workers occupy the same allocation and should sleep while idle.
+    // 其他常驻工作进程占用同一块内存分配，空闲时应休眠。
     MPI_Request req;
     check(MPI_Ibcast(header.data(), 3, MPI_INT, 0, MPI_COMM_WORLD, &req), "worker command");
     int ready = 0;
@@ -191,7 +191,7 @@ inline bool request(int &mode, double &num, double &den, double &tolerance, int 
     return false;
 #endif
 }
-} // namespace hmc_mpi
+} // 命名空间 hmc_mpi
 
 using Matrix = std::array<std::complex<double>, 9>;
 static int volume = 0, half_volume = 0, global_volume = 0, max_iterations = 0;

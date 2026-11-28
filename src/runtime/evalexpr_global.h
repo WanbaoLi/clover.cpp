@@ -1,22 +1,17 @@
 /*!
         @file    evalexpr_global.h
 
-        @brief
+        @brief   表达式解析器使用的全局符号表
 
         @author  Tatsumi Aoyama (aoym)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #ifndef EVALEXPR_GLOBAL_INCLUDED
 #define EVALEXPR_GLOBAL_INCLUDED
 
 #include <cmath>
 
-// global symbol definitions.
+// 全局符号定义。
 namespace {
 const _init_function arithmetic_functions[] = {
     {
@@ -50,7 +45,7 @@ const _init_function arithmetic_functions[] = {
     {
         0,
         0,
-    }, // sentinel
+    }, // 哨兵
 };
 
 const _init_variable predefined_constants[] = {
@@ -61,7 +56,7 @@ const _init_variable predefined_constants[] = {
     {
         0,
         0,
-    }, // sentinel
+    }, // 哨兵
 };
 } // namespace
 #endif

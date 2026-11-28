@@ -1,15 +1,10 @@
 /*!
         @file    gammaMatrix.cpp
 
-        @brief
+        @brief   Gamma 矩阵的实现
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #include "math/gammaMatrix.h"
 
@@ -26,8 +21,8 @@ void GammaMatrix::set(int row, int index, icomplex val) {
     assert(row < m_Nd);
     assert(index < m_Nd);
 
-    m_gmindex[row] = index; // m_gmindex[a] = b(=index) if \gamma_{ab} \not=0 (SA)
-    m_gmval_i[row] = val;   //  m_gmval_i[a] = \gamma_{ab}(=val) in complex<int> (SA)
+    m_gmindex[row] = index; // 若 \gamma_{ab} \not=0，则 m_gmindex[a] = b(=index) (SA)
+    m_gmval_i[row] = val;   //  m_gmval_i[a] = \gamma_{ab}(=val)，以 complex<int> 表示 (SA)
 
     set_values(row);
 }
@@ -84,13 +79,13 @@ void GammaMatrix::print() {
 
 void GammaMatrix::set_values(int row) {
     m_gmvalue[row] = cmplx((double)real(m_gmval_i[row]), (double)imag(m_gmval_i[row]));
-    // m_gmvalue[a] = \gamma_{ab} in complex<double> (SA)
+    // m_gmvalue[a] = \gamma_{ab}，以 complex<double> 表示 (SA)
 
-    if (real(m_gmval_i[row]) != 0) { // if \gamma_{ab} is real (SA)
+    if (real(m_gmval_i[row]) != 0) { // 若 \gamma_{ab} 为实数 (SA)
         m_gmindex_c[row] = 0;
         m_gmvalue_r[row] = real(m_gmvalue[row]);
         m_gmvalue_i[row] = real(m_gmvalue[row]);
-    } else if (imag(m_gmval_i[row]) != 0) { // if \gamma_{ab} is complex (SA)
+    } else if (imag(m_gmval_i[row]) != 0) { // 若 \gamma_{ab} 为复数 (SA)
         m_gmindex_c[row] = 1;
         m_gmvalue_r[row] = -imag(m_gmvalue[row]);
         m_gmvalue_i[row] = imag(m_gmvalue[row]);

@@ -1,17 +1,14 @@
 /*!
         @file    projection_Stout_SU3.cpp
-        @brief
+        @brief   Stout（指数型）投影的 SU(3) 实现。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #include "gauge/projection_Stout_SU3.h"
 #include "field/field_thread-inc.h"
 #include "runtime/timer.h"
 
-// The following implementation only valid for Nc = 3 case.
+// 以下实现仅对 Nc = 3 的情形有效。
 #define NC 3
 
 #ifdef USE_FACTORY_AUTOREGISTER
@@ -35,7 +32,7 @@ void Projection_Stout_SU3::init(const Parameters &params) {
     vout.general(m_vl, "%s: construction\n", class_name.c_str());
     vout.increase_indent();
 
-    // strict check
+    // 严格检查
     if (CommonParameters::Nc() != NC) {
         vout.crucial(m_vl, "Error at %s: Nc = 3 is needed, but Nc = %d\n", class_name.c_str(),
                      CommonParameters::Nc());
@@ -56,7 +53,7 @@ void Projection_Stout_SU3::init() {
     vout.general(m_vl, "%s: construction (obsolete)\n", class_name.c_str());
     vout.increase_indent();
 
-    // strict check
+    // 严格检查
     if (CommonParameters::Nc() != NC) {
         vout.crucial(m_vl, "Error at %s: Nc = 3 is needed, but Nc = %d\n", class_name.c_str(),
                      CommonParameters::Nc());
@@ -87,7 +84,7 @@ void Projection_Stout_SU3::project(Field_G &U, const double alpha, const Field_G
     // Timer timer;
     // timer.start();
 
-    // in stout projection, parameter alpha is dummy.
+    // 在 Stout 投影中，参数 alpha 是占位参数。
 
     const int Nex = Uorg.nex();
     const int Nvol = Uorg.nvol();
@@ -202,21 +199,21 @@ void Projection_Stout_SU3::exp_iQ(Field_G &e_iQ, const Field_G &iQ) {
 
 /*!
 <ul>
-<li>See the implementation note "note_cloverHMC.pdf" (21 Mar 2012) by H.Matsufuru.
-<li>Evaluate \f$\Sigma_\mu'(x)\exp(iQ_\mu(x))+C_\mu^\dagger i\Lambda_\mu(x)\f$ and
-\f$i\Lambda_\mu(x)U_\mu(x)\f$ in eq.(93) <li>argument Sigmap \f$=\Sigma_\mu'(x)\f$ in eq.(93) in
-terms of (k)-th smearing. <li>argument Cst \f$=C_\mu(x)\f$ of eq.(43) in terms of (k-1)-th smearing.
-<li>argument Uorg \f$=U_\mu(x)\f$ in (k-1)-th smearing.
-<li>argument Xi is a resultant \f$\Sigma_\mu'(x)\exp(iQ_\mu(x))+C_\mu^\dagger i\Lambda_\mu(x)\f$.
-<li>argument iTheta is a resultant \f$i\Lambda_\mu(x)U_\mu(x)\f$.
-<li>Comment by [Y.Taniguchi 2012.04.16]
+<li>参见 H.Matsufuru 的实现笔记 "note_cloverHMC.pdf"（21 Mar 2012）。
+<li>计算式 (93) 中的 \f$\Sigma_\mu'(x)\exp(iQ_\mu(x))+C_\mu^\dagger i\Lambda_\mu(x)\f$ 和
+\f$i\Lambda_\mu(x)U_\mu(x)\f$。<li>参数 Sigmap 为式 (93) 中的 \f$=\Sigma_\mu'(x)\f$，对应第 (k) 次涂抹。
+<li>参数 Cst 为式 (43) 中的 \f$=C_\mu(x)\f$，对应第 (k-1) 次涂抹。
+<li>参数 Uorg 为 \f$=U_\mu(x)\f$，对应第 (k-1) 次涂抹。
+<li>参数 Xi 为结果 \f$\Sigma_\mu'(x)\exp(iQ_\mu(x))+C_\mu^\dagger i\Lambda_\mu(x)\f$。
+<li>参数 iTheta 为结果 \f$i\Lambda_\mu(x)U_\mu(x)\f$。
+<li>[Y.Taniguchi 2012.04.16] 的注释。
 </ul>
 */
 void Projection_Stout_SU3::force_recursive(Field_G &Xi, Field_G &iTheta, const double alpha,
                                            const Field_G &Sigmap, const Field_G &Cst,
                                            const Field_G &Uorg) {
 #pragma omp barrier
-    // in stout projection, parameter alpha is dummy.
+    // 在 Stout 投影中，参数 alpha 是占位参数。
 
     // Timer timer;
     // timer.start();
@@ -265,7 +262,7 @@ void Projection_Stout_SU3::force_recursive(Field_G &Xi, Field_G &iTheta, const d
             Mat_SU_N iQ3(NC);
             iQ3.mult_nn(iQ1, iQ2);
 
-            // In order to aviod 1Q1=0
+            // 为避免 1Q1=0
             Mat_SU_N e_iQ(NC), iGamma(NC);
 
             double norm = iQ1.norm2();
@@ -436,7 +433,7 @@ void Projection_Stout_SU3::set_uw(double &u, double &w, const Mat_SU_N &iQ2, con
 
     const double theta = acos(c0 / c0max);
 
-    //- output
+    //- 输出
     u = c13r * cos(theta / 3.0);
     w = sqrt(c1) * sin(theta / 3.0);
 }
@@ -466,7 +463,7 @@ double Projection_Stout_SU3::func_xi1(const double w) {
 
 void Projection_Stout_SU3::exp_iQ_bf(Field_G &e_iQ, const Field_G &iQ) {
 #pragma omp barrier
-    // brute force version of exponentiation: for check
+    // 指数运算的暴力版本：用于检查
 
     // const static int Nprec = 32;
     const int Nprec = 32;

@@ -1,10 +1,7 @@
 /*!
       @file    MultiGrid_Clover-tmpl.h
-      @brief   MultiGrid operation for Clover fermion
+      @brief   Clover 费米子的多重网格操作（模板版本）
       @author  KANAMORI Issaku (kanamori)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate:: 2#$
-      @version $LastChangedRevision: 2499 $
  */
 
 #include "runtime/randomNumberManager.h"
@@ -12,7 +9,7 @@
 #include "runtime/timer.h"
 
 namespace {
-// memory saving implementation: no work array of fields are needed
+// 省内存实现：不需要场的临时工作数组
 template <typename INDEX, typename AFIELD>
 void gramschmidt_in_block_impl(std::vector<AFIELD> &v, AFopr<AFIELD> *afopr,
                                const INDEX &block_index, AFIELD &tmp1, AFIELD &tmp2,
@@ -44,7 +41,7 @@ void gramschmidt_in_block_impl(std::vector<AFIELD> &v, AFopr<AFIELD> *afopr,
 
 #pragma omp barrier
 
-        // linear algebras on the fine lattice
+        // 细格点上的线性代数运算
         copy(tmp1, v[i]);
 #pragma omp barrier
 
@@ -52,26 +49,26 @@ void gramschmidt_in_block_impl(std::vector<AFIELD> &v, AFopr<AFIELD> *afopr,
 
         axpy(tmp1, real_t(1.0), tmp2);  // tmp1  = (1 + gm5) v[i]
         axpy(v[i], real_t(-1.0), tmp2); // v[i] := (1 - gm5) v[i]
-#pragma omp barrier                     // work on the fine lattice, done
+#pragma omp barrier                     // 细格点上的操作完成
 
-        // linear algebras with block
+        // 分块线性代数运算
         // ch=-1
         for (int j = 0; j < i; j++) {
             // P|v[i]> := P|v[i]> -  |v[j]> <v[j]|P|v[i]>
             block_dotc(block_prod, v[j], v[i], block_index);
             block_axpy(v[i], block_prod, v[j], real_t(-1.0), block_index);
         }
-#pragma omp barrier // work on the blocks, done
+#pragma omp barrier // 块上的操作完成
 
-        // normalize
-        // linear algebras on the fine lattice
+        // 归一化
+        // 细格点上的线性代数运算
         afopr->mult_gm5(tmp2, v[i]);
-        axpy(v[i], real_t(-1.0), tmp2); // apply P(-)
-#pragma omp barrier                     // work on the fine lattice, done
+        axpy(v[i], real_t(-1.0), tmp2); // 作用 P(-)
+#pragma omp barrier                     // 细格点上的操作完成
 
-        // linear algebras with block
+        // 分块线性代数运算
         block_norm2(block_norm, v[i], block_index);
-#pragma omp barrier // work on the blocks, done
+#pragma omp barrier // 块上的操作完成
 
         for (int k = is; k < ns; k++) {
             double n2 = block_norm[k];
@@ -87,18 +84,18 @@ void gramschmidt_in_block_impl(std::vector<AFIELD> &v, AFopr<AFIELD> *afopr,
             block_dotc(block_prod, v[j], tmp1, block_index);
             block_axpy(tmp1, block_prod, v[j], real_t(-1.0), block_index);
         }
-#pragma omp barrier // work on blocks, done
+#pragma omp barrier // 块上的操作完成
 
-        // normalize
+        // 归一化
 
-        // linear algebras on the fine lattice
+        // 细格点上的线性代数运算
         afopr->mult_gm5(tmp2, tmp1);
-        axpy(tmp1, real_t(1.0), tmp2); // apply P
-#pragma omp barrier                    // work on the fine lattice, done
+        axpy(tmp1, real_t(1.0), tmp2); // 作用 P
+#pragma omp barrier                    // 细格点上的操作完成
 
         // linear algebra with blocks
         block_norm2(block_norm, tmp1, block_index);
-#pragma omp barrier // work on the blocks, done
+#pragma omp barrier // 块上的操作完成
 
         for (int k = is; k < ns; ++k) {
             double n2 = block_norm[k];
@@ -106,7 +103,7 @@ void gramschmidt_in_block_impl(std::vector<AFIELD> &v, AFopr<AFIELD> *afopr,
         }
 #pragma omp barrier
 
-        // merge both chiralities
+        // 合并两种手征
         block_axpy(v[i], block_norm, tmp1, real_t(1.0), block_index);
     } // i
 
@@ -132,7 +129,7 @@ void make_coarse_vector_impl(AFIELD1 &coarse_vector, const AFIELD2 &fine_vector,
     typedef typename AFIELD1::real_t real_t;
 
     const int num_vectors = testvectors.size();
-    assert(coarse_vector.nin() == 4 * num_vectors); // 4: 2 for complex, 2 for chirality
+    assert(coarse_vector.nin() == 4 * num_vectors); // 4：2 个复分量 × 2 种手征
 
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, block_index.coarse_nvol());
@@ -146,7 +143,7 @@ void make_coarse_vector_impl(AFIELD1 &coarse_vector, const AFIELD2 &fine_vector,
     for (int i = 0; i < num_vectors; i++) {
 #pragma omp barrier
 
-        // linear algebra on fine lattice
+        // 细格点上的线性代数运算
         copy(tmp2, testvectors[i]);
         afopr->mult_gm5(tmp1, tmp2);
         axpy(tmp2, -1.0, tmp1);           // tmp2=(1-gm5)v[i]
@@ -154,7 +151,7 @@ void make_coarse_vector_impl(AFIELD1 &coarse_vector, const AFIELD2 &fine_vector,
 
 #pragma omp barrier
 
-        // linear algerbar with blocks
+        // 分块线性代数运算
 
         // ch=-1
         block_dotc(inner_prod, tmp2, fine_vector, block_index);
@@ -190,7 +187,7 @@ void make_fine_vector_impl(AFIELD2 &fine_vector, const AFIELD1 &coarse_vector,
     typedef typename AFIELD1::real_t real_t;
 
     const int num_vectors = testvectors.size();
-    assert(coarse_vector.nin() == 4 * num_vectors); // 4: 2 for complex, 2 for chirality
+    assert(coarse_vector.nin() == 4 * num_vectors); // 4：2 个复分量 × 2 种手征
 
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, block_index.coarse_nvol());
@@ -203,7 +200,7 @@ void make_fine_vector_impl(AFIELD2 &fine_vector, const AFIELD1 &coarse_vector,
 
 #pragma omp barrier
 
-    // linear algebra on fine lattice
+    // 细格点上的线性代数运算
 
     fine_vector.set(0.0);
 
@@ -215,7 +212,7 @@ void make_fine_vector_impl(AFIELD2 &fine_vector, const AFIELD1 &coarse_vector,
 
 #pragma omp barrier
 
-        // linear algebra with bolcks
+        // 分块线性代数运算
         for (int block_id = is; block_id < ns; block_id++) { // ch=-1
             int index_re = index.idx_SPr(i, 0, block_id, 0);
             int index_im = index.idx_SPi(i, 0, block_id, 0);
@@ -261,7 +258,7 @@ void set_testvectors_impl_global(std::vector<AFIELD> &testvectors, AFopr<AFIELD>
                 AIndex_lex<real_t, AFIELD::IMPL> index_f;
                 convert(index_f, testvectors[i], vec_tmp);
             }
-        } // omp parallel
+        } // OpenMP 并行区
 #pragma omp barrier
     } // i
 }
@@ -293,7 +290,7 @@ void set_testvectors_impl_local(std::vector<AFIELD> &testvectors, AFopr<AFIELD> 
     assert(nin == vec_tmp.nin() && nvol == vec_tmp.nvol());
     {
         //      const int seed_base=13957039; // charged pion: 139.57039 MeV
-        const int seed_base = 1395704; // charged pion: 139.57039 MeV
+        const int seed_base = 1395704; // 带电 π 介子：139.57039 MeV
         //      const int seed_base=493677; // charged Kaon: 493.677 MeV
         //      const int seed_base=1234567;
         int myrank = Communicator::nodeid();
@@ -340,7 +337,7 @@ void set_testvectors_impl_local(std::vector<AFIELD> &testvectors, AFopr<AFIELD> 
         set_testvectors_impl_local(testvectors, afopr, vec_tmp);
     }
 }
-} // end of namespace
+} // 命名空间结束
 
 template <class AFIELD1, class AFIELD2> void MultiGrid_Clover<AFIELD1, AFIELD2>::init_resources() {
     m_tmp1.reset(m_nin, m_fine_nvol, 1);
@@ -407,7 +404,7 @@ void MultiGrid_Clover<AFIELD1, AFIELD2>::set_coarse_array(const AFIELD1 &coarse_
             real_t re2 = coarse_vector.cmp(index_re2);
             real_t im2 = coarse_vector.cmp(index_im2);
 
-            // impl-2
+            // 实现 2
             //  |f> += cm (1-gm5)/2 |i> + cp (1+gm5)/2 |i>
             //       = (cm+cp) |i>/2  + (-cm+cp) gm5|i>/2
             //   cm=(re1,im1), cp=(re2,im2)
@@ -476,7 +473,7 @@ void MultiGrid_Clover<AFIELD1, AFIELD2>::make_fine_vector(AFIELD2 &fine_vector,
                                                           const AFIELD1 &coarse_vector) const {
     vout.detailed("%s: make_fine_vector is called\n", class_name.c_str());
 
-    // fine_vec
+    // 细格点向量
     // = coarse[ic, ch=-1, block] * P_-  testvecr[ic, block]
     //    + coarse[ic, ch=+1, block]*  P_+ testvec[ic, block]
     // = (coarse[ic, ch=-1, block] + coarse[ic, ch=+1, block])
@@ -507,10 +504,10 @@ void MultiGrid_Clover<AFIELD1, AFIELD2>::make_fine_vector(AFIELD2 &fine_vector,
     fine_vector.set(0.0);
 
     for (int ivec = 0; ivec < num_vectors; ++ivec) {
-        // imple-2
+        // 实现 2
         m_afopr_fine->mult_gm5(m_tmp1, m_testvectors[ivec]);
 
-        // impl-1
+        // 实现 1
         // copy(m_tmp2, m_testvectors[ivec]);
         // m_afopr_fine->mult_gm5(m_tmp1, m_tmp2);
         // axpy(m_tmp2, -1.0, m_tmp1);               // tmp2 = (1 - gm5) v[i]
@@ -520,9 +517,9 @@ void MultiGrid_Clover<AFIELD1, AFIELD2>::make_fine_vector(AFIELD2 &fine_vector,
 
         complex_t *array1 = &m_coarse_array[coarse_nvol * (2 * ivec)];
 
-        // impl-2
+        // 实现 2
         block_axpy(fine_vector, array1, m_testvectors[ivec], real_t(0.5), m_block_index);
-        // impl-1
+        // 实现 1
         // block_axpy(fine_vector, array1, m_tmp2, real_t(0.5),
         //                                                  m_block_index);
 
@@ -552,7 +549,7 @@ void MultiGrid_Clover<AFIELD1, AFIELD2>::make_coarse_vector(AFIELD1 &coarse_vect
 
     const int num_vectors = m_testvectors.size();
     assert(coarse_vector.nin() == 4 * num_vectors);
-    // 4: 2 for complex, 2 for chirality
+    // 4：2 个复分量 × 2 种手征
 
     const int coarse_nvol = m_block_index.coarse_nvol();
 
@@ -573,7 +570,7 @@ void MultiGrid_Clover<AFIELD1, AFIELD2>::make_coarse_vector(AFIELD1 &coarse_vect
         block_dotc(array2, m_tmp2, fine_vector, m_block_index);
 
 #pragma omp barrier
-    } // ivec
+    } // 测试向量索引
 
     set_coarse_vector(coarse_vector);
 

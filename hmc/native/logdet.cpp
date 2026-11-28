@@ -37,7 +37,7 @@ void evaluate(double mass, int nf, bool unit, double h) {
     FixedGaugeCloverForce derivative(director.get_config(), kap, coeff, {1, 1, 1, -1});
     Force_F_Smeared force(&derivative, &ds, &director);
     for (int cb = 0; cb < 2; ++cb) {
-        // Even local x extents give exactly one site of this parity per x pair.
+        // 局部 x 长度为偶数时，每个 x 对中恰好有一个该宇称的格点。
         std::vector<Mat12> blocks(half_volume);
         for (int j = 0; j < 12; ++j) {
             e.set(0.);

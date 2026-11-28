@@ -1,16 +1,10 @@
 /*!
 
-        @file    $Id: MultiGrid_Clover.cpp #$
+        @file    MultiGrid_Clover_float.cpp
 
-        @brief   MultiGrid operation for Clover fermion (SIMD version)
+        @brief   Clover 费米子的多重网格操作（单精度 SIMD 版本）
 
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate::  $
-
-        @version $LastChangedRevision: 2499 $
-
  */
 
 #include "define_vlen.h"
@@ -33,14 +27,14 @@ typedef float real_t;
 #include "field/aindex_coarse_lex.h"
 #include "field/aindex_block_lex.h"
 
-// template for MultiGrid_Clover
+// MultiGrid_Clover 的模板
 #include "solver/MultiGrid_Clover.h"
 #include "solver/MultiGrid_Clover-tmpl.h"
 
 typedef AField<float, QXS> AField_f;
 // #define USE_IMPL_IN_TMPL
 
-// specialization on single prec.
+// 单精度特化
 
 template <>
 const std::string MultiGrid_Clover<AField_f, AField_f>::class_name =

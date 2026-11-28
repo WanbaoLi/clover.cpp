@@ -1,15 +1,10 @@
 /*!
         @file    eigen_QR_Cmplx.cpp
 
-        @brief
+        @brief   复数矩阵的 QR 迭代特征值求解
 
         @author  Satoru Ueda  (sueda)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #include "math/eigen_QR_Cmplx.h"
 
@@ -29,13 +24,13 @@ std::valarray<double> Eigen_QR_Cmplx::solve(const double *matrix) {
         m_q[i * N2 + i * 2] = 1;
     }
 
-    // change to hessenberg matrix
+    // 先化为 Hessenberg 矩阵
     Decompose_Hessenberg_Cmplx hessenberg(N);
     hessenberg.set_matrix(&m_mat[0]);
     hessenberg.get_Hessenberg(&m_mat[0]);
     hessenberg.get_Q(&m_q[0]);
 
-    // # of unfound eigen value
+    // 尚未求出的特征值个数
     int Neigen = N;
     for (int i_iter = 0; i_iter < Niter; ++i_iter) {
         int r1 = Neigen - 1;
@@ -47,7 +42,7 @@ std::valarray<double> Eigen_QR_Cmplx::solve(const double *matrix) {
         double d_re = m_mat[re(r1, r1)];
         double d_im = m_mat[im(r1, r1)];
 
-        // get the last eigen value
+        // 取出最后一个特征值
         if (Neigen == 1) {
             eigen_val[re(0)] = d_re;
             eigen_val[im(0)] = d_im;
@@ -64,7 +59,7 @@ std::valarray<double> Eigen_QR_Cmplx::solve(const double *matrix) {
         double norm_c = c_re * c_re + c_im * c_im;
 
         if (norm_c < norm_ad * Stop_cond * Stop_cond) {
-            // When c is very small, d become eigen value.
+            // 当 c 很小时，d 即为特征值。
             eigen_val[re(r1)] = d_re;
             eigen_val[im(r1)] = d_im;
             c_re = c_im = 0;
@@ -73,16 +68,16 @@ std::valarray<double> Eigen_QR_Cmplx::solve(const double *matrix) {
             Neigen -= 1;
         }
 
-        // shift
+        // 移位
         for (int r = 0; r < Neigen; ++r) {
             m_mat[re(r, r)] -= d_re;
             m_mat[im(r, r)] -= d_im;
         }
 
-        // qr step
+        // QR 迭代步
         qr_step(Neigen);
 
-        // shift back
+        // 移位还原
         for (int r = 0; r < Neigen; ++r) {
             m_mat[re(r, r)] += d_re;
             m_mat[im(r, r)] += d_im;
@@ -96,10 +91,10 @@ void Eigen_QR_Cmplx::qr_step(const int rank) {
     std::valarray<double> tau(rank * 2);
 
     for (int r = 0; r < rank - 1; ++r) {
-        // diagnal part
+        // 对角部分
         double &alpha_re = m_mat[re(r, r)];
         double &alpha_im = m_mat[im(r, r)];
-        // sub diagnal part
+        // 次对角部分
         double &v1_re = m_mat[re(r + 1, r)];
         double &v1_im = m_mat[im(r + 1, r)];
 
@@ -113,14 +108,14 @@ void Eigen_QR_Cmplx::qr_step(const int rank) {
         double inv_sigma_re = tau[re(r)] / norm2_sigma;
         double inv_sigma_im = -tau[im(r)] / norm2_sigma;
 
-        // householder factor
+        // Householder 因子
         tau[re(r)] /= nu;
         tau[im(r)] /= nu;
 
         alpha_re = -nu;
         alpha_im = 0;
 
-        // householder vector
+        // Householder 向量
         double v_re = v1_re;
         double v_im = v1_im;
         v1_re = v_re * inv_sigma_re - v_im * inv_sigma_im;

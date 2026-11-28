@@ -1,10 +1,7 @@
 /*!
       @file    asolver_SAP_MINRES-tmpl.h
-      @brief   MinRes solver inside a SAP solver (Alt-version)
+      @brief   SAP 求解器内的 MINRES 求解器（模板版本）
       @author  KANAMORI Issaku (kanamori)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate:: 2#$
-      @version $LastChangedRevision: 2499 $
  */
 
 template <typename AFIELD>
@@ -33,7 +30,7 @@ template <typename AFIELD> void ASolver_SAP_MINRES<AFIELD>::init(void) {
 
 template <typename AFIELD> void ASolver_SAP_MINRES<AFIELD>::tidyup(void) {
     // ThreadManager::assert_single_thread(class_name);
-    // nothing is to be deleted.
+    // 没有需要删除的内容。
 }
 
 template <typename AFIELD>
@@ -42,7 +39,7 @@ void ASolver_SAP_MINRES<AFIELD>::set_parameters(const Parameters &params) {
 
     m_vl = vout.set_verbose_level(str_vlevel);
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     int Niter, Nrestart;
     double Stop_cond;
 
@@ -85,20 +82,20 @@ void ASolver_SAP_MINRES<AFIELD>::solve(AFIELD &x, const AFIELD &b, int &Nconv, r
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, m_block_index->coarse_nvol());
 
-#pragma omp barrier // fine
+#pragma omp barrier // 细格点
 
-    // init
+    // 初始化
     x.set(real_t(0.0));
     copy(m_r, b);
 
-#pragma omp barrier // coarse
+#pragma omp barrier // 粗格点
 
     for (int i = is; i < ns; ++i) {
         m_p2_block[i] = real_t(1.0);
         m_alpha_block[i] = complex_t(0.0, 0.0);
     }
 
-    // steps
+    // 迭代步
     for (int iter = 0; iter < m_Niter; ++iter) {
         m_fopr->mult_sap(m_p, m_r, eo);
 
@@ -109,16 +106,16 @@ void ASolver_SAP_MINRES<AFIELD>::solve(AFIELD &x, const AFIELD &b, int &Nconv, r
             if (m_p2_block[i] > 0.0) {
                 m_alpha_block[i] /= m_p2_block[i];
             } else {
-                // if the probe m_p is null, stop updating
-                // as m_p is null, m_alpha is automatically zero.
+                // 若探测向量 m_p 为空，则停止更新
+                // m_p 为空时 m_alpha 自动为零。
                 // m_alpha_block[i]=0.0;
             }
         }
         block_axpy_eo(x, &(m_alpha_block[0]), m_r, eo, real_t(1.0),
-                      *m_block_index); // uses +m_alpha_block
+                      *m_block_index); // 使用 +m_alpha_block
 
         block_axpy_eo(m_r, &(m_alpha_block[0]), m_p, eo, real_t(-1.0),
-                      *m_block_index); // used -m_alpha_block
+                      *m_block_index); // 使用 -m_alpha_block
 
 #ifdef DEBUG_MINRES
         block_norm2_eo(&(m_r2_block[0]), m_r, eo, *m_block_index);
@@ -141,10 +138,10 @@ void ASolver_SAP_MINRES<AFIELD>::solve(AFIELD &x, const AFIELD &b, int &Nconv, r
             r2 = Communicator::reduce_sum(r2);
             p2 = Communicator::reduce_sum(p2);
             vout.general(m_vl, "iter=%d , sum(r2)=%e  sum(p2)=%e\n", iter, r2, p2);
-        } // master
+        } // 主线程
 #pragma omp barrier
 #endif // DEBUG_MINRES
-    } // iter
+    } // 迭代
 
 #pragma omp barrier
 }

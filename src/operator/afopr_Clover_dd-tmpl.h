@@ -1,10 +1,7 @@
 /*!
       @file    afopr_Clover_dd-tmpl.h
-      @brief
+      @brief  域分解 Clover 费米子算符模板类的实现。
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #include "runtime/threadManager.h"

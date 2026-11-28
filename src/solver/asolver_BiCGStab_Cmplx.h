@@ -1,14 +1,9 @@
 /*!
         @file    asolver_BiCGStab_Cmplx.h
 
-        @brief
+        @brief   复数 BiCGStab 求解器
 
         @author  Yusuke Namekawa (namekawa)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2#$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef ASOLVER_BICGSTAB_Cmplx_H
@@ -21,29 +16,29 @@ using std::string;
 #include "operator/afopr.h"
 
 /*!
-    This class implements BiCGStab algorithm for nonhermitian matrix.
-    The product of vectors is treated in complex.
+    本类实现非厄米矩阵的 BiCGStab 算法。
+    向量内积按复数处理。
                                    [12 Feb 2012 Y.Namekawa]
-    (Coding history will be recovered from trac.)
-    YAML is implemented.           [14 Nov 2012 Y.Namekawa]
-    Multi-threaded.                [10 Jul 2014 H.Matsufuru]
-    Introduce unique_ptr to avoid memory leaks.
+    （编码历史将从 trac 恢复。）
+    支持 YAML 配置。               [14 Nov 2012 Y.Namekawa]
+    多线程化。                     [10 Jul 2014 H.Matsufuru]
+    引入 unique_ptr，避免内存泄漏。
                                    [21 Mar 2015 Y.Namekawa]
-    Add restart.                   [22 Feb 2016 Y.Namekawa]
-    Add flop_count.                [ 8 Aug 2016 Y.Namekawa]
-    Add use_init_guess.            [ 7 Jul 2017 Y.Namekawa]
-    Add a prescription to improve stability of BiCGStab, recommended
-    by Kanamori-san. See G.L.G.Sleijpen and H.A.van der Vorst,
-    Numerical Algorithms 10(1995)203-22.
+    增加 restart。                 [22 Feb 2016 Y.Namekawa]
+    增加 flop_count。              [ 8 Aug 2016 Y.Namekawa]
+    增加 use_init_guess。          [ 7 Jul 2017 Y.Namekawa]
+    增加提高 BiCGStab 稳定性的方案（由 Kanamori 建议）。
+    参见 G.L.G.Sleijpen 与 H.A.van der Vorst，
+    Numerical Algorithms 10(1995)203-22。
                                    [26 Apr 2018 Y.Namekawa]
-    Class template version.        [27 Jul 2019 H.Matsufuru]
-    Add initial guess, coeff_t     [ 4 Jun 2020 I.Kanamori]
+    类模板版本。                   [27 Jul 2019 H.Matsufuru]
+    增加初始猜测与 coeff_t。       [ 4 Jun 2020 I.Kanamori]
  */
 
 /*
-    Uses a prescription to improve stability of BiCGStab.
-    See G.L.G.Sleijpen and H.A.van der Vorst,
-    Numerical Algorithms 10(1995)203-22.
+    采用提高 BiCGStab 稳定性的方案。
+    参见 G.L.G.Sleijpen 与 H.A.van der Vorst，
+    Numerical Algorithms 10(1995)203-22。
  */
 
 template <typename AFIELD> class ASolver_BiCGStab_Cmplx : public ASolver<AFIELD> {
@@ -54,18 +49,18 @@ template <typename AFIELD> class ASolver_BiCGStab_Cmplx : public ASolver<AFIELD>
     using InitialGuess = typename ASolver<AFIELD>::InitialGuess;
 
   private:
-    AFopr<AFIELD> *m_fopr; //!< fermion operator.
+    AFopr<AFIELD> *m_fopr; //!< 费米子算符。
 
     bool m_use_fused;
-    int m_Niter;        //!< maximum iteration number.
-    real_t m_Stop_cond; //!< stopping criterion (squared).
+    int m_Niter;        //!< 最大迭代次数。
+    real_t m_Stop_cond; //!< 停止判据（平方）。
 
-    real_t m_Omega_tolerance; //!< tolerance for the stability
+    real_t m_Omega_tolerance; //!< 稳定性容差
 
-    real_t m_ecrit; //!< to avoid too small denominator denominator.
+    real_t m_ecrit; //!< 避免分母过小。
 
-    //! Matsufuru added: new AField_dev implementation
-    //! Kanamori Modified: m_x is now a reference through pointer
+    //! Matsufuru 添加：新的 AField_dev 实现
+    //! Kanamori 修改：m_x 现通过指针引用
     AFIELD *m_px;
     AFIELD m_r, m_p, m_rh, m_v, m_t;
 
@@ -76,50 +71,50 @@ template <typename AFIELD> class ASolver_BiCGStab_Cmplx : public ASolver<AFIELD>
     };
 
   protected:
-    //! to remember convergence iteration to provide flop count.
+    //! 记录收敛时的迭代次数，用于计算浮点运算次数。
     int m_nconv;
 
-    //! to remember convergence iteration to provide flop count.
+    //! 记录收敛时的迭代次数，用于计算浮点运算次数。
     int m_init_mult;
 
-    //! mode switch for initial guess
+    //! 初始猜测模式开关
     InitialGuess m_initial_mode;
 
-    //! calling constructor without fermion operator is forbidden.
+    //! 禁止调用不带费米子算符的构造函数。
     ASolver_BiCGStab_Cmplx() {}
 
   public:
-    //! constructor.
+    //! 构造函数。
     ASolver_BiCGStab_Cmplx(AFopr<AFIELD> *fopr)
         : m_fopr(fopr), m_Niter(0), m_Stop_cond(0.0L), m_initial_mode(InitialGuess::RHS) {
         vout.paranoiac("setting fopr to ASolver_BiCGStab_Cmplx: fopr=%p\n", fopr);
         this->init();
     }
 
-    //! destructor.
+    //! 析构函数。
     ~ASolver_BiCGStab_Cmplx() { this->tidyup(); }
 
-    //! setting parameters by a Parameter object.
+    //! 通过 Parameter 对象设置参数。
     void set_parameters(const Parameters &params);
 
-    //! setting parameters.
+    //! 设置参数。
     void set_parameters(const int Niter, const real_t Stop_cond);
 
-    //! setting parameters.
+    //! 设置参数。
     void set_parameters(const int Niter, const real_t Stop_cond, const InitialGuess init_guess);
 
     void set_init_mode(const InitialGuess init_guess) { m_initial_mode = init_guess; }
 
-    //! setting BiCGStab specific parameters.
+    //! 设置 BiCGStab 专用参数。
     void set_parameters_BiCGStab_series(const real_t Omega_tolerance);
 
-    //! solver main.
+    //! 求解主流程。
     void solve(AFIELD &xq, const AFIELD &b, int &nconv, real_t &diff);
 
-    //! returns the pointer to the fermion operator.
+    //! 返回费米子算符指针。
     AFopr<AFIELD> *get_fopr() { return m_fopr; }
 
-    //! returns the floating point operation count.
+    //! 返回浮点运算次数。
     double flop_count();
 
   protected:

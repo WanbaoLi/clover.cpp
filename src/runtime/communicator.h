@@ -1,14 +1,9 @@
 /*!
         @file    communicator.h
 
-        @brief
+        @brief   声明封装 MPI 的通信库。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef COMMUNICATOR_INCLUDED
@@ -27,231 +22,225 @@ using std::string;
 
 class Channel;
 
-//! Communication library which wraps MPI.
+//! 封装 MPI 的通信库。
 
 /**
-  This class provides a communication library which wraps
-  MPI (Message Passing Interface) if the implementation
-  file communicator_mpi.cpp is bound.
-  In the single processor environment with no MPI library,
-  communicator_single.cpp should be bound instead.
-  [28 Dec 2011 H.Matsufuru]
+  本类提供封装 MPI（Message Passing Interface）的通信库，
+  前提是绑定了实现文件 communicator_mpi.cpp。
+  在没有 MPI 库的单处理器环境中，应改为绑定
+  communicator_single.cpp。
+  [2011 年 12 月 28 日 H.Matsufuru]
 
-  This class defines interface of inter-node communication routines.
-  All methods are static, i.e. class-methods (like global).
-  The explicit definitions are hidden in the implementation classes.
+  本类定义节点间通信例程的接口。
+  所有方法都是静态的，即类方法（类似全局函数）。
+  具体定义隐藏在各实现类中。
 
-  Add complex args                [08 Aug 2020 Y.Namekawa]
+  增加复数参数                [2020 年 8 月 8 日 Y.Namekawa]
 */
 
-// forward declaration
+// 前向声明
 // class Channel;
 
 class Communicator {
   public:
-    //! initialize communicator
+    //! 初始化通信子
 
     /**
-       initialize communicator.
-       @param pargc pointer to argc passed from main function.
-       @param pargv pointer to argv passed from main function.
+       初始化通信子。
+       @param pargc 指向 main 函数传入的 argc。
+       @param pargv 指向 main 函数传入的 argv。
 
-       they would further be passed to communication library
-       for hints to machine-dependent configurations.
+       它们会进一步传给通信库，作为机器相关配置的提示。
     */
     static int init(int *pargc, char ***pargv);
 
-    //! finalize communicator
+    //! 结束通信子
 
     /**
-       finalize communicator.
-       terminates communication environment.
+       结束通信子。
+       终止通信环境。
     */
     static int finalize();
 
-    //! terminate communicator
+    //! 中止通信子
 
     /**
-       terminate communicator immediately
-       at some erroneous situations.
+       在某些错误情形下立即中止通信子。
     */
     static void abort();
 
-    //! setup communicator
+    //! 设置通信子
 
     /**
-       setup communicator environment such as logical layout.
-       called after the parameters are obtained.
-       @param ninstance specifies multiplicity of trivial parallelism.
-       (expects 1 at present).
+       设置通信子环境，例如逻辑布局。
+       在取得参数之后调用。
+       @param ninstance 指定平凡并行的重数。
+       （目前期望为 1）。
      */
     static int setup(int ninstance = 1);
 
     /**
-       setup communicator environment with lattice size and
-       (hint of) grid size provided.
-       @param grid_size may be incomplete, in that case it is
-       determined from the total number of processes and the
-       lattice size and overwritten.
+       在给定格点尺寸和（提示的）网格尺寸的情况下设置通信子环境。
+       @param grid_size 可能不完整，此时会由进程总数和格点尺寸
+       确定并覆盖。
      */
 
     static int setup(const std::vector<int> &lattice_size, std::vector<int> &grid_size,
                      int ninstance = 1);
 
-    // info about rank
-    static bool is_primary(); //!< check if the present node is primary in small communicator.
+    // rank 进程信息
+    static bool is_primary(); //!< 检查当前节点在小通信子中是否为主节点。
     static bool
-    is_primary_master(); //!< check if the present node is primary in global communicator.
+    is_primary_master(); //!< 检查当前节点在全局通信子中是否为主节点。
 
-    static int self(); //!< rank within small world.
+    static int self(); //!< 小世界内的 rank 进程。
 
-    static int nodeid() { return self(); } //!< alternative name for self().
-    static int size();                     //!< size of small world.
+    static int nodeid() { return self(); } //!< self() 的别名。
+    static int size();                     //!< 小世界的大小。
 
 #ifdef ENABLE_MULTI_INSTANCE
-    static int self_global(); //!< rank within global communicator.
-    static int world_id();    //!< id for the current small world.
+    static int self_global(); //!< 全局通信子内的 rank 进程。
+    static int world_id();    //!< 当前小世界的 id。
 #endif
 
-    // layout
-    static int ipe(const int dir); //!< logical coordinate of current proc.
-    static int npe(const int dir); //!< logical grid extent
+    // 布局
+    static int ipe(const int dir); //!< 当前进程的逻辑坐标。
+    static int npe(const int dir); //!< 逻辑网格尺寸
 
     static int grid_rank(int *rank,
-                         const int *grid_coord); //!< find rank number from grid coordinate.
+                         const int *grid_coord); //!< 由网格坐标求 rank 编号。
     static int grid_coord(int *grid_coord,
-                          const int rank); //!< find grid coordinate from rank number.
-    static int grid_dims(int *grid_dims);  //!< find grid dimensions.
+                          const int rank); //!< 由 rank 编号求网格坐标。
+    static int grid_dims(int *grid_dims);  //!< 求网格尺寸。
 
-    // synchronize
-    static int sync(); //!< synchronize within small world.
+    // 同步
+    static int sync(); //!< 在小世界内同步。
 
-    // synchronize (w/o busy wait)
-    static int sync_usleep(); //!< synchronize within small world. (slow but no busy wait)
+    // 同步（不忙等）
+    static int sync_usleep(); //!< 在小世界内同步。（较慢但不忙等）
 
 #ifdef ENABLE_MULTI_INSTANCE
-    static int sync_global(); //!< synchronize all processes.
+    static int sync_global(); //!< 同步所有进程。
 #endif
 
-    // data transfer
+    // 数据传输
     static int broadcast(int count, dcomplex *data,
-                         int sender); //!< broadcast array of dcomplex from sender.
+                         int sender); //!< 从 sender 广播 dcomplex 数组。
     static int broadcast(int count, double *data,
-                         int sender); //!< broadcast array of double from sender.
+                         int sender); //!< 从 sender 广播 double 数组。
     static int broadcast(int count, float *data,
-                         int sender); //!< broadcast array of float from sender.
+                         int sender); //!< 从 sender 广播 float 数组。
     static int broadcast(int count, int *data,
-                         int sender); //!< broadcast array of integer from sender.
+                         int sender); //!< 从 sender 广播整数数组。
     static int broadcast(int count, string &data,
-                         int sender); //!< broadcast a string from sender. count is insignificant.
+                         int sender); //!< 从 sender 广播字符串。count 无意义。
 
     static int exchange(int count, dcomplex *recv_buf, dcomplex *send_buf, int idir, int ipm,
-                        int tag); //!< receive array of dcomplex from upstream specified by idir and
-                                  //!< ipm, and send array to downstream.
+                        int tag); //!< 从由 idir 和
+                                  //!< ipm 指定的上游接收 dcomplex 数组，并向下游发送数组。
     static int exchange(int count, double *recv_buf, double *send_buf, int idir, int ipm,
-                        int tag); //!< receive array of double from upstream specified by idir and
-                                  //!< ipm, and send array to downstream.
+                        int tag); //!< 从由 idir 和
+                                  //!< ipm 指定的上游接收 double 数组，并向下游发送数组。
     static int exchange(int count, float *recv_buf, float *send_buf, int idir, int ipm,
-                        int tag); //!< receive array of float from upstream specified by idir and
-                                  //!< ipm, and send array to downstream.
+                        int tag); //!< 从由 idir 和
+                                  //!< ipm 指定的上游接收 float 数组，并向下游发送数组。
     static int exchange(int count, int *recv_buf, int *send_buf, int idir, int ipm,
-                        int tag); //!< receive array of int from upstream specified by idir and ipm,
-                                  //!< and send array to downstream.
+                        int tag); //!< 从由 idir 和 ipm 指定的上游接收 int 数组，
+                                  //!< 并向下游发送数组。
 
     static int send_1to1(int count, dcomplex *recv_buf, dcomplex *send_buf, int p_to, int p_from,
-                         int tag); //!< send array of dcomplex from rank p_from to rank p_to.
-                                   //!< communication distinguished by tag.
+                         int tag); //!< 把 dcomplex 数组从 rank p_from 发送到 p_to。
+                                   //!< 通信由 tag 标签区分。
     static int send_1to1(int count, double *recv_buf, double *send_buf, int p_to, int p_from,
-                         int tag); //!< send array of double from rank p_from to rank p_to.
-                                   //!< communication distinguished by tag.
+                         int tag); //!< 把 double 数组从 rank p_from 发送到 p_to。
+                                   //!< 通信由 tag 标签区分。
     static int send_1to1(int count, float *recv_buf, float *send_buf, int p_to, int p_from,
-                         int tag); //!< send array of float from rank p_from to rank p_to.
-                                   //!< communication distinguished by tag.
+                         int tag); //!< 把 float 数组从 rank p_from 发送到 p_to。
+                                   //!< 通信由 tag 标签区分。
     static int send_1to1(int count, int *recv_buf, int *send_buf, int p_to, int p_from,
-                         int tag); //!< send array of int from rank p_from to rank p_to.
-                                   //!< communication distinguished by tag.
+                         int tag); //!< 把 int 数组从 rank p_from 发送到 p_to。
+                                   //!< 通信由 tag 标签区分。
 
     static int
     reduce_sum(int count, dcomplex *recv_buf, dcomplex *send_buf,
-               int pattern = 0); //!< make a global sum of an array of dcomplex over the
-                                 //!< communicator. pattern specifies the dimensions to be reduced.
+               int pattern = 0); //!< 在通信子上对 dcomplex 数组做全局求和。
+                                 //!< pattern 指定要归约的维度。
     static int
     reduce_sum(int count, double *recv_buf, double *send_buf,
-               int pattern = 0); //!< make a global sum of an array of double over the communicator.
-                                 //!< pattern specifies the dimensions to be reduced.
+               int pattern = 0); //!< 在通信子上对 double 数组做全局求和。
+                                 //!< pattern 指定要归约的维度。
     static int
     reduce_sum(int count, float *recv_buf, float *send_buf,
-               int pattern = 0); //!< make a global sum of an array of float over the communicator.
-                                 //!< pattern specifies the dimensions to be reduced.
+               int pattern = 0); //!< 在通信子上对 float 数组做全局求和。
+                                 //!< pattern 指定要归约的维度。
     static int
     reduce_sum(int count, int *recv_buf, int *send_buf,
-               int pattern = 0); //!< make a global sum of an array of int over the communicator.
-                                 //!< pattern specifies the dimensions to be reduced.
+               int pattern = 0); //!< 在通信子上对 int 数组做全局求和。
+                                 //!< pattern 指定要归约的维度。
 
     static int
     reduce_max(int count, double *recv_buf, double *send_buf,
-               int pattern = 0); //!< find a global maximum of an array of double over the
-                                 //!< communicator. pattern specifies the dimensions to be reduced.
+               int pattern = 0); //!< 在通信子上对 double 数组求全局最大值。
+                                 //!< pattern 指定要归约的维度。
     static int
     reduce_max(int count, float *recv_buf, float *send_buf,
-               int pattern = 0); //!< find a global maximum of an array of float over the
-                                 //!< communicator. pattern specifies the dimensions to be reduced.
+               int pattern = 0); //!< 在通信子上对 float 数组求全局最大值。
+                                 //!< pattern 指定要归约的维度。
     static int
     reduce_max(int count, int *recv_buf, int *send_buf,
-               int pattern = 0); //!< find a global maximum of an array of int over the
-                                 //!< communicator. pattern specifies the dimensions to be reduced.
+               int pattern = 0); //!< 在通信子上对 int 数组求全局最大值。
+                                 //!< pattern 指定要归约的维度。
 
     static int
     reduce_min(int count, double *recv_buf, double *send_buf,
-               int pattern = 0); //!< find a global minimum of an array of double over the
-                                 //!< communicator. pattern specifies the dimensions to be reduced.
+               int pattern = 0); //!< 在通信子上对 double 数组求全局最小值。
+                                 //!< pattern 指定要归约的维度。
     static int
     reduce_min(int count, float *recv_buf, float *send_buf,
-               int pattern = 0); //!< find a global minimum of an array of float over the
-                                 //!< communicator. pattern specifies the dimensions to be reduced.
+               int pattern = 0); //!< 在通信子上对 float 数组求全局最小值。
+                                 //!< pattern 指定要归约的维度。
     static int
     reduce_min(int count, int *recv_buf, int *send_buf,
-               int pattern = 0); //!< find a global minimum of an array of int over the
-                                 //!< communicator. pattern specifies the dimensions to be reduced.
+               int pattern = 0); //!< 在通信子上对 int 数组求全局最小值。
+                                 //!< pattern 指定要归约的维度。
 
-    static dcomplex reduce_sum(dcomplex); //!< alternative interface to reduce_sum(). returns the
-                                          //!< global sum of a dcomplex over the whole communicator.
-    //- NB. no reduce_{max,min} for dcomplex
+    static dcomplex reduce_sum(dcomplex); //!< reduce_sum() 的替代接口。返回
+                                          //!< 整个通信子上 dcomplex 的全局和。
+    //- 注意：dcomplex 没有 reduce_{max,min}
     // static dcomplex reduce_max(dcomplex);
     // static dcomplex reduce_min(dcomplex);
 
-    static double reduce_sum(double); //!< alternative interface to reduce_sum(). returns the global
-                                      //!< sum of a double over the whole communicator.
-    static double reduce_max(double); //!< alternative interface to reduce_max(). returns the global
-                                      //!< sum of a double over the whole communicator.
-    static double reduce_min(double); //!< alternative interface to reduce_min(). returns the global
-                                      //!< sum of a double over the whole communicator.
+    static double reduce_sum(double); //!< reduce_sum() 的替代接口。返回
+                                      //!< 整个通信子上 double 的全局和。
+    static double reduce_max(double); //!< reduce_max() 的替代接口。返回
+                                      //!< 整个通信子上 double 的全局最大值。
+    static double reduce_min(double); //!< reduce_min() 的替代接口。返回
+                                      //!< 整个通信子上 double 的全局最小值。
 
-    static float reduce_sum(float); //!< alternative interface to reduce_sum(). returns the global
-                                    //!< sum of a float over the whole communicator.
-    static float reduce_max(float); //!< alternative interface to reduce_max(). returns the global
-                                    //!< sum of a float over the whole communicator.
-    static float reduce_min(float); //!< alternative interface to reduce_min(). returns the global
-                                    //!< sum of a float over the whole communicator.
+    static float reduce_sum(float); //!< reduce_sum() 的替代接口。返回
+                                    //!< 整个通信子上 float 的全局和。
+    static float reduce_max(float); //!< reduce_max() 的替代接口。返回
+                                    //!< 整个通信子上 float 的全局最大值。
+    static float reduce_min(float); //!< reduce_min() 的替代接口。返回
+                                    //!< 整个通信子上 float 的全局最小值。
 
-    static double get_time(); //!< obtain a wall-clock time.
+    static double get_time(); //!< 获取墙钟时间。
 
-    // async communication
+    // 异步通信
     static Channel *send_init(int count, int idir, int ipm);
     static Channel *recv_init(int count, int idir, int ipm);
 
-    // async communication with given buffer [2017.09.02 H.Matsufuru]
+    // 使用给定缓冲区的异步通信 [2017.09.02 H.Matsufuru]
     static Channel *send_init(int count, int idir, int ipm, void *buf);
     static Channel *recv_init(int count, int idir, int ipm, void *buf);
 
-    // debug
+    // 调试
     static int status();
 
-    //! base case
+    //! 基类
 
     /**
-       this class defines base case for data exchange that are specified
-       by plain streams of bytes of size.
+       本类定义数据交换的基类，数据交换由大小为 size 的普通字节流指定。
      */
     class Base {
       public:
@@ -264,12 +253,11 @@ class Communicator {
     };
 
   private:
-    //! no instance at all
+    //! 完全不允许实例化
 
     /**
-       communicator class is not indented to be instantiated.
-       constructor, copy constroctor, assignment operator, and destructor
-       are defined as private.
+       通信子类不打算被实例化。
+       构造函数、拷贝构造函数、赋值运算符和析构函数均定义为私有。
     */
     Communicator() {}
     Communicator(const Communicator &) {}

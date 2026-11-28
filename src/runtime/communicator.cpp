@@ -1,24 +1,19 @@
 /*!
         @file    communicator.cpp
 
-        @brief
+        @brief   Communicator 类的 MPI 实现，委托给 Communicator_impl 类。
 
         @author  Hideo Matsufuru  (matsufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
  */
 
 #include "runtime/layout.h"
 
 /**
-   MPI implementation of Communicator class
-   which delegates to Communicator_impl class.
+   Communicator 类的 MPI 实现，
+   委托给 Communicator_impl 类。
 
-   removed send_init(...) and recv_init(...)
-                            [5 May 2022 I.Kanamori]
+   移除了 send_init(...) 和 recv_init(...)
+                            [2022 年 5 月 5 日 I.Kanamori]
 
 
  */
@@ -176,7 +171,7 @@ int Communicator::reduce_sum(int count, int *recv_buf, int *send_buf, int patter
                                            MPI_SUM, pattern);
 }
 
-//- NB. no reduce_max for dcomplex
+//- 注意：dcomplex 没有 reduce_max
 
 int Communicator::reduce_max(int count, double *recv_buf, double *send_buf, int pattern) {
     return Communicator_impl::Base::reduce(count, (void *)recv_buf, (void *)send_buf, MPI_DOUBLE,
@@ -193,7 +188,7 @@ int Communicator::reduce_max(int count, int *recv_buf, int *send_buf, int patter
                                            MPI_MAX, pattern);
 }
 
-//- NB. no reduce_min for dcomplex
+//- 注意：dcomplex 没有 reduce_min
 
 int Communicator::reduce_min(int count, double *recv_buf, double *send_buf, int pattern) {
     return Communicator_impl::Base::reduce(count, (void *)recv_buf, (void *)send_buf, MPI_DOUBLE,
@@ -217,7 +212,7 @@ dcomplex Communicator::reduce_sum(dcomplex a) {
     return ar;
 }
 
-//- NB. no reduce_{max,min} for dcomplex
+//- 注意：dcomplex 没有 reduce_{max,min}
 // dcomplex Communicator::reduce_max(dcomplex v);
 // dcomplex Communicator::reduce_min(dcomplex v);
 

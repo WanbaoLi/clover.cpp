@@ -1,15 +1,10 @@
 /*!
         @file    eigen_QR_Cmplx.h
 
-        @brief
+        @brief   复数矩阵的 QR 迭代特征值求解
 
         @author  Satoru Ueda  (sueda)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #ifndef EIGEN_QR_CMPLX_INCLUDED
 #define EIGEN_QR_CMPLX_INCLUDED

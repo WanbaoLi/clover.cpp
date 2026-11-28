@@ -1,10 +1,7 @@
 /*!
         @file    asmear.h
-        @brief
+        @brief   链接变量涂抹的模板基类。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef ASMEAR_INCLUDED
@@ -17,14 +14,13 @@
 #include "runtime/factory.h"
 #endif
 
-//! Base template class for smearing of link variables.
+//! 链接变量涂抹的模板基类。
 
 /*!
-   This template class provide the base class of smearing.
-
-   - original version              [28 Dec 2011 H.Matsufuru]
-   - template base class           [20 Feb 2023 H.Matsufuru]
- */
+   该模板类提供涂抹的基类。
+- 原始版本                     [28 Dec 2011 H.Matsufuru]
+   - 模板基类                     [20 Feb 2023 H.Matsufuru]
+   */
 
 template <typename AFIELD> class ASmear {
   public:

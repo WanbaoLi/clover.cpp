@@ -1,10 +1,7 @@
 /*!
         @file    alt_impl.h
-        @brief
+        @brief   各 IMPL 的对齐大小。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef ALT_IMPL_INCLUDED
@@ -12,7 +9,7 @@
 
 enum Impl { CORELIB, SIMD, SIMD2, VECTOR, QXS, ACCEL, OPENACC };
 
-// alignment for each IMPL
+// 各 IMPL 的对齐大小
 template <Impl IMPL> constexpr int alignment_size();
 
 #endif

@@ -1,10 +1,7 @@
 /*!
         @file    director_Smear.cpp
-        @brief
+        @brief   涂抹配置管理器的实现。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #include "gauge/director_Smear.h"
@@ -57,7 +54,7 @@ void Director_Smear::set_parameters(const Parameters &params) {
         m_vl = vout.set_verbose_level(vlevel);
     }
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     int Nsmear;
 
     int err = 0;

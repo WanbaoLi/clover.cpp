@@ -1,10 +1,7 @@
 /*!
         @file    forceSmear_APE.cpp
-        @brief
+        @brief   APE 涂抹费米子力的递推实现。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #include "gauge/forceSmear_APE.h"
@@ -82,7 +79,7 @@ void ForceSmear_APE::set_parameters(const Parameters &params) {
         m_vl = vout.set_verbose_level(vlevel);
     }
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     double rho1;
 
     int err = 0;
@@ -232,14 +229,14 @@ void ForceSmear_APE::force_each(Field_G &Sigma_mu, const Field_G &V_mu, const Fi
 
 void ForceSmear_APE::staple(Field_G &c, const Field_G &u_mu, const Field_G &u_nu, const int mu,
                             const int nu) {
-    //- upper direction
+    //- 上方向
     m_shift->backward(*m_v1, u_mu, nu);
     mult_Field_Gnn(*m_v2, 0, u_nu, 0, *m_v1, 0);
     m_shift->backward(*m_v1, u_nu, mu);
     mult_Field_Gnd(c, 0, *m_v2, 0, *m_v1, 0);
 #pragma omp barrier
 
-    //- lower direction
+    //- 下方向
     m_shift->backward(*m_v2, u_nu, mu);
     mult_Field_Gnn(*m_v1, 0, u_mu, 0, *m_v2, 0);
     mult_Field_Gdn(*m_v2, 0, u_nu, 0, *m_v1, 0);

@@ -46,9 +46,9 @@ inline std::array<Z, 12> inverse_column(const Mat12 &l, int col) {
     return v;
 }
 
-// One HMC force request supplies an immutable smeared gauge field. Bridge's
-// smearing wrapper revisits set_config before each bilinear; the Clover term
-// and its staples can be prepared once for this field and this mass.
+// 一次 HMC 力请求提供固定不变的涂抹规范场。Bridge++ 的
+// 涂抹封装会在每个双线性前重新调用 set_config；对同一个场与同一个质量，
+// Clover 项及其 staple 只需准备一次。
 class FixedGaugeCloverForce final : public Force_F_Clover_Nf2 {
     Field *const links_;
 

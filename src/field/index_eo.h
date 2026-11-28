@@ -1,14 +1,11 @@
 /*!
         @file    index_eo.h
 
-        @brief
+        @brief   奇偶格点索引的声明。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
 
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef INDEX_EO_INCLUDED
@@ -24,23 +21,18 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Even-odd site index.
+//! 奇偶格点索引。
 
 /*!
-    This class defines even-odd site index.
-    Only the site degree of freedom is concerned.
-    Nx (x-extent inside a node) must be even in the present
-    implementation.
-    Coverting from and reverting to the lexical site index are
-    implemented as member functions of this class.
-    In present implementation, there is no superclass structure,
-    and thus polymorphism is not available.
-    Some of method names might be confusing; restructuring may
-    be helpful.
-                                      [25 Dec 2011 H.Matsufuru]
-    Multi-threading is applied to methods.
-                                      [29 Nov 2021 H.Matsufuru]
-*/
+    该类定义奇偶格点索引，只涉及格点自由度。
+    当前实现要求 Nx（节点内的 x 方向长度）为偶数。
+    与词典序格点索引之间的相互转换由本类的成员函数实现。
+    当前实现没有超类结构，因此不支持多态。
+    部分方法名可能不易理解，重新组织或许更好。
+    [25 Dec 2011 H.Matsufuru]
+    各方法已支持多线程。
+    [29 Nov 2021 H.Matsufuru]
+    */
 class Index_eo {
   public:
     static const std::string class_name;
@@ -50,7 +42,7 @@ class Index_eo {
 
     int m_Nx, m_Ny, m_Nz, m_Nt, m_Nvol;
     int m_Nx2, m_Nvol2;
-    int m_node_eo; //!< {0, 1}: local origin is on even/odd side
+    int m_node_eo; //!< {0, 1}：局域原点位于奇/偶侧
 
     std::vector<int> m_yzt_eo;
     std::vector<int> m_site_up;
@@ -115,7 +107,7 @@ class Index_eo {
         return m_site_dn[s];
     }
 
-    //! initial setup.
+    //! 初始化。
     void init();
 
     void convertField(Field &eo, const Field &lex);

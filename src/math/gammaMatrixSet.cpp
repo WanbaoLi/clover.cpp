@@ -1,15 +1,10 @@
 /*!
         @file    gammaMatrixSet.cpp
 
-        @brief
+        @brief   Gamma 矩阵集合子类的工厂注册
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #include "math/gammaMatrixSet.h"
 
@@ -17,7 +12,7 @@
 
 #ifdef USE_FACTORY_AUTOREGISTER
 #else
-// setup factories for all subclasses
+// 为所有子类设置工厂
 
 #include "math/gammaMatrixSet_Dirac.h"
 #include "math/gammaMatrixSet_Chiral.h"

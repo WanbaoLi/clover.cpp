@@ -1,18 +1,13 @@
 /*!
         @file    bridge_setup.cpp
 
-        @brief
+        @brief   Bridge++ 库初始化与收尾的实现
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: kanamori $
-
-        @date    $LastChangedDate:: 2025-05-27 18:31:04 #$
-
-        @version $LastChangedRevision: 2644 $
-*/
+ */
 
 /*
-  Only the master node opens the logfile [22 April 2025 kanamori]
+  仅主进程打开日志文件 [22 April 2025 kanamori]
  */
 
 #include "runtime/bridge_setup.h"
@@ -34,13 +29,13 @@
 #endif
 
 int bridge_initialize(int *pargc, char ***pargv) {
-    // initialize communicator
+    // 初始化通信子
     Communicator::init(pargc, pargv);
 
-    // initialize thread manager
+    // 初始化线程管理器
     //-
 
-    // setup factory
+    // 设置工厂
 #if defined(USE_FACTORY) && !defined(USE_FACTORY_AUTOREGISTER)
     bridge_init_factory();
 #endif
@@ -49,7 +44,7 @@ int bridge_initialize(int *pargc, char ***pargv) {
     // bridge_report_factory();
 #endif
 
-    // show banner
+    // 显示版本信息
     vout.general("Bridge++ %s\n\n", BRIDGE_VERSION);
 
     Timer::timestamp();
@@ -89,8 +84,8 @@ int bridge_finalize() {
 
 void bridge_setup(const Parameters &params) {
     std::vector<int> lattice_size;
-    std::vector<int> grid_size = std::vector<int>(); // will be auto-shaped.
-    int number_of_threads = 0;                       // will be auto-adjusted.
+    std::vector<int> grid_size = std::vector<int>(); // 将自动确定形状。
+    int number_of_threads = 0;                       // 将自动调整。
     int number_of_colors = Nc;
     std::string logfile = "stdout";
     std::string ildg_logfile = "stdout";
@@ -120,7 +115,7 @@ void bridge_setup(const std::vector<int> &lattice_size, const std::vector<int> &
 void bridge_setup(const std::vector<int> &lattice_size, const std::vector<int> &grid_size_hint,
                   const int number_of_threads, const int number_of_colors,
                   const std::string &logfile, const std::string &verbose_level) {
-    // report
+    // 输出信息
     vout.general("Main: input parameters\n");
     vout.general("  lattice_size     = %s\n", Parameters::to_string(lattice_size).c_str());
     vout.general("  grid_size        = %s\n", Parameters::to_string(grid_size_hint).c_str());
@@ -129,27 +124,27 @@ void bridge_setup(const std::vector<int> &lattice_size, const std::vector<int> &
     vout.general("  logfile          = %s\n", logfile.c_str());
     vout.general("  vlevel           = %s\n", verbose_level.c_str());
 
-    // setup communicator
-    // grid may be auto-shaped.
+    // 设置通信子
+    // 进程网格可能被自动确定。
 
     std::vector<int> grid_size(grid_size_hint);
 
     Communicator::setup(lattice_size, grid_size);
 
-    // store to global parameters
+    // 存入全局参数
     CommonParameters::init(lattice_size, grid_size, number_of_colors);
 
-    // setup thread mananger
+    // 设置线程管理器
     ThreadManager::init(number_of_threads);
 
-    // set log parameters
+    // 设置日志参数
     Bridge::VerboseLevel vl = Bridge::BridgeIO::set_verbose_level(verbose_level);
     CommonParameters::init_Vlevel(vl);
 
     if ((logfile.size() > 0) && (logfile != "stdout")) {
         vout.init(logfile, 0);
     } else {
-        vout.init("stdout"); // all processes [for backward compatibility]
+        vout.init("stdout"); // 所有进程 [为向后兼容]
     }
 }
 

@@ -1,11 +1,9 @@
 /*!
         @file    aindex_block_lex_base.h
-        @brief
+        @brief   块化词典序格点索引的基类。
 
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate: 2023-03-20 10:52:44 +0900 (2023年03月20日 (月)) $
 */
 
 #ifndef AINDEX_BLOCK_EO_BASE_INCLUDED

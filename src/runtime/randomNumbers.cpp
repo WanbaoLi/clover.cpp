@@ -1,14 +1,10 @@
 /*!
         @file    randomNumbers.cpp
 
-        @brief
+        @brief   随机数生成器基类的公共方法实现。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
 */
 
 #include "runtime/randomNumbers.h"
@@ -22,7 +18,7 @@
 
 #ifdef USE_FACTORY_AUTOREGISTER
 #else
-// setup factories for all subclasses
+// 为所有子类注册工厂
 
 #include "runtime/randomNumbers_Mseries.h"
 #include "runtime/randomNumbers_MT19937.h"
@@ -50,7 +46,7 @@ const double pi2 = 2.0 * pi;
 const std::string RandomNumbers::class_name = "RandomNumbers";
 
 void RandomNumbers::gauss(double &rand1, double &rand2) {
-    //   Two Gaussian random number with deviation 1/\sqrt(2).
+    //   返回两个标准差为 1/\sqrt(2) 的高斯随机数。
     double r1 = get();
     double r2 = get();
 
@@ -88,7 +84,7 @@ void RandomNumbers::gauss_lex_global(Field &f) {
 void RandomNumbers::uniform_lex_global(Field &f) { return generate_global<rand_uniform>(f); }
 
 void RandomNumbers::U1_lex_global(Field &f) {
-    // This implementation assumes the given field f is complex field.
+    // 本实现假定给定的场 f 为复场。
     gauss_lex_global(f);
 
     const int Nex = f.nex();
@@ -103,7 +99,7 @@ void RandomNumbers::U1_lex_global(Field &f) {
                 int idx_r = 2 * in_half;
                 int idx_i = 2 * in_half + 1;
 
-                //- NB. arg = atan2(y,x), not atan2(x,y)
+                //- 注意：arg = atan2(y,x)，而非 atan2(x,y)
                 double arg = atan2(f.cmp(idx_i, site, ex), f.cmp(idx_r, site, ex));
 
                 f.set(idx_r, site, ex, cos(arg));
@@ -114,7 +110,7 @@ void RandomNumbers::U1_lex_global(Field &f) {
 }
 
 void RandomNumbers::Z2_lex_global(Field &f) {
-    // This implementation assumes the given field f is complex field.
+    // 本实现假定给定的场 f 为复场。
     generate_global<rand_uniform>(f);
 
     const int Nex = f.nex();
@@ -159,7 +155,7 @@ void RandomNumbers::rand_gauss_even::operator()(const bool do_fill) {
             *m_ptr++ = slg1 * sin(ang1);
         }
     } else {
-        // just let rand_gauss state proceed
+        // 仅推进 rand_gauss 的状态
         for (size_t i = 0; i < m_block; i += 2) {
             m_rand_gauss->get();
             m_rand_gauss->get();
@@ -184,7 +180,7 @@ void RandomNumbers::rand_gauss_odd::operator()(const bool do_fill) {
             *m_ptr++ = slg1 * sin(ang1);
         }
 
-        // remaining one
+        // 剩余一个分量
         {
             double r1 = m_rand_gauss->get();
             double r2 = m_rand_gauss->get();
@@ -193,7 +189,7 @@ void RandomNumbers::rand_gauss_odd::operator()(const bool do_fill) {
             double ang1 = pi2 * r2;
 
             *m_ptr++ = slg1 * cos(ang1);
-            // the other one is dropped.
+            // 另一个分量被丢弃。
         }
     } else {
         for (size_t i = 0; i < m_block + 1; ++i) {
@@ -272,5 +268,5 @@ template <typename InnerGenerator> void RandomNumbers::generate_global(Field &f)
                 }
             }
         }
-    } // end if communicator::size == 1
+    } // communicator::size == 1 分支结束
 }

@@ -1,14 +1,11 @@
 /*!
         @file    force_G.h
 
-        @brief
+        @brief   规范力计算基类的声明。
 
         @author  Yusuke Namekawa (namekawa)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
 
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef FORCE_G_INCLUDED
@@ -21,10 +18,10 @@
 #include "runtime/factory.h"
 #endif
 
-//! Base class of gauge force calculation.
+//! 规范力计算的基类。
 
 /*!
-    This class defines the interface of gauge force calculation.
+    该类定义规范力计算的接口。
                                        [3 Mar 2016 Y.Namekawa]
 */
 
@@ -38,7 +35,7 @@ class Force_G {
     virtual ~Force_G() {}
 
   private:
-    // non-copyable
+    // 不可复制
     Force_G(const Force_G &);
     Force_G &operator=(const Force_G &);
 

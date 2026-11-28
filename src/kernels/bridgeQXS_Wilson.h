@@ -1,20 +1,18 @@
 /*!
       @file    bridgeQXS_Wilson.h
-      @brief
+      @brief   BridgeQXS Wilson 内核的接口声明
       @author  Hideo Matsufuru (matufuru)
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef BRIDGEQXS_WILSON_INCLUDED
 #define BRIDGEQXS_WILSON_INCLUDED
 
 namespace BridgeQXS {
-// Reconstructed EO kernels take the local boundary multiplier (one on
-// nonterminal ranks). Each SIMD tile packs two complex rows per column.
+// 重构的 EO 内核采用本地边界乘子（非终端进程取 1）。
+// 每个 SIMD tile 的每列打包两个复行。
 enum { NDF12 = 12 };
 
-// real_t = double
+// real_t 为 double
 
 void mult_wilson_bulk_dirac(double *v2, double *up, double *v1, double kappa, int *bc, int *Nsize,
                             int *do_comm);
@@ -59,7 +57,7 @@ void mult_wilson_eo_2_recon12_dirac(double *v2, double *up, double *v1, double *
 
 void mult_wilson_gm5_dirac(double *v2, double *v1, int *Nsize);
 
-// real_t = float
+// real_t 为 float
 
 void mult_wilson_bulk_dirac(float *v2, float *up, float *v1, float kappa, int *bc, int *Nsize,
                             int *do_comm);
@@ -101,5 +99,5 @@ void mult_wilson_eo_2_recon12_dirac(float *v2, float *up, float *v1, float *xp, 
                                     const int iflag);
 
 void mult_wilson_gm5_dirac(float *v2, float *v1, int *Nsize);
-} // namespace BridgeQXS
+} // 命名空间 BridgeQXS
 #endif

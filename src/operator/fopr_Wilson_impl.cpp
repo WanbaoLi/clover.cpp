@@ -1,14 +1,9 @@
 /*!
         @file    fopr_Wilson_impl.cpp
 
-        @brief
+        @brief  Wilson 费米子算符的具体实现。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2025-09-02 15:10:15 #$
-
-        @version $LastChangedRevision: 2654 $
 */
 
 #include "operator/fopr_Wilson.h"

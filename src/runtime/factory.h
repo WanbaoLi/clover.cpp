@@ -1,30 +1,22 @@
 /*!
         @file    factory.h
 
-        @brief
+        @brief   工厂模板类
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
-*/
+ */
 
 #ifndef FACTORY_INCLUDED
 #define FACTORY_INCLUDED
 
-//! Factory template class
+//! 工厂模板类
 
 /**
-   FactoryTemplate class provides framework of factories for classes
-   which relate identifiers of subclasses (class name string) and
-   instance-creation callbacks (functions).
+   FactoryTemplate 类为这样一类工厂提供框架：它把子类的标识符
+   （类名字符串）与实例创建回调（函数）关联起来。
 
-   This template takes two template parameters: AbstractProduct represents
-   typename of abstract base class of the product class family, and
-   ProductCreator specifies the type of function (including types of
-   arguments).
+   本模板有两个模板参数：AbstractProduct 表示产品类族的抽象基类
+   类型名，ProductCreator 指定函数类型（包括参数类型）。
  */
 
 #include <string>
@@ -74,11 +66,11 @@ template <class AbstractProduct, typename ProductCreator> class FactoryTemplate 
 
     static FactoryTemplate &Instance() {
         if (!s_instance) {
-            // lock
+            // 加锁
             if (!s_instance) {
                 create_instance();
             }
-            // unlock
+            // 解锁
         }
         return *s_instance;
     }
@@ -86,7 +78,7 @@ template <class AbstractProduct, typename ProductCreator> class FactoryTemplate 
   private:
     Map m_map;
 
-    // singleton
+    // 单例
     FactoryTemplate() {}
     FactoryTemplate(const FactoryTemplate &) {}
     FactoryTemplate &operator=(const FactoryTemplate &);
@@ -101,7 +93,7 @@ template <class AbstractProduct, typename ProductCreator> class FactoryTemplate 
 
     static FactoryTemplate *s_instance;
 
-    // for debug -> this is convenient in general
+    // 调试用 -> 一般场合也很方便
     // #ifdef DEBUG
   private:
     void show_entries(const char *tag) {

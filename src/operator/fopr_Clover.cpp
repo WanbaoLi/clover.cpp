@@ -1,14 +1,9 @@
 /*!
         @file    fopr_Clover.cpp
 
-        @brief
+        @brief  Clover 费米子算符的工厂注册与显式实例化。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2025-09-02 15:10:15 #$
-
-        @version $LastChangedRevision: 2654 $
 */
 
 #include "operator/fopr_Clover.h"
@@ -37,7 +32,7 @@ void Fopr_Clover::init(const Parameters &params) {
     if (!params.fetch_string("gamma_matrix_type", repr)) {
         m_repr = repr;
     } else {
-        m_repr = "Dirac"; // default
+        m_repr = "Dirac"; // 默认
         vout.general(m_vl, "gamma_matrix_type is not given: defalt = %s\n", m_repr.c_str());
     }
     if ((m_repr != "Dirac") && (m_repr != "Chiral")) {
@@ -110,7 +105,7 @@ void Fopr_Clover::set_parameters(const Parameters &params) {
     }
 #pragma omp barrier
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     double kappa, cSW;
     std::vector<int> bc;
 
@@ -139,7 +134,7 @@ void Fopr_Clover::set_parameters(const double kappa, const double cSW, const std
     }
 #pragma omp barrier
 
-    //- print input parameters
+    //- 打印输入参数
     vout.general(m_vl, "%s: input parameters\n", class_name.c_str());
     vout.general(m_vl, "  gamma matrix type = %s\n", m_repr.c_str());
     vout.general(m_vl, "  kappa = %12.8f\n", m_kappa);
@@ -148,7 +143,7 @@ void Fopr_Clover::set_parameters(const double kappa, const double cSW, const std
         vout.general(m_vl, "  boundary[%d] = %2d\n", mu, m_boundary[mu]);
     }
 
-    //- propagate parameters to components
+    //- 把参数传给各组件
     if (!m_is_initial_step) {
         Parameters params;
         get_parameters(params);
@@ -267,12 +262,12 @@ void Fopr_Clover::mult_isigma(Field_F &v, const Field_F &w, const int mu, const 
 }
 
 double Fopr_Clover::flop_count() {
-    // Counting of floating point operations in giga unit.
-    // defined only for D, Dag, H, DDdag, DdagD which can be called
-    // from the solver algorithms.
-    // Since the flop_count() of Fopr_Wilson_eo defines flop of
-    // (1 - Meo*Moe), flop of clover term is twice added together with
-    // contribution of addition.
+    // 以 giga 为单位统计浮点运算次数，
+    // 仅对 D、Dag、H、DDdag、DdagD 给出，
+    // 这些模式可由求解器算法调用。
+    // 由于 Fopr_Wilson_eo 的 flop_count() 统计的是
+    // (1 - Meo*Moe) 的浮点运算，因此 clover 项的浮点运算要计入两次，
+    // 并加上加法部分的贡献。
 
     const int Nvol = CommonParameters::Nvol();
     const int NPE = CommonParameters::NPE();
@@ -285,10 +280,10 @@ double Fopr_Clover::flop_count() {
 
     double gflop = gflop_w + gflop_csw;
 
-    //- additional twice mult of clover term
+    //- 额外两次 clover 项乘法
     if ((m_mode == "DdagD") || (m_mode == "DDdag"))
         gflop += gflop_csw;
-    // this implementation is not good: use flop_count(mode) instead
+    // 这种实现不好：请改用 flop_count(mode)
 
     return gflop;
 }

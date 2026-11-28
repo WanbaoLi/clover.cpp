@@ -1,10 +1,7 @@
 /*!
         @file    fopr_Smeared.h
-        @brief
+        @brief  涂抹费米子算符类 Fopr_Smeared 的声明。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef FOPR_SMEARED_INCLUDED
@@ -16,21 +13,17 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! smeared fermion operator.
+//! 涂抹费米子算符。
 
 /*!
-    This class construct a smeared fermon operator for a given
-    base fermion operator together with smearing director.
-    Both of them must be constructed beforehand outside this
-    class and given to the constructor.
-    Smearing of link configuration is triggered by call of
-    set_config(), which calls set_config() of the smearing
-    director and then gets the pointer to the smeared
-    config. to set it as the config. of base fermion operator.
-    When mult() is called, this class just call the mult()
-    of base class.
+    本类基于给定的基础费米子算符和涂抹 director，构造涂抹费米子算符。
+    两者都必须先在本类之外构造好，再传给构造函数。
+    涂抹链接变量由调用 set_config() 触发：它先调用 smearing
+    director 的 set_config()，再取得涂抹后配置的指针，
+    并将其设为基类费米子算符的配置。
+    调用 mult() 时，本类只转调基类的 mult()。
                                   [24 Dec 2011 H.Matsufuru]
-    unique_ptr is introduced to avoid memory leaks
+    引入 unique_ptr 以避免内存泄漏。
                                   [21 Mar 2015 Y.Namekawa]
  */
 

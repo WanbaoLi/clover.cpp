@@ -1,15 +1,10 @@
 /*!
         @file    bridge_init_factory.cpp
 
-        @brief
+        @brief   各模块工厂的注册与报告
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2025-08-20 16:24:03 #$
-
-        @version $LastChangedRevision: 2653 $
-*/
+ */
 
 #include "runtime/bridge_init_factory.h"
 

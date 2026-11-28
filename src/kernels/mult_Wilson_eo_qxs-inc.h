@@ -1,10 +1,7 @@
 /*!
       @file    mult_Wilson_eo_qxs-inc.h
-      @brief
+      @brief   奇偶 Wilson 乘法的 QXS 实现
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef MULT_WILSON_EO_QXS_INCLUDED

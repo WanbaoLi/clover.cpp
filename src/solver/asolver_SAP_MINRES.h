@@ -1,10 +1,7 @@
 /*!
-        @file    afopr_SAP_MINRES.h
+        @file    asolver_SAP_MINRES.h
         @brief   MinRes solver inside a SAP solver (Alt-version)
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate::  $
-        @version $LastChangedRevision: 2499 $
  */
 
 #ifndef ASOLVER_SAP_MINRES_H
@@ -31,18 +28,18 @@ template <typename AFIELD> class ASolver_SAP_MINRES : public ASolver<AFIELD> {
   protected:
     const block_index_t *m_block_index;
 
-    AFopr_dd<AFIELD> *m_fopr; //!< need mult_sap()
+    AFopr_dd<AFIELD> *m_fopr; //!< 需要 mult_sap()
 
-    int m_Niter;        //!< maximum iteration number.
-    real_t m_Stop_cond; //!< stopping criterion (squared).
+    int m_Niter;        //!< 最大迭代次数。
+    real_t m_Stop_cond; //!< 停止判据（平方）。
 
-    //! to remember convergence iteration to provide flop count.
+    //! 记录收敛时的迭代次数，用于计算浮点运算次数。
     int m_nconv;
 
-    //! calling constructor without fermion operator is forbidden.
+    //! 禁止调用不带费米子算符的构造函数。
     ASolver_SAP_MINRES() {}
 
-    //! working vectors.
+    //! 工作向量。
     AFIELD m_r, m_p;
 
     using complex_t = typename AFIELD::complex_t;
@@ -55,7 +52,7 @@ template <typename AFIELD> class ASolver_SAP_MINRES : public ASolver<AFIELD> {
     std::vector<complex_t> m_alpha_block;
 
   public:
-    //! constructor.
+    //! 构造函数。
     ASolver_SAP_MINRES(AFopr_dd<AFIELD> *fopr, const block_index_t *block_index)
         : m_Niter(0), m_Stop_cond(-1.0) {
         m_fopr = fopr;
@@ -70,28 +67,28 @@ template <typename AFIELD> class ASolver_SAP_MINRES : public ASolver<AFIELD> {
         m_block_index = nullptr;
     }
 
-    //! destructor.
+    //! 析构函数。
     ~ASolver_SAP_MINRES() { this->tidyup(); }
 
-    //! setting block.
+    //! 设置块。
     void set_block(block_index_t *block_index) {
         m_block_index = block_index;
         this->init();
     }
 
-    //! setting parameters by a Parameter object.
+    //! 通过 Parameter 对象设置参数。
     void set_parameters(const Parameters &params);
 
-    //! setting parameters.
+    //! 设置参数。
     void set_parameters(const int Niter, const real_t Stop_cond);
 
-    //! solver main.
+    //! 求解主流程。
     void solve(AFIELD &xq, const AFIELD &b, int &nconv, real_t &diff, const int eo);
 
-    //! returns the pointer to the fermion operator.
+    //! 返回费米子算符指针。
     AFopr<AFIELD> *get_afopr() { return m_fopr; }
 
-    //! returns the floating point operation count.
+    //! 返回浮点运算次数。
     double flop_count();
 
   protected:

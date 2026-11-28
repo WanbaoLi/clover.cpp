@@ -1,14 +1,10 @@
 /*!
         @file    randomNumbers.h
 
-        @brief
+        @brief   随机数生成器的抽象接口定义。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
 */
 
 #ifndef RANDOMNUMBERS_INCLUDED
@@ -23,20 +19,17 @@ using Bridge::vout;
 #include "runtime/factory.h"
 #endif
 
-//! Base class of random number generators.
+//! 随机数生成器的基类。
 
 /*!
-   This class defines the interface of random number
-   generator, and implements common methods.
-   Practical methods to generate random numbers are
-   defined in subclasses.
-   This class also implements Gaussian random number and
-   method to set a global field of Gaussian random numbers
-   and cut it out to the local field for the own node
-   (gauss_lex_global()) which is useful in HMC etc.
+   本类定义随机数生成器的接口，并实现通用方法。
+   生成随机数的具体方法在子类中定义。
+   本类还实现高斯随机数，以及设置高斯随机数全局场
+   并将其切分到本节点局部场的方法
+   （gauss_lex_global()），这在 HMC 等中很有用。
                                  [25 Dec 2011 H.Matsufuru]
-   U1,Z2 are added               [11 Jan 2017 Y.Namekawa]
-   Factory is introduced         [ 2 Feb 2017 Y.Namekawa]
+   增加 U1、Z2                    [11 Jan 2017 Y.Namekawa]
+   引入工厂                        [ 2 Feb 2017 Y.Namekawa]
  */
 
 class RandomNumbers {
@@ -52,7 +45,7 @@ class RandomNumbers {
     virtual ~RandomNumbers() {}
 
   private:
-    // non-copyable
+    // 不可拷贝
     RandomNumbers(const RandomNumbers &);
     RandomNumbers &operator=(const RandomNumbers &);
 
@@ -65,26 +58,26 @@ class RandomNumbers {
 
     virtual void lex_global(const std::string &, Field &);
 
-    //! gaussian random number defined on global lattice.
+    //! 定义在全局格点上的高斯随机数。
     virtual void gauss_lex_global(Field &);
 
-    //! uniform random number defined on global lattice.
+    //! 定义在全局格点上的均匀随机数。
     virtual void uniform_lex_global(Field &);
 
-    //! U(1) random number defined on global lattice.
+    //! 定义在全局格点上的 U(1) 随机数。
     virtual void U1_lex_global(Field &);
 
-    //! Z(2) random number defined on global lattice.
+    //! 定义在全局格点上的 Z(2) 随机数。
     virtual void Z2_lex_global(Field &);
 
-    //! gaussian noise for even-odd perconditioned field (S.UEDA)
+    //! 用于奇偶（even-odd）预条件场的高斯噪声 (S.UEDA)
     virtual void gauss_eo_global(Field &);
 
-    //! save and load random number status.
+    //! 保存和加载随机数状态。
     virtual void read_file(const std::string &) = 0;
     virtual void write_file(const std::string &) = 0;
 
-    //! reset state with new seed.
+    //! 用新种子重置状态。
     virtual void reset(unsigned long seed) = 0;
 
   protected:

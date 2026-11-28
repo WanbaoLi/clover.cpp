@@ -1,14 +1,11 @@
 /*!
         @file    field.cpp
 
-        @brief
+        @brief   Field 类的成员函数实现。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2025-08-20 16:24:03 #$
 
-        @version $LastChangedRevision: 2653 $
 */
 
 #include "field/field.h"
@@ -673,7 +670,7 @@ dcomplex dotc(const Field &y, const Field &x) {
         vout.crucial("Error at %s: unsupported arg types\n", __func__);
         exit(EXIT_FAILURE);
 
-        return cmplx(0.0, 0.0); // never reached.
+        return cmplx(0.0, 0.0); // 不会到达。
     }
 }
 
@@ -716,7 +713,7 @@ dcomplex dotc(const Field &y, const int exy, const Field &x, const int exx) {
         vout.crucial("Error at %s: unsupported arg types\n", __func__);
         exit(EXIT_FAILURE);
 
-        return cmplx(0.0, 0.0); // never reached.
+        return cmplx(0.0, 0.0); // 不会到达。
     }
 }
 

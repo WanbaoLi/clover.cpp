@@ -1,14 +1,9 @@
 /*!
         @file    layout.h
 
-        @brief
+        @brief   声明并行节点逻辑组织的布局类。
 
         @author  Hideo Matsufuru  (matsufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2021-06-15 22:28:32 #$
-
-        @version $LastChangedRevision: 2270 $
 */
 
 #ifndef LAYOUT_INCLUDED
@@ -17,72 +12,71 @@
 #include "runtime/communicator_mpi.h"
 #include "runtime/commonParameters.h"
 
-//! Layout class for logical organisation of parallel nodes
+//! 用于并行节点逻辑组织的布局类
 
 /**
-   Layout class inside MPI communicator class describes
-   logical organisation of parallel nodes.
-   not intended for public use.
+   MPI 通信子类内部的布局类，描述并行节点的逻辑组织。
+   不供公开使用。
  */
 
 class Communicator_impl::Layout {
   public:
-    static int grid_rank(int *rank, const int *gcoord); //!< find rank from grid coordinate.
+    static int grid_rank(int *rank, const int *gcoord); //!< 由网格坐标求 rank 进程。
     static int grid_coord(int *gcoord,
-                          const int rank); //!< find grid coordinate corresponding to rank.
-    static int grid_dims(int *gdims);      //!< find grid size.
+                          const int rank); //!< 求 rank 进程对应的网格坐标。
+    static int grid_dims(int *gdims);      //!< 求网格尺寸。
 
-    static int ipe(const int idir); //!< grid coordinate along idir direction.
-    static int npe(const int idir); //!< grid size in idir direction.
+    static int ipe(const int idir); //!< idir 方向上的网格坐标。
+    static int npe(const int idir); //!< idir 方向上的网格尺寸。
 
-    static int tag(int rank, int idir, int ipm); //!< generate tag for communication.
+    static int tag(int rank, int idir, int ipm); //!< 生成通信用标签。
 
-    static int layout_setup(); //!< initialise layout.
+    static int layout_setup(); //!< 初始化布局。
     static int layout_setup(const std::vector<int> &lattice_size,
-                            std::vector<int> &grid_size); //!< initialise layout.
-    static int layout_delete();                           //!< destroy layout and clean up.
+                            std::vector<int> &grid_size); //!< 初始化布局。
+    static int layout_delete();                           //!< 销毁布局并清理。
 
-    static int m_ndim;  //!< number of dimensions.
-    static int *m_dims; //!< lattice extent (Lx, Ly, Lz, Lt)
+    static int m_ndim;  //!< 维度数。
+    static int *m_dims; //!< 格点范围（Lx, Ly, Lz, Lt）
 
-    // logical layout
-    static int *m_grid_dims;  //!< grid dimensions in directions.
-    static int *m_grid_coord; //!< grid coordinate.
+    // 逻辑布局
+    static int *m_grid_dims;  //!< 各方向上的网格尺寸。
+    static int *m_grid_coord; //!< 网格坐标。
 
-    static int *m_ipe_up; //!< rank of upward neighbour in directions.
-    static int *m_ipe_dn; //!< rank of downward neighbour in directions.
+    static int *m_ipe_up; //!< 各方向上侧邻居的 rank 进程。
+    static int *m_ipe_dn; //!< 各方向下侧邻居的 rank 进程。
 
-    // physical mapping
+    // 物理映射
     static char m_map_grid[16];
-    static int *m_physical_to_logical; //!< map between physical and logical grid
+    static int *m_physical_to_logical; //!< 物理网格与逻辑网格之间的映射
 
     static int physical_map_setup();
     static int physical_map_delete();
 
-    // subdimensional-slices
-    static MPI_Comm *m_sub_comm; //!< subgrid
+    // 子维度切片
+    static MPI_Comm *m_sub_comm; //!< 子网格
 
     static int subgrid_setup();
     static int subgrid_delete();
 
   private:
-    Layout() {}                        //!< constructor is hidden as private; no instantiation.
-    Layout(const Layout &) {}          //!< copy constructor is hidden as private; no instantiation.
-    Layout &operator=(const Layout &); //!< assignment is hidden as private.
+    Layout() {}                        //!< 构造函数私有隐藏；不可实例化。
+    Layout(const Layout &) {}          //!< 拷贝构造函数私有隐藏；不可实例化。
+    Layout &operator=(const Layout &); //!< 赋值运算符私有隐藏。
 };
 
 /*
   struct LogicalLayout {
     int ndim;
-    int *dims; // global lattice size
+    int *dims; // 全局格点尺寸
 
-    int *grid_dims;  // number of division along axis
-    int *grid_coord;  // logical grid coord
+    int *grid_dims;  // 沿各轴的划分数量
+    int *grid_coord;  // 逻辑网格坐标
 
-    int *ipe_up;  // rank of upward neighbour along ith axis
-    int *ipe_dn;  // rank of downward neighbour along ith axis
+    int *ipe_up;  // 沿第 i 轴上侧邻居的 rank 进程
+    int *ipe_dn;  // 沿第 i 轴下侧邻居的 rank 进程
 
-    MPI_Comm *sub_comm;  // communicator of reduced dimensions
+    MPI_Comm *sub_comm;  // 降维后的通信子
   };
 
   static LogicalLayout m_layout;

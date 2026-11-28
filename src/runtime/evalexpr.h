@@ -1,14 +1,10 @@
 /*!
         @file    evalexpr.h
 
-        @brief
+        @brief   数学表达式求值器的声明。
 
         @author  Tatsumi Aoyama (aoym)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
 */
 
 #ifndef EVALEXPR_INCLUDED
@@ -24,16 +20,15 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! EvalExpr class for algebraic expression in parameter strings
+//! 用于参数串中代数表达式的 EvalExpr 类
 
 /**
-   EvalExpr class provides support to evaluating algebraic expressions
-   in parameter strings. The expression is evaluated into a single double
-   precision value.
+   EvalExpr 类提供对参数串中代数表达式求值的支持。
+   表达式求值为单个双精度值。
 
-   Supported expression includes arithmetic operations in in-fix notation,
-   several transcendental functions including trigonometric and logarithmic
-   functions, and numerical constant such as pi.
+   支持的表达式包括中缀记法的算术运算、
+   若干超越函数（包括三角函数和对数函数），
+   以及 pi 等数值常量。
  */
 
 class EvalExpr {
@@ -44,18 +39,18 @@ class EvalExpr {
     EvalExpr(const std::string &line, bool debug = false)
         : m_src(line), m_pos(0), m_result(0), m_trace(debug) {}
 
-    // lexer
+    // 词法分析器
     int next_token(semantic_type &yylval);
 
-    // parse
+    // 解析
     //  bool parse(double& result);
     double parse();
 
-    // symbol_table manipulation
+    // 符号表操作
     double get_symbol_value(char const *name);
     function_t get_symbol_function(char const *name);
 
-    // parser interface
+    // 解析器接口
     void set_result(double result);
 
     void error(const std::string &msg);
@@ -70,7 +65,7 @@ class EvalExpr {
     static SymbolTable global_symbol_table;
 };
 
-// lexer interface for parser
+// 供解析器使用的词法分析器接口
 int yylex(EvalExpr::semantic_type *yylval, EvalExpr &driver);
 
 #endif

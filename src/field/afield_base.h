@@ -1,10 +1,7 @@
 /*!
       @file    afield_base.h
-      @brief
+      @brief   AField 模板的前向声明。
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef AFIELD_BASE_INCLUDED

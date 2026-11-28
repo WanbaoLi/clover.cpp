@@ -1,14 +1,11 @@
 /*!
         @file    field_G_imp.cpp
 
-        @brief
+        @brief   Field_G 的成员函数实现。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2024-12-31 19:58:26 #$
 
-        @version $LastChangedRevision: 2624 $
 */
 
 #include "field/field_G.h"
@@ -436,7 +433,7 @@ void mult_exp_Field_G(Field_G &W, const double alpha, const Field_G &iP, const F
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, Nvol);
 
-    //- not imp version, yet.
+    //- 尚未实现该版本。
 
     Mat_SU_N u0(Nc), v0(Nc), w0(Nc);
 

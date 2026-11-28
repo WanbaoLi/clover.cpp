@@ -1,10 +1,7 @@
 /*!
       @file    aprecond_MG.h
-      @brief   Multigrid preconditionor (SIMD version)
+      @brief   多重网格预条件器（SIMD 版本）
       @author  KANAMORI Issaku (kanamori)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2023-03-20 10:52:44 +0900 (2023年03月20日 (月)) $
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef APRECOND_MG_H
@@ -31,14 +28,14 @@ using Bridge::vout;
 #include "solver/aprecond.h"
 
 /*!
-    explanation to be added.
+    说明待补充。
  */
 
 template <typename FineField, typename WorkingField>
 class APrecond_MG : public APrecond<FineField> {
   public:
-    typedef typename FineField::real_t real_t0;   // assumes double
-    typedef typename WorkingField::real_t real_t; // assumes float
+    typedef typename FineField::real_t real_t0;   // 假定为 double
+    typedef typename WorkingField::real_t real_t; // 假定为 float
     typedef MultiGrid<WorkingField, WorkingField> MultiGrid_t;
     typedef typename MultiGrid_t::Index_t block_index_t;
 
@@ -52,8 +49,8 @@ class APrecond_MG : public APrecond<FineField> {
     ASolver<WorkingField> *m_smoother;
     const MultiGrid_t *m_multigrid;
 
-    AFopr<FineField> *m_afoprD;    // double
-    AFopr<WorkingField> *m_afoprF; // float
+    AFopr<FineField> *m_afoprD;    // 双精度
+    AFopr<WorkingField> *m_afoprF; // 单精度
 
     WorkingField m_coarse_v, m_coarse_w;
     WorkingField m_fine_w, m_fine_v, m_fine_tmp, m_fine_r;
@@ -70,7 +67,7 @@ class APrecond_MG : public APrecond<FineField> {
 
     int m_coarse_ncol;
 
-    // elapsed time for each ingredient
+    // 各组成部分的耗时
     double m_time_f2d;
     double m_time_d2f;
     double m_time_residual;
@@ -81,8 +78,8 @@ class APrecond_MG : public APrecond<FineField> {
     double m_time_mult_single_total;
     double m_time_mult_total;
     double m_time_double;
-    int m_num_mult_called;        //!< number of mult call
-    int m_num_mult_single_called; //!< number of mult call
+    int m_num_mult_called;        //!< 乘法调用次数
+    int m_num_mult_single_called; //!< 乘法调用次数
 
     //  unique_ptr<Timer> m_timer_f2d;  // float to double
     //  unique_ptr<Timer> m_timer_d2f;  // double to flaot
@@ -123,4 +120,4 @@ class APrecond_MG : public APrecond<FineField> {
     void mult_single(WorkingField &, const WorkingField &);
 };
 
-#endif // include guard
+#endif // 头文件保护

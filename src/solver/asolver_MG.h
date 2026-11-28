@@ -2,14 +2,9 @@
 
         @file    asolver_MG.h
 
-        @brief   Multigrid solver
+        @brief   多重网格求解器
 
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate: 2023-03-20 10:52:44 +0900 (2023年03月20日 (月)) $
-
-        @version $LastChangedRevision: 2499 $
 */
 #ifndef ASOLVER_MG_H
 #define ASOLVER_MG_H
@@ -28,83 +23,83 @@ using std::string;
 #include "field/afield_base.h"
 #include "solver/MultiGrid.h"
 
-// FineField follows the requested outer precision. Setup and coarse correction use FP32.
+// FineField 沿用外层请求的精度，setup 与粗格点修正使用 FP32。
 template <typename FineField> class ASolver_MG : public ASolver<FineField> {
   public:
     typedef typename FineField::real_t real_t;
     using SetupField = AField<float, FineField::IMPL>;
-    // fopr types: should be given in the .cpp file
+    // fopr 类型：应在 .cpp 文件中给出
 
-    // solver types: should be given in the .cpp file
+    // 求解器类型：应在 .cpp 文件中给出
 
-    // index
+    // 索引
 
     using ASolver<FineField>::m_vl;
     static const std::string class_name;
 
   protected:
-    // preconditinor: I am the owener
+    // 预条件器：由本类持有
     unique_ptr<APrecond_MG<FineField, SetupField>> m_prec_mg;
     std::vector<int> m_sap_block_size;
 
-    // fine grid fermion operators: only references
-    AFopr<FineField> *m_afopr_fineD;     // assumes double prec.
-    AFopr_dd<SetupField> *m_afopr_fineF; //  a block version is required
+    // 细格点费米子算符：仅持有引用
+    AFopr<FineField> *m_afopr_fineD;     // 假定为双精度
+    AFopr_dd<SetupField> *m_afopr_fineF; // 需要分块版本
 
-    // coarse grid fermion operator: I am the owner
+    // 粗格点费米子算符：由本类持有
     unique_ptr<AFopr<SetupField>> m_afopr_coarse;
 
-    // solvers: I am the owner
+    // 求解器：由本类持有
     unique_ptr<ASolver<SetupField>> m_asolver_coarse;
     unique_ptr<ASolver<SetupField>> m_asolver_smoother;
     unique_ptr<ASolver<FineField>> m_outer_solver;
 
-    // multigrid converter: I am the owner
+    // 多重网格转换器：由本类持有
     unique_ptr<MultiGrid<SetupField, SetupField>> m_multigrid;
 
-    int m_Niter;        //!< maximum iteration number.
-    real_t m_Stop_cond; //!< stopping criterion (squared).
-    int m_Nconv;        //!< iteratoin number to calculate flop
+    int m_Niter;        //!< 最大迭代次数。
+    real_t m_Stop_cond; //!< 停止判据（平方）。
+    int m_Nconv;        //!< 用于计算浮点运算次数的迭代数
 
-    int m_nvec;   //!< number of testvectors
-    int m_nsetup; //!< setup iterations
+    int m_nvec;   //!< 测试向量数
+    int m_nsetup; //!< setup 迭代次数
 
     static constexpr int m_min_res_iter = 6;
     int m_smoother_niter;
     int m_smoother_stop_cond;
 
-    Parameters m_params_asolver_coarse; //!< parameters for coarse grid solver
-    Parameters m_params_asolver_outer;  //!< parameters for outer solver
+    Parameters m_params_asolver_coarse; //!< 粗格点求解器参数
+    Parameters m_params_asolver_outer;  //!< 外层求解器参数
     //  Parameters m_params_fopr_dd;         //!< parameters for fopr, used to generated dd op.
 
-    std::string m_mode; //! set "D" for colver (default), "DdagD" for domainwall
+    std::string m_mode; //! Clover 取 "D"（默认），Domain Wall 取 "DdagD"
 
-    //! to remember convergence iteration to provide flop count.
+    //! 记录收敛时的迭代次数，用于计算浮点运算次数。
     int m_nconv;
 
-    //! calling constructor without fermion operator is forbidden.
+    //! 禁止调用不带费米子算符的构造函数。
     // ASolver_MG(){ };
 
-    //! working vectors.
+    //! 工作向量。
     FineField m_vec_work;
 
   public:
-    //! constructor.
+    //! 构造函数。
     ASolver_MG() : m_Niter(0), m_Stop_cond(0.0L) { this->init(); }
 
-    //! destructor.
+    //! 析构函数。
     ~ASolver_MG() { this->tidyup(); }
 
-    //! setting parameters by a Parameter object.
+    //! 通过 Parameter 对象设置参数。
     void set_parameters(const Parameters &params);
 
-    //! setting parameters by a Parameter object.
+    //! 通过 Parameter 对象设置参数。
     void set_parameters_level0(const Parameters &params);
 
-    //! setting parameters by a Parameter object.
+    //! 通过 Parameter 对象设置参数。
     void set_parameters_level1(const Parameters &params);
 
-    //! setting parameters.
+    //! 设置参数。
     void set_parameters(const int Niter, const real_t Stop_cond,
                         const std::vector<int> &sap_block_size, const int nvec);
 
@@ -120,33 +115,33 @@ template <typename FineField> class ASolver_MG : public ASolver<FineField> {
     void run_setup_initial(std::vector<SetupField> &testvec_work);
     void run_setup_iterative(int niter, std::vector<SetupField> &testvec_work);
 
-    //! solver main.
+    //! 求解主流程。
     void solve(FineField &xq, const FineField &b, int &nconv, real_t &diff);
 
-    //! returns the pointer to the fermion operator.
+    //! 返回费米子算符指针。
     AFopr<FineField> *get_fopr() { return m_afopr_fineD; }
     AFopr<FineField> *get_foprD() { return m_afopr_fineD; }
     AFopr_dd<SetupField> *get_foprF() { return m_afopr_fineF; }
 
     AFopr<SetupField> *get_fopr_coarse() { return m_afopr_coarse.get(); }
 
-    // ! set fopr
+    // ! 设置 fopr
     void set_foprD(AFopr<FineField> *foprD);
 
     void set_foprF(AFopr_dd<SetupField> *foprF);
 
     void set_lattice(const vector<int> &sap_block_size);
 
-    // ! initialize internal solvers
+    // ! 初始化内部求解器
     void init_solver(std::string mode);
 
-    // ! initialize internal solvers
+    // ! 初始化内部求解器
     void init_solver() { init_solver("D"); }
 
-    //! returns the floating point operation count.
+    //! 返回浮点运算次数。
     double flop_count();
 
-    //! returns the floating point operation count [setup].
+    //! 返回浮点运算次数 [setup]。
     double flop_count_setup();
 
     int outer_iterations() const;
@@ -169,4 +164,4 @@ template <typename FineField> class ASolver_MG : public ASolver<FineField> {
     unique_ptr<Timer> m_timer_generate_coarse_op;
 };
 
-#endif // include gurad
+#endif // 头文件保护

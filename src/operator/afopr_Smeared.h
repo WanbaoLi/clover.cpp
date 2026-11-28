@@ -1,14 +1,9 @@
 /*!
         @file    afopr_Smeared.h
 
-        @brief
+        @brief  涂抹费米子算符类 AFopr_Smeared 的声明。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef AFOPR_SMEARED_INCLUDED
@@ -20,21 +15,17 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! smeared fermion operator: alternative version.
+//! 涂抹费米子算符：另一种实现。
 
 /*!
-    This class construct a smeared fermon operator for a given
-    base fermion operator together with smearing director.
-    Both of them must be constructed beforehand outside this
-    class and given to the constructor.
-    Smearing of link configuration is triggered by call of
-    set_config(), which calls set_config() of the smearing
-    director and then gets the pointer to the smeared
-    config. to set it as the config. of base fermion operator.
-    When mult() is called, this class just call the mult()
-    of base class.
+    本类基于给定的基础费米子算符和涂抹 director，构造涂抹费米子算符。
+    两者都必须先在本类之外构造好，再传给构造函数。
+    涂抹链接变量由调用 set_config() 触发：它先调用 smearing
+    director 的 set_config()，再取得涂抹后配置的指针，
+    并将其设为基类费米子算符的配置。
+    调用 mult() 时，本类只转调基类的 mult()。
                                   [24 Dec 2011 H.Matsufuru]
-    unique_ptr is introduced to avoid memory leaks
+    引入 unique_ptr 以避免内存泄漏。
                                   [21 Mar 2015 Y.Namekawa]
  */
 template <typename AFIELD> class AFopr_Smeared : public AFopr<AFIELD> {
@@ -48,7 +39,7 @@ template <typename AFIELD> class AFopr_Smeared : public AFopr<AFIELD> {
     Director_Smear *m_dr_smear;
 
   public:
-    //! constructor requires Fopr and Director_Smear objects
+    //! 构造函数需要 Fopr 与 Director_Smear 对象
     AFopr_Smeared(AFopr<AFIELD> *fopr, Director_Smear *dr_smear)
         : m_vl(CommonParameters::Vlevel()), m_fopr(fopr), m_dr_smear(dr_smear) {}
 
@@ -61,36 +52,36 @@ template <typename AFIELD> class AFopr_Smeared : public AFopr<AFIELD> {
 
     void get_parameters(Parameters &) const;
 
-    //! set pointer to original thin link variable
+    //! 设置原始链接变量的指针
     void set_config(Field *U);
 
-    //! multiply smeared fermion operator
+    //! 涂抹费米子算符的乘法
     void mult(AFIELD &v, const AFIELD &f) { m_fopr->mult(v, f); }
 
-    //! multiply smeared fermion operator
+    //! 涂抹费米子算符的乘法
     void mult_dag(AFIELD &v, const AFIELD &f) { m_fopr->mult_dag(v, f); }
 
-    //! multiply smeared fermion operator
+    //! 涂抹费米子算符的乘法
     void mult(AFIELD &v, const AFIELD &f, const std::string mode) { m_fopr->mult(v, f, mode); }
 
-    //! multiply smeared fermion operator
+    //! 涂抹费米子算符的乘法
     void mult_dag(AFIELD &v, const AFIELD &f, const std::string mode) {
         m_fopr->mult_dag(v, f, mode);
     }
 
-    //! multiply gamma_5 matrix.
+    //! 乘以 gamma_5 矩阵。
     void mult_gm5(AFIELD &v, const AFIELD &f) { m_fopr->mult_gm5(v, f); }
 
-    //! set the mode of fermion operator.
+    //! 设置费米子算符的模式。
     void set_mode(const std::string mode) { m_fopr->set_mode(mode); }
 
-    //! requirement of spinor field conversion.
+    //! 是否需要旋量场转换。
     bool needs_convert() { return m_fopr->needs_convert(); }
 
-    //! convert of spinor field.
+    //! 旋量场的转换。
     void convert(AFIELD &v, const Field &w) { m_fopr->convert(v, w); }
 
-    //! reverse of spinor field.
+    //! 旋量场的逆向转换。
     void reverse(Field &v, const AFIELD &w) { m_fopr->reverse(v, w); }
 
     std::string get_mode() const { return m_fopr->get_mode(); }
@@ -103,7 +94,7 @@ template <typename AFIELD> class AFopr_Smeared : public AFopr<AFIELD> {
     int field_nin() { return m_fopr->field_nin(); }
     int field_nex() { return m_fopr->field_nex(); }
 
-    //! returns floating operation counts.
+    //! 返回浮点运算次数。
     double flop_count();
 
 #ifdef USE_FACTORY

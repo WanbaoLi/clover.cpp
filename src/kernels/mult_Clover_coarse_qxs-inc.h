@@ -1,10 +1,7 @@
 /*!
-      @file    mult_coarse_qxs-inc.h
-      @brief
+      @file    mult_Clover_coarse_qxs-inc.h
+      @brief   粗格点 Clover 乘法的 QXS 主循环
       @author  Issaku kanamori (kanamori)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2023-03-20 10:52:44 +0900 (2023年03月20日 (月)) $
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef MULT_COARSE_QXS_INCLUDED
@@ -36,9 +33,9 @@ void mult_coarse_1(real_t *buf1_xp, real_t *buf1_xm, real_t *buf1_yp, real_t *bu
     int Nz = Nsize[2];
     int Nt = Nsize[3];
     int Nc = ncol;
-    int Nvc = 2 * ncol; // 2 for complex
+    int Nvc = 2 * ncol; // 复数占 2 个分量
     int Nc2 = ncol * ncol;
-    int Ndf = 2 * Nc2; // 2 for complex
+    int Ndf = 2 * Nc2; // 复数占 2 个分量
 
     svbool_t pg1_xp, pg2_xp, pg1_xm, pg2_xm;
     svbool_t pg1_yp, pg2_yp, pg1_ym, pg2_ym;
@@ -90,7 +87,7 @@ void mult_coarse_1(real_t *buf1_xp, real_t *buf1_xm, real_t *buf1_yp, real_t *bu
             mult_coarse_xm1(pg2_xp, svidx_xp, &buf1_xm[ibf], &u[VLEN * Ndf * site],
                             &v1[VLEN * Nvc * site], Nc);
         }
-    } // sitex
+    } // 格点 x 循环
 
     for (int sitey = isy; sitey < nsy; sitey++) {
         int ixzt = sitey;
@@ -110,7 +107,7 @@ void mult_coarse_1(real_t *buf1_xp, real_t *buf1_xm, real_t *buf1_yp, real_t *bu
             mult_coarse_ym1(pg2_yp, &buf1_ym[ibf], &u[VLEN * Ndf * site], &v1[VLEN * Nvc * site],
                             Nc);
         }
-    } // sitey
+    } // 格点 y 循环
 
     for (int sitez = isz; sitez < nsz; sitez++) {
         int ixyt = sitez;
@@ -129,7 +126,7 @@ void mult_coarse_1(real_t *buf1_xp, real_t *buf1_xm, real_t *buf1_yp, real_t *bu
             mult_coarse_zm1(&buf1_zm[VLEN * Nvc * ixyt], &u[VLEN * Ndf * site],
                             &v1[VLEN * Nvc * site], Nc);
         }
-    } // sitez
+    } // 格点 z 循环
 
     for (int sitet = ist; sitet < nst; sitet++) {
         int ixyz = sitet;
@@ -146,7 +143,7 @@ void mult_coarse_1(real_t *buf1_xp, real_t *buf1_xm, real_t *buf1_yp, real_t *bu
             mult_coarse_tm1(&buf1_tm[VLEN * Nvc * ixyz], &u[VLEN * Ndf * site],
                             &v1[VLEN * Nvc * site], Nc);
         }
-    } // sitet
+    } // 格点 t 循环
 }
 
 void mult_coarse_b(real_t *v2, real_t *u0, real_t *c0, real_t *v1, const int *Nsize, int ncol,
@@ -158,9 +155,9 @@ void mult_coarse_b(real_t *v2, real_t *u0, real_t *c0, real_t *v1, const int *Ns
     int Nz = Nsize[2];
     int Nt = Nsize[3];
     int Nc = ncol;
-    int Nvc = 2 * ncol; // 2 for complex
+    int Nvc = 2 * ncol; // 复数占 2 个分量
     int Nc2 = ncol * ncol;
-    int Ndf = 2 * Nc2; // 2 for complex
+    int Ndf = 2 * Nc2; // 复数占 2 个分量
 
     svbool_t pg1_xp, pg2_xp, pg1_xm, pg2_xm;
     svbool_t pg1_yp, pg2_yp, pg1_ym, pg2_ym;
@@ -176,7 +173,7 @@ void mult_coarse_b(real_t *v2, real_t *u0, real_t *c0, real_t *v1, const int *Ns
     for (int site = is; site < ns; ++site) {
         real_t *out = &v2[nv * site];
 
-        // clover term
+        // Clover 项
 #ifdef RUN_DIAG
         set_mult_u(out, &v1[nv * site], &c0[nv2 * site], Nc);
 #else
@@ -186,7 +183,7 @@ void mult_coarse_b(real_t *v2, real_t *u0, real_t *c0, real_t *v1, const int *Ns
 #endif
         int ix = site % Nxv;
         int iyzt = site / Nxv;
-        { // mult_xpb, mult_xmb
+        { // mult_xpb、mult_xmb
             int idir = 0;
             real_t *u = u0 + VLEN * Ndf * Nstv * idir;
 
@@ -208,11 +205,11 @@ void mult_coarse_b(real_t *v2, real_t *u0, real_t *c0, real_t *v1, const int *Ns
                                 &v1[nv * nei], Nc, work);
             }
 #endif
-        } // mult_xpb, mult_xmb, done
+        } // mult_xpb、mult_xmb 完成
 
         int iy = iyzt % Nyv;
         int izt = iyzt / Nyv;
-        { // mult_ypb, mult_ymb
+        { // mult_ypb、mult_ymb
             int idir = 1;
             real_t *u = u0 + VLEN * Ndf * Nstv * idir;
 #ifdef RUN_HOP_YP
@@ -231,13 +228,13 @@ void mult_coarse_b(real_t *v2, real_t *u0, real_t *c0, real_t *v1, const int *Ns
                                 &v1[nv * nei], Nc, work);
             }
 #endif
-        } // mult_ypb, mult_ymb, done
+        } // mult_ypb、mult_ymb 完成
 
         int ixy = ix + Nxv * iy;
         int iz = izt % Nz;
         int it = izt / Nz;
         int Nxyv = Nxv * Nyv;
-        { // mult_zpb, mult_zmb
+        { // mult_zpb、mult_zmb
             int idir = 2;
             real_t *u = u0 + VLEN * Ndf * Nstv * idir;
 
@@ -255,11 +252,11 @@ void mult_coarse_b(real_t *v2, real_t *u0, real_t *c0, real_t *v1, const int *Ns
                 mult_coarse_zmb(out, &u[nv2 * nei], &v1[nv * nei], Nc);
             }
 #endif
-        } // mult_zpb, mult_zmb, done
+        } // mult_zpb、mult_zmb 完成
 
         int Nxyzv = Nxyv * Nz;
         int ixyz = site - it * Nxyzv;
-        { // mult_tpb, mult_tmb
+        { // mult_tpb、mult_tmb
             int idir = 3;
             real_t *u = u0 + VLEN * Ndf * Nstv * idir;
 
@@ -277,8 +274,8 @@ void mult_coarse_b(real_t *v2, real_t *u0, real_t *c0, real_t *v1, const int *Ns
                 mult_coarse_tmb(out, &u[nv2 * nei], &v1[nv * nei], Nc);
             }
 #endif
-        } // mult_tpb, mult_tmb, done
-    } // site
+        } // mult_tpb、mult_tmb 完成
+    } // 格点循环
 }
 
 void mult_coarse_2(real_t *v2, real_t *u0, real_t *v1, real_t *buf2_xp, real_t *buf2_xm,
@@ -292,9 +289,9 @@ void mult_coarse_2(real_t *v2, real_t *u0, real_t *v1, real_t *buf2_xp, real_t *
     int Nz = Nsize[2];
     int Nt = Nsize[3];
     int Nc = ncol;
-    int Nvc = 2 * ncol; // 2 for complex
+    int Nvc = 2 * ncol; // 复数占 2 个分量
     int Nc2 = ncol * ncol;
-    int Ndf = 2 * Nc2; // 2 for complex
+    int Ndf = 2 * Nc2; // 复数占 2 个分量
 
     svbool_t pg1_xp, pg2_xp, pg1_xm, pg2_xm;
     svbool_t pg1_yp, pg2_yp, pg1_ym, pg2_ym;
@@ -394,8 +391,8 @@ void mult_coarse_2(real_t *v2, real_t *u0, real_t *v1, real_t *buf2_xp, real_t *
             }
 #endif
         } // do_comm[3] == 1
-    } // site
+    } // 格点循环
 }
-} // namespace BridgeQXS
+} // 命名空间 BridgeQXS
 
 #endif

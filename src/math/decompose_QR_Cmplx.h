@@ -1,15 +1,10 @@
 /*!
         @file    decompose_QR_Cmplx.h
 
-        @brief
+        @brief   复数矩阵的 QR 分解（Householder 变换）
 
         @author  Satoru Ueda  (sueda)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #ifndef DECOMPOSE_QR_CMPLX_INCLUDED
 #define DECOMPOSE_QR_CMPLX_INCLUDED
@@ -19,8 +14,8 @@
 #include <valarray>
 
 /*
-  Class for QR decomposition with Householder transformation
-  The notation of Householder transformation is the same as that of GSL.
+  基于 Householder 变换的 QR 分解类
+  Householder 变换的记号与 GSL 相同。
   H = I - tau vv^\dag
   H^\dag x = - |x| sign(Re(x_1)) e_1
  */
@@ -44,16 +39,16 @@ class Decompose_QR_Cmplx {
     size_t N2;
     size_t size;
 
-    // store R and householder vector
+    // 存储 R 与 Householder 向量
     std::valarray<double> m_qr;
     std::valarray<double> m_tau;
 
-    // matrix index [i,j]
+    // 矩阵索引 [i,j]
     inline size_t re(const size_t i, const size_t j) { return N2 * i + 2 * j; }
 
     inline size_t im(const size_t i, const size_t j) { return N2 * i + 2 * j + 1; }
 
-    // vector index [i]
+    // 向量索引 [i]
     inline size_t re(const size_t i) { return 2 * i; }
 
     inline size_t im(const size_t i) { return 2 * i + 1; }

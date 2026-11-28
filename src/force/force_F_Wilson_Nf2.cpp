@@ -1,10 +1,7 @@
 /*!
         @file    force_F_Wilson_Nf2.cpp
-        @brief
+        @brief   Nf=2 Wilson 费米子力的实现。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #include "force/force_F_Wilson_Nf2.h"
@@ -33,7 +30,7 @@ void Force_F_Wilson_Nf2::init(const Parameters &params) {
     if (!params.fetch_string("gamma_matrix_type", repr)) {
         m_repr = repr;
     } else {
-        m_repr = "Dirac"; // default gamma-matrix type
+        m_repr = "Dirac"; // 默认 gamma 矩阵类型
         vout.general(m_vl, "gamma_matrix_type is not given: defalt = %s\n", m_repr.c_str());
     }
 
@@ -120,7 +117,7 @@ void Force_F_Wilson_Nf2::set_parameters_impl(const Parameters &params) {
     }
 #pragma omp barrier
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     double kappa;
     std::vector<int> bc;
 

@@ -1,14 +1,9 @@
 /*!
         @file    fopr_Wilson.h
 
-        @brief
+        @brief  Wilson 费米子算符类 Fopr_Wilson 的声明。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef FOPR_WILSON_IMPL_IMP_INCLUDED
@@ -23,19 +18,16 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Wilson fermion operator.
+//! Wilson 费米子算符。
 
 /*!
-    This fermion operator defines the standard Wilson fermion.
-    The gamma matrix representation is given as a control string
-    "Dirac"(default) or "Chiral" at the construction, which is
-    used to construct the Fopr_Wilson instance.
-    The `mode', which of D, Ddag, H, DdagD are multiplied, is
-    controlled by setting the pointers to these functions,
-    m_mult and m_mult_dag.
-    At the beginning, they are set to point mult_undef() which
-    just represent the mode has not been set.
-    set_mode(string) must be called before mult() is called.
+    这个费米子算符定义标准的 Wilson 费米子。
+    gamma 矩阵表示在构造时以控制字符串 "Dirac"（默认）或 "Chiral" 给出，
+    用于构造 Fopr_Wilson 实例。
+    `mode'（乘的是 D、Ddag、H、DdagD 中的哪一个）通过设置指向这些函数的
+    指针 m_mult 与 m_mult_dag 来控制。
+    初始时它们指向 mult_undef()，表示模式尚未设置。
+    必须在调用 mult() 之前调用 set_mode(string)。
                                     [24 Dec 2011 H.Matsufuru]
  */
 
@@ -45,33 +37,33 @@ class Fopr_Wilson : public Fopr {
     static const std::string class_name;
 
   private:
-    // input parameters
-    double m_kappa;              //!< hopping parameter
-    std::vector<int> m_boundary; //!< boundary condition
-    std::string m_repr;          //!< gamma-matrix representation
-    Bridge::VerboseLevel m_vl;   //!< verbose level
+    // 输入参数
+    double m_kappa;              //!< 跃迁参数
+    std::vector<int> m_boundary; //!< 边界条件
+    std::string m_repr;          //!< gamma 矩阵表示
+    Bridge::VerboseLevel m_vl;   //!< 输出详细级别
 
-    std::string m_mode; //!< mult mode
+    std::string m_mode; //!< mult 模式
 
-    // internal data members
+    // 内部数据成员
     int m_Nc, m_Nd, m_Nvc, m_Ndf;
     int m_Nx, m_Ny, m_Nz, m_Nt;
     int m_Nvol, m_Ndim;
 
-    const Field_G *m_U; //!< gauge configuration.
+    const Field_G *m_U; //!< 规范场配置。
 
-    std::vector<double> m_boundary_each_node; //!< b.c. on each node.
+    std::vector<double> m_boundary_each_node; //!< 各节点上的边界条件。
 
-    //! arrays for communication buffer.
+    //! 通信缓冲区数组。
     double *vcp1_xp, *vcp2_xp, *vcp1_xm, *vcp2_xm;
     double *vcp1_yp, *vcp2_yp, *vcp1_ym, *vcp2_ym;
     double *vcp1_zp, *vcp2_zp, *vcp1_zm, *vcp2_zm;
     double *vcp1_tp, *vcp2_tp, *vcp1_tm, *vcp2_tm;
 
-    Field m_w1, m_w2; //!< working fields
+    Field m_w1, m_w2; //!< 工作场
 
   public:
-    //! standard constructor.
+    //! 标准构造函数。
     Fopr_Wilson(const Parameters &params) { init(params); }
 
     DEPRECATED
@@ -130,23 +122,23 @@ class Fopr_Wilson : public Fopr {
     double flop_count();
 
   private:
-    // prohibit copy
+    // 禁止拷贝
     Fopr_Wilson(const Fopr_Wilson &) {}
     Fopr_Wilson &operator=(const Fopr_Wilson &);
 
-    //! to be discarded.
+    //! 待废弃。
     void init(const std::string repr);
 
-    //! to be discarded.
+    //! 待废弃。
     void init();
 
-    //! standard initial setup.
+    //! 标准初始化设置。
     void init(const Parameters &params);
 
-    //! initial setup main.
+    //! 初始化的主要部分。
     void setup();
 
-    //! final clean-up.
+    //! 收尾清理。
     void tidyup();
 
     void mult_gm5_chiral(Field &, const Field &);
@@ -193,7 +185,7 @@ class Fopr_Wilson : public Fopr {
     }
 #endif
 };
-} // namespace Imp
+} // namespace Imp 结束
 
 using Fopr_Wilson = Imp::Fopr_Wilson;
 

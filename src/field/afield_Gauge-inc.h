@@ -1,10 +1,7 @@
 /*!
         @file    afield_Gauge-inc.h
-        @brief
+        @brief   QXS_Gauge 命名空间中规范场 AField 的运算实现片段。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef QXS_AFIELD_GAUGE_INC_INCLUDED
@@ -489,7 +486,7 @@ void mult_Gdn(AField<REALTYPE, QXS> &u, const int exu, const AField<REALTYPE, QX
 }
 
 template <typename REALTYPE>
-void at_G(AField<REALTYPE, QXS> &u, const int ex) { // anti-Hermitian traceless
+void at_G(AField<REALTYPE, QXS> &u, const int ex) { // 反厄米无迹
 
 #pragma omp barrier
 

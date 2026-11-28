@@ -1,10 +1,7 @@
 /*!
       @file    afopr_Clover_coarse_float.cpp
-      @brief
+      @brief   粗格点 Clover 算符的单精度 QXS 实现
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #include "operator/afopr_Clover_coarse.h"
@@ -34,7 +31,7 @@ typedef typename ComplexTraits<float>::complex_t complex_t;
 
 #include "kernels/bridgeQXS_Clover_coarse.h"
 
-// template definition
+// 模板定义
 #include "operator/afopr_Clover_coarse-tmpl.h"
 
 template <>
@@ -48,5 +45,5 @@ bool init2 =
 }
 #endif
 
-// explicit instanciation
+// 显式实例化
 template class AFopr_Clover_coarse<AField<float, QXS>>;

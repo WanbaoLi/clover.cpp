@@ -1,14 +1,9 @@
 /*!
         @file    solver_CG.cpp
 
-        @brief
+        @brief   共轭梯度求解器
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #include "solver/solver_CG.h"
@@ -27,7 +22,7 @@ void Solver_CG::set_parameters(const Parameters &params) {
         m_vl = vout.set_verbose_level(vlevel);
     }
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     int Niter, Nrestart;
     double Stop_cond;
     bool use_init_guess;
@@ -58,13 +53,13 @@ void Solver_CG::get_parameters(Parameters &params) const {
 void Solver_CG::set_parameters(const int Niter, const int Nrestart, const double Stop_cond) {
     ThreadManager::assert_single_thread(class_name);
 
-    //- print input parameters
+    //- 打印输入参数
     vout.general(m_vl, "%s:\n", class_name.c_str());
     vout.general(m_vl, "  Niter     = %d\n", Niter);
     vout.general(m_vl, "  Nrestart  = %d\n", Nrestart);
     vout.general(m_vl, "  Stop_cond = %8.2e\n", Stop_cond);
 
-    //- range check
+    //- 范围检查
     int err = 0;
     err += ParameterCheck::non_negative(Niter);
     err += ParameterCheck::non_negative(Nrestart);
@@ -75,7 +70,7 @@ void Solver_CG::set_parameters(const int Niter, const int Nrestart, const double
         exit(EXIT_FAILURE);
     }
 
-    //- store values
+    //- 保存数值
     m_Niter = Niter;
     m_Nrestart = Nrestart;
     m_Stop_cond = Stop_cond;
@@ -85,14 +80,14 @@ void Solver_CG::set_parameters(const int Niter, const int Nrestart, const double
                                const bool use_init_guess) {
     ThreadManager::assert_single_thread(class_name);
 
-    //- print input parameters
+    //- 打印输入参数
     vout.general(m_vl, "%s:\n", class_name.c_str());
     vout.general(m_vl, "  Niter          = %d\n", Niter);
     vout.general(m_vl, "  Nrestart       = %d\n", Nrestart);
     vout.general(m_vl, "  Stop_cond      = %8.2e\n", Stop_cond);
     vout.general(m_vl, "  use_init_guess = %s\n", use_init_guess ? "true" : "false");
 
-    //- range check
+    //- 范围检查
     int err = 0;
     err += ParameterCheck::non_negative(Niter);
     err += ParameterCheck::non_negative(Nrestart);
@@ -103,7 +98,7 @@ void Solver_CG::set_parameters(const int Niter, const int Nrestart, const double
         exit(EXIT_FAILURE);
     }
 
-    //- store values
+    //- 保存数值
     m_Niter = Niter;
     m_Nrestart = Nrestart;
     m_Stop_cond = Stop_cond;
@@ -120,7 +115,7 @@ void Solver_CG::solve(Field &xq, const Field &b, int &Nconv, double &diff) {
 
     bool is_converged = false;
     int Nconv2 = 0;
-    double diff2 = 1.0; // superficial initialization
+    double diff2 = 1.0; // 表面初始化
     double rr;
 
     int Nconv_unit = 1;
@@ -151,7 +146,7 @@ void Solver_CG::solve(Field &xq, const Field &b, int &Nconv, double &diff) {
             vout.detailed(m_vl, "    iter: %8d  %22.15e\n", Nconv2, rr / bnorm2);
         }
 
-        //- calculate true residual
+        //- 计算真实残差
         m_fopr->mult(m_s, m_x); // s  = m_fopr->mult(x);
         axpy(m_s, -1.0, b);     // s -= b;
         diff2 = m_s.norm2();
@@ -167,7 +162,7 @@ void Solver_CG::solve(Field &xq, const Field &b, int &Nconv, double &diff) {
 
             break;
         } else {
-            //- restart with new approximate solution
+            //- 用新的近似解重启
             copy(m_s, m_x); // s = x;
             solve_init(b, rr);
 
@@ -244,8 +239,8 @@ void Solver_CG::solve_step(double &rr) {
 double Solver_CG::flop_count() {
     const int NPE = CommonParameters::NPE();
 
-    //- NB1 Nin = 2 * Nc * Nd, Nex = 1  for field_F
-    //- NB2 Nvol = CommonParameters::Nvol()/2 for eo
+    //- 注1：field_F 时 Nin = 2 * Nc * Nd，Nex = 1
+    //- 注2：eo 时 Nvol = CommonParameters::Nvol()/2
     const int Nin = m_x.nin();
     const int Nvol = m_x.nvol();
     const int Nex = m_x.nex();
@@ -262,12 +257,12 @@ double Solver_CG::flop_count() {
     const double gflop_axpy = Nin * Nex * 2 * ((Nvol * NPE) / 1.0e+9);
     const double gflop_norm = Nin * Nex * 2 * ((Nvol * NPE) / 1.0e+9);
 
-    double gflop_dot = 0.0;             // superficial initialization
-    if (e_type == Element_type::REAL) { // element_type REAL = 1
+    double gflop_dot = 0.0;             // 表面初始化
+    if (e_type == Element_type::REAL) { // element_type：REAL = 1
         gflop_dot = Nin * Nex * 2 * ((Nvol * NPE) / 1.0e+9);
-    } else if (e_type == Element_type::COMPLEX) { // element_type COMPLEX = 2
+    } else if (e_type == Element_type::COMPLEX) { // element_type：COMPLEX = 2
         gflop_dot = Nin * Nex * 4 * ((Nvol * NPE) / 1.0e+9);
-    } // NB. The other e_type is not allowed by construction in field.h
+    } // 注：field.h 的构造不允许其他 e_type
 
     const double gflop_init = gflop_fopr + gflop_axpy + gflop_norm;
     const double gflop_step = gflop_fopr + gflop_dot + 3 * gflop_axpy + gflop_norm;

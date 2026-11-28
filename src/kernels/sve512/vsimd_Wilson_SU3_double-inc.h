@@ -1,9 +1,7 @@
 /*!
-      @file    vsimd_Wilson_SU3_double-inc.h
-      @brief
+      @file    vsimd_Wilson_SU3_float-inc.h
+      @brief   SIMD 后端的 SU(3) Wilson 单精度内核
       @author  Hideo Matsufuru (matufuru)
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_VSIMD_WILSON_SU3_INCLUDED
@@ -1181,6 +1179,6 @@ inline void load_mult_gm5_dirac_vec(Vsimd_t *v, REALTYPE a, REALTYPE *w, int Nc)
         }
     }
 }
-} // namespace
+} // 命名空间
 
 #endif

@@ -6,7 +6,7 @@
 
 class Field_G;
 
-// Inspect the record once on MPI rank zero, before allocating gauge fields.
+// 在分配规范场之前，仅在 MPI 进程 0 上检查一次记录。
 std::uint64_t ildg_payload_offset(const std::string &path, const std::vector<int> &shape);
-// All ranks call this function. Only rank zero supplies the inspected offset.
+// 所有进程都调用此函数，仅进程 0 提供检查得到的偏移。
 void read_ildg_gauge(Field_G &field, const std::string &path, std::uint64_t payload);

@@ -1,10 +1,7 @@
 /*!
       @file    mult_Wilson_parts_qxs2-inc.h
-      @brief
+      @brief   Wilson 乘法的 QXS 辅助实现片段
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef MULT_WILSON_PARTS_QXS_2_H
@@ -278,6 +275,6 @@ template <typename REALTYPE> inline void mult_wilson_ymb(Vsimd_t *v2, REALTYPE *
     }
 }
 
-} // namespace
+} // 命名空间
 
 #endif

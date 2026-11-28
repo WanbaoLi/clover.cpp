@@ -1,16 +1,10 @@
 /*!
 
-        @file    $Id: MultiGrid.h #$
+        @file    MultiGrid.h
 
-        @brief   base class for MultiGrid
+        @brief   多重网格的抽象基类
 
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate::  $
-
-        @version $LastChangedRevision: 2499 $
-
  */
 
 #pragma once

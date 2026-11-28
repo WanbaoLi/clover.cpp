@@ -1,10 +1,7 @@
 /*!
         @file    smear_APE.h
-        @brief
+        @brief   APE 型链接变量涂抹的声明。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef SMEAR_APE_INCLUDED
@@ -15,36 +12,34 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! APE type smearing of link variables.
+//! 链接变量的 APE 型涂抹。
 
 /*!
-    This class smears link variables with APE-type construction
-    of smeared links with a given projection operator to SU(N)
-    group element.
-    Parameter is \rho(\mu,\nu), which in general depends on
-    the directions of the modified link and the staple.
-    By explicitly giving \rho(\mu,\nu) as std::vector object,
-    anisotropic setup is possible, while isotropic setup
-    requires only one double parameter, `rho_uniform'.
-                       [08 Apr 2012/15 Jul 2012 H.Matsufuru]
-    (Coding history will be recovered from trac.)
-    YAML is implemented.            [14 Nov 2012 Y.Namekawa]
-    unique_ptr is introduced to avoid memory leaks
-                                    [21 Mar 2015 Y.Namekawa]
-    Multi-threading applied.       [07 Jan 2026 H.Matsufuru]
- */
+    该类用给定投影算符把链接变量按 APE 型构造涂抹为 SU(N) 群元素。
+    参数为 \rho(\mu,\nu)，通常依赖于被修改链接与 staple 的方向。
+    显式给出 \rho(\mu,\nu)（std::vector 对象）可作各向异性设置；
+    各向同性设置只需一个 double 参数 `rho_uniform'。
+    [08 Apr 2012/15 Jul 2012 H.Matsufuru]
+    （编码历史将从 trac 恢复。）
+    实现 YAML。
+    [14 Nov 2012 Y.Namekawa]
+                       引入 unique_ptr 以避免内存泄漏。
+    [21 Mar 2015 Y.Namekawa]
+    应用多线程。
+    [07 Jan 2026 H.Matsufuru]
+                                    */
 
 class Smear_APE : public Smear {
   public:
     static const std::string class_name;
 
   private:
-    int m_Ndim;                //!< spacetime dimension
-    int m_Nvol;                //!< spacetime volume
-    std::vector<double> m_rho; //!< smearing parameter
+    int m_Ndim;                //!< 时空维度
+    int m_Nvol;                //!< 时空体积
+    std::vector<double> m_rho; //!< 涂抹参数
     Bridge::VerboseLevel m_vl;
 
-    Projection *m_proj; //!< projector to group element
+    Projection *m_proj; //!< 到群元素的投影器
 
     Staple_lex *m_staple;
 
@@ -56,35 +51,35 @@ class Smear_APE : public Smear {
     DEPRECATED
     Smear_APE(Projection *proj) : m_proj(proj) { init(); }
 
-    //! Constructor with parameters.
+    //! 带参构造函数。
     Smear_APE(Projection *proj, const Parameters &params) : m_proj(proj) { init(params); }
 
-    //! Deconstructor
+    //! 析构函数。
     ~Smear_APE() { tidyup(); }
 
-    //! Setting parameters with Parameters object.
+    //! 用 Parameters 对象设置参数。
     void set_parameters(const Parameters &params);
 
-    //! Setting parameter with isotropic parameter.
+    //! 用各向同性参数设置参数。
     void set_parameters(const double rho1);
 
-    //! Setting parameter with anisotropic parameter.
+    //! 用各向异性参数设置参数。
     void set_parameters(const std::vector<double> &rho);
 
-    //! Getting parameters by Parameters object.
+    //! 用 Parameters 对象获取参数。
     void get_parameters(Parameters &params) const;
 
-    //! Smearing of a given gauge field.
+    //! 对给定规范场做涂抹。
     void smear(Field_G &Usmear, const Field_G &U);
 
   private:
-    //! Initial setup by parameters.
+    //! 用参数初始化。
     void init(const Parameters &params);
 
-    //! Obsolete initial setup.
+    //! 已过时的初始化。
     void init();
 
-    //! Final clean-up.
+    //! 清理收尾。
     void tidyup();
 
     int index(const int mu, const int nu) { return mu + m_Ndim * nu; }

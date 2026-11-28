@@ -1,14 +1,10 @@
 /*!
         @file    randomNumbers_Mseries.h
 
-        @brief
+        @brief   M 序列随机数生成器的声明。
 
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-01-27 15:14:20 #$
-
-        @version $LastChangedRevision: 2461 $
 */
 
 #ifndef RANDOMNUMBERS_MSERIES_INCLUDED
@@ -26,26 +22,25 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Random number generator base on M-series.
+//! 基于 M 序列的随机数生成器。
 
 /*!
-    This class generates the M-series random numbers.
-    The original version in Fortran was written by
-             J.Makino and O.Miyamura (Ver.3.0 21 July 1991).
-    Public version is available under GNU GPL:
+    本类生成 M 序列随机数。
+    最初的 Fortran 版本由
+             J.Makino 和 O.Miyamura 编写（Ver.3.0 21 July 1991）。
+    公开发行版遵循 GNU GPL：
      Shinji Hioki, QCDMPI http://insam.sci.hiroshima-u.ac.jp/QCDMPI/
-    which implements
+    其中实现了
      Jun Makino, "Lagged-Fibonacci random number generators on parallel
      computers", Parallel Computing, 20 (1994) 1357-1367.
 
-    An instance is created with a given integer number which is used
-    to set the initial random numbers.
+    实例由给定的整数创建，该整数用于设置初始随机数。
                                           [23 Jul 2012 H.Matsufuru]
  */
 
 class RandomNumbers_Mseries : public RandomNumbers {
     //  static const double Fnorm = 4.656612870908988e-10;
-    static const double Fnorm; //!< initialized in .cpp file.
+    static const double Fnorm; //!< 在 .cpp 文件中初始化。
 
   public:
     static const std::string class_name;

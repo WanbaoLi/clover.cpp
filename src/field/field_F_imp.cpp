@@ -1,14 +1,11 @@
 /*!
         @file    field_F_imp.cpp
 
-        @brief
+        @brief   Field_F 的成员函数实现。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2024-12-31 19:58:26 #$
 
-        @version $LastChangedRevision: 2624 $
 */
 
 #include "field/field_F.h"
@@ -274,8 +271,8 @@ void mult_GMproj(Field_F &y, const int pm, const GammaMatrix &gm, const Field_F 
         axpy(y, 1.0, w); // y += w;
         scal(y, 0.5);    // y *= 0.5;
     } else if (pm == -1) {
-        axpy(y, -1.0, w); // y -= w     i.e. y = (gamma - 1) * w
-        scal(y, -0.5);    // y *= -0.5  i.e. y = (1 - gamma)/2 * w
+        axpy(y, -1.0, w); // y -= w，即 y = (gamma - 1) * w
+        scal(y, -0.5);    // y *= -0.5，即 y = (1 - gamma)/2 * w
     } else {
         vout.crucial("Error at %s: wrong pm.\n", __func__);
         exit(EXIT_FAILURE);
@@ -310,8 +307,8 @@ void mult_GMproj2(Field_F &y, const double nu_s, const int pm, const double r_s,
     if (pm == 1) {
         axpy(y, r_s, w); // y += r_s * w;
     } else if (pm == -1) {
-        axpy(y, -r_s, w); // y -= r_s * w  i.e. y = (nu_s * gamma - r_s) * w
-        scal(y, -1.0);    // y *= -1.0     i.e. y = (r_s - nu_s * gamma) * w
+        axpy(y, -r_s, w); // y -= r_s * w，即 y = (nu_s * gamma - r_s) * w
+        scal(y, -1.0);    // y *= -1.0，即 y = (r_s - nu_s * gamma) * w
     } else {
         vout.crucial("Error at %s: wrong pm = %d\n", __func__, pm);
         exit(EXIT_FAILURE);

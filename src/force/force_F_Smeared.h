@@ -1,10 +1,7 @@
 /*!
         @file    force_F_Smeared.h
-        @brief
+        @brief   涂抹费米子算符力的计算。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2026-02-05 20:40:12 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #ifndef FORCE_F_SMEARED_INCLUDED
@@ -17,18 +14,18 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Force calculation for smeared fermion operators.
+//! 涂抹费米子算符的力计算。
 
 /*!
-    This class determines the force of smeared fermion operator
-    using smearing director (MultiSmear instance) and base
-    fermion force instance.
-                                      [28 Dec 2011 H.Matsufuru]
-    Modified: set_mode() is added to incorporate non-hermitian H
-                                      [21 Jan 2012 H.Matsufuru]
-    unique_ptr is introduced to avoid memory leaks
-                                      [21 Mar 2015 Y.Namekawa]
-    Multi-threading applied.          [11 Jan 2026 H.Matsufuru]
+    该类使用涂抹 director（MultiSmear 实例）和基础费米子力实例，
+    确定涂抹费米子算符的力。
+    [28 Dec 2011 H.Matsufuru]
+                                      修改：新增 set_mode()，以支持非厄米 H。
+    [21 Jan 2012 H.Matsufuru]
+                                      引入 unique_ptr 以避免内存泄漏。
+    [21 Mar 2015 Y.Namekawa]
+                                      应用多线程。
+    [11 Jan 2026 H.Matsufuru]
 */
 
 class Force_F_Smeared : public Force {

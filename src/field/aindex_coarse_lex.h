@@ -1,10 +1,7 @@
 /*!
         @file    aindex_coares_lex.h
-        @brief
+        @brief   粗格点的词典序格点索引。
         @author  KANAMORI Issaku (kanamori)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate::  $
-        @version $LastChangedRevision: 2499 $
  */
 
 #ifndef AINDEX_COARSE_LEX_QXS_H
@@ -15,7 +12,7 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-// uses the same indexing as the fine lattice
+// 与细格点使用相同的索引方式
 #include "field/aindex_lex.h"
 
 template <typename REALTYPE> class AIndex_coarse_lex<REALTYPE, QXS> {
@@ -25,7 +22,7 @@ template <typename REALTYPE> class AIndex_coarse_lex<REALTYPE, QXS> {
     int m_Nxv, m_Nyv, m_Nzt, m_Nstv;
 
   private:
-    AIndex_coarse_lex(); // coare lattice size is always needed
+    AIndex_coarse_lex(); // 始终需要粗格点大小
 
   public:
     AIndex_coarse_lex(const int Nx, const int Ny, const int Nz, const int Nt, const int Nc,
@@ -34,10 +31,10 @@ template <typename REALTYPE> class AIndex_coarse_lex<REALTYPE, QXS> {
         m_Ny = Ny;
         m_Nz = Nz;
         m_Nt = Nt;
-        m_Nc = Nc; // "color"
-        m_Nd = Nd; // "spin"
+        m_Nc = Nc; // 色
+        m_Nd = Nd; // 自旋
         m_Ncol = Nc * Nd;
-        m_Nin = 2 * Nc * Nd; // "color" x "spin" x "complex"
+        m_Nin = 2 * Nc * Nd; // 色 × 自旋 × 复数
         m_Nin2 = 2 * m_Ncol * m_Ncol;
         m_Nvol = m_Nx * m_Ny * m_Nz * m_Nt;
         // m_Nxv = Index_lex_alt_qxs::set_Nxv<REALTYPE>(m_Nx);

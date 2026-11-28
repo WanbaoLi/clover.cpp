@@ -1,33 +1,30 @@
 /*!
         @file    decompose_QR_Cmplx.cpp
 
-        @brief
+        @brief   复数矩阵的 QR 分解（Householder 变换）
 
         @author  Satoru Ueda  (sueda)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #include "math/decompose_QR_Cmplx.h"
 
 void Decompose_QR_Cmplx::set_matrix(const double *mat) {
     // double epsilon = DBL_EPSILON;
 
-    // matrix copy
+    // 复制矩阵
     for (int i = 0; i < size; ++i) {
         m_qr[i] = mat[i];
     }
 
-    // Householder trans for r col.
+    // 对第 r 列做 Householder 变换
     for (int r = 0; r < N; ++r) {
-        // diagnal part
+        // 对角部分
         double &alpha_re = m_qr[re(r, r)];
         double &alpha_im = m_qr[im(r, r)];
 
-        // make Householder vector v and factor tau.
+        // 构造 Householder 向量 v 与因子 tau。
+        // H = I - tau vv^\dag
+        // H^\dag x = (beta, 0, ...)^T
         // H = I - tau vv^\dag
         // H^\dag x = (beta, 0, ...)^T
         // nu = |x| sign(Re(x_1))
@@ -45,7 +42,7 @@ void Decompose_QR_Cmplx::set_matrix(const double *mat) {
 
         /*
         if (nu < epsilon) {
-          // assertion?
+          // 是否加断言？
         }
         */
 
@@ -136,7 +133,7 @@ void Decompose_QR_Cmplx::solve(double *vec) {
     }
 
     // vec -> R^{-1} vec
-    // Back substitution
+    // 回代
     for (int i = N - 1; i >= 0; --i) {
         for (int j = i + 1; j < N; ++j) {
             vec[re(i)] -= m_qr[re(i, j)] * vec[re(j)] - m_qr[im(i, j)] * vec[im(j)];
@@ -188,7 +185,7 @@ void Decompose_QR_Cmplx::mult_inverse(double *mat) {
         }
     }
 
-    // Back substitution
+    // 回代
     for (int i = N - 1; i >= 0; --i) {
         for (int r = i + 1; r < N; ++r) {
             double &qrir_re = m_qr[re(i, r)];

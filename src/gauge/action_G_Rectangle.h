@@ -1,14 +1,11 @@
 /*!
         @file    action_G_Rectangle.h
 
-        @brief
+        @brief   矩形规范作用量的 HMC 作用量类。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2021-09-08 06:55:16 #$
 
-        @version $LastChangedRevision: 2314 $
 */
 
 #ifndef ACTION_G_RECTANGLE_INCLUDED
@@ -20,15 +17,15 @@
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! HMC action class for rectangular gauge action.
+//! 矩形规范作用量的 HMC 作用量类。
 
 /*!
-    Gauge action with plaquette and rectangular Wilson loops.
-    Iwasaki, Luscher-Weisz, DBW2 are examples of this type
-    of action.
-                                   [28 Dec 2011 H.Matsufuru]
-    (Coding history will be recovered from trac.)
-    YAML is implemented.           [14 Nov 2012 Y.Namekawa]
+    由 plaquette 与矩形 Wilson 环构成的作用量。
+    Iwasaki、Luscher-Weisz、DBW2 都属于这类作用量。
+    [28 Dec 2011 H.Matsufuru]
+                                   （编码历史将从 trac 恢复。）
+    实现 YAML。
+    [14 Nov 2012 Y.Namekawa]
  */
 
 class Action_G_Rectangle : public Action {

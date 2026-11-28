@@ -1,14 +1,11 @@
 /*!
         @file    action_G_Rectangle.cpp
 
-        @brief
+        @brief   矩形规范作用量的实现。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2025-09-02 15:10:15 #$
 
-        @version $LastChangedRevision: 2654 $
 */
 
 #include "gauge/action_G_Rectangle.h"
@@ -28,7 +25,7 @@ void Action_G_Rectangle::set_parameters(const Parameters &params) {
         m_vl = vout.set_verbose_level(vlevel);
     }
 
-    //- fetch and check input parameters
+    //- 读取并检查输入参数
     double beta, c_plaq, c_rect;
 
     int err = 0;
@@ -43,7 +40,7 @@ void Action_G_Rectangle::set_parameters(const Parameters &params) {
 
     set_parameters(beta, c_plaq, c_rect);
 
-    //- post-process
+    //- 后处理
     m_force_G->set_parameters(params);
 }
 
@@ -57,21 +54,21 @@ void Action_G_Rectangle::get_parameters(Parameters &params) const {
 
 void Action_G_Rectangle::set_parameters(const double beta, const double c_plaq,
                                         const double c_rect) {
-    //- print input parameters
+    //- 打印输入参数
     vout.general(m_vl, "%s:\n", class_name.c_str());
     vout.general(m_vl, "  beta   = %12.6f\n", beta);
     vout.general(m_vl, "  c_plaq = %12.6f\n", c_plaq);
     vout.general(m_vl, "  c_rect = %12.6f\n", c_rect);
 
-    //- range check
-    // NB. beta,c_plaq,c_rect == 0 is allowed.
+    //- 范围检查
+    // 注意：允许 beta、c_plaq、c_rect == 0。
 
-    //- store values
+    //- 保存数值
     m_beta = beta;
     m_c_plaq = c_plaq;
     m_c_rect = c_rect;
 
-    //- post-process
+    //- 后处理
 }
 
 double Action_G_Rectangle::langevin(RandomNumbers *rand) {
@@ -104,13 +101,13 @@ double Action_G_Rectangle::calcH() {
             Field_G Cup1;
             m_staple.upper(Cup1, *m_U, mu, nu);
 
-            //- plaquette term
+            //- plaquette 项
             for (int site = 0; site < Nvol; ++site) {
                 plaqF += ReTr(m_U->mat(site, mu) * Cup1.mat_dag(site));
             }
 
-            //- rectangular terms
-            // NB. skip this part, if m_c_rect = 0.0
+            //- 矩形项
+            // 注意：若 m_c_rect = 0.0 则跳过此部分
             if (fabs(m_c_rect) > eps) {
                 Field_G Cup2;
                 m_staple.upper(Cup2, *m_U, nu, mu);
@@ -182,7 +179,7 @@ double Action_G_Rectangle::calcH() {
 }
 
 void Action_G_Rectangle::force(Field &force) {
-    //- check of argument type
+    //- 检查参数类型
     assert(force.nin() == m_U->nin());
     assert(force.nvol() == m_U->nvol());
     assert(force.nex() == m_U->nex());

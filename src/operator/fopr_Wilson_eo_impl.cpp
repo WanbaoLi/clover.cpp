@@ -1,14 +1,9 @@
 /*!
         @file    fopr_Wilson_eo_impl.cpp
 
-        @brief
+        @brief  奇偶预条件 Wilson 费米子算符的具体实现。
 
         @author  Satoru UEDA (maintailed by H.Matsufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-
-        @version $LastChangedRevision: 2499 $
 */
 
 #include "operator/fopr_Wilson_eo.h"
@@ -42,7 +37,7 @@ void Fopr_Wilson_eo::init(const Parameters &params) {
     if (!params.fetch_string("gamma_matrix_type", repr)) {
         m_repr = repr;
     } else {
-        m_repr = "Dirac"; // default gamma-matrix type
+        m_repr = "Dirac"; // 默认 gamma 矩阵类型
         vout.general(m_vl, "gamma_matrix_type is not given: defalt = %s\n", m_repr.c_str());
     }
 
@@ -190,7 +185,7 @@ void Fopr_Wilson_eo::set_parameters(const Parameters &params) {
     }
 #pragma omp barrier
 
-    // fetch and check input parameters
+    // 读取并检查输入参数
     double kappa;
     std::vector<int> bc;
 
@@ -224,7 +219,7 @@ void Fopr_Wilson_eo::set_parameters(const double kappa, const std::vector<int> b
     }
 #pragma omp barrier
 
-    //- print input parameters
+    //- 打印输入参数
     vout.general(m_vl, "%s: input parameters\n", class_name.c_str());
     vout.general(m_vl, "  gamma matrix type = %s\n", m_repr.c_str());
     vout.general(m_vl, "  kappa = %12.8f\n", m_kappa);
@@ -319,9 +314,9 @@ void Fopr_Wilson_eo::mult(Field &v, const Field &w, const std::string mode) {
 
 void Fopr_Wilson_eo::mult_dag(Field &v, const Field &w, const std::string mode) {
     if (mode == "Deo") {
-        Meo(v, w, 1); // "Doe" for mult
+        Meo(v, w, 1); // mult 用 "Doe"
     } else if (mode == "Doe") {
-        Meo(v, w, 0); // "Deo" for mult
+        Meo(v, w, 0); // mult 用 "Deo"
     } else {
         vout.crucial("Error at %s: irrelevant mult mode = %s.\n", class_name.c_str(), mode.c_str());
         exit(EXIT_FAILURE);
@@ -495,8 +490,8 @@ void Fopr_Wilson_eo::gm5_chiral(Field &v, const Field &w) {
 }
 
 void Fopr_Wilson_eo::gm5p(const int mu, Field &v, const Field &w) {
-    // this function is probably not to be used.
-    // determines  \gamma_5 * (1 - \gamma_\mu) v(x+\hat{x})
+    // 这个函数大概不会用到。
+    // 计算 \gamma_5 * (1 - \gamma_\mu) v(x+\hat{x})
     vout.crucial(m_vl, "Error at %s: gm5p is undefined.\n", class_name.c_str());
     exit(EXIT_FAILURE);
 }
@@ -1359,10 +1354,10 @@ void Fopr_Wilson_eo::mult_tm_chiral(Field &v, const Field &w, const int ieo) {
 }
 
 double Fopr_Wilson_eo::flop_count() {
-    // Counting of floating point operations in giga unit.
-    // The following counting explicitly depends on the implementation.
-    // It will be recalculated when the code is modified.
-    // The present counting is based on rev.1107. [24 Aug 2014 H.Matsufuru]
+    // 以 giga 为单位统计浮点运算次数。
+    // 以下计数显式依赖于具体实现。
+    // 代码修改后需要重新计算。
+    // 当前计数基于 rev.1107。[24 Aug 2014 H.Matsufuru]
 
     const int Nvol = CommonParameters::Nvol();
     const int NPE = CommonParameters::NPE();
@@ -1383,4 +1378,4 @@ double Fopr_Wilson_eo::flop_count() {
     return gflop;
 }
 
-} // namespace Imp
+} // namespace Imp 结束

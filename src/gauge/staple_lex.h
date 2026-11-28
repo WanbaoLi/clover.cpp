@@ -1,14 +1,11 @@
 /*!
         @file    staple_lex.h
 
-        @brief
+        @brief   staple 构造的声明。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2022-03-07 17:24:38 #$
 
-        @version $LastChangedRevision: 2359 $
 */
 
 #ifndef STAPLE_LEX_INCLUDED
@@ -20,21 +17,20 @@
 
 #include "io/bridgeIO.h"
 
-//! Staple construction.
+//! staple 构造。
 
 /*!
-    This class constructs the staple.
-    While the originial version was written by J.Noaki,
-    the present version is completely modified by H.Matsufuru
-    except for the interface.
-                                    [28 Dec 2011 H.Matsufuru]
-    Thread-parallelized.
-    void version of upper and lower functions added; these are
-    faster than the versions returning Field_G object.
-                                    [28 Sep 2013 H.Matsufuru]
-    Add parameters for output.      [27 Jun 2016 Y.Namekawa]
-    Factory is introduced.          [24 Jan 2017 Y.Namekawa]
- */
+    该类构造 staple。
+    原始版本由 J.Noaki 编写；当前版本除接口外由 H.Matsufuru 完全改写。
+    [28 Dec 2011 H.Matsufuru]
+    已线程并行化。
+                                    新增 upper、lower 的 void 版本，比返回 Field_G 对象的版本更快。
+    [28 Sep 2013 H.Matsufuru]
+    新增输出参数。
+    [27 Jun 2016 Y.Namekawa]
+                                    引入工厂。
+    [24 Jan 2017 Y.Namekawa]
+    */
 
 class Staple_lex : public Staple {
   public:
@@ -47,42 +43,42 @@ class Staple_lex : public Staple {
 
     ShiftField_lex *m_shift;
 
-    Field_G m_Umu, m_Unu; //!< working vectors
-    Field_G m_w1, m_w2;   //!< working vectors
-    Field_G m_v1, m_v2;   //!< working vectors
+    Field_G m_Umu, m_Unu; //!< 工作向量
+    Field_G m_w1, m_w2;   //!< 工作向量
+    Field_G m_v1, m_v2;   //!< 工作向量
 
     int m_Nc, m_Nvol, m_Ndim;
 
   public:
     Staple_lex() { init(); }
 
-    // optional
+    // 可选
     Staple_lex(const Parameters &params) { init(params); }
 
     ~Staple_lex() { tidyup(); }
 
-    //! setting parameters.
+    //! 设置参数。
     void set_parameters(const Parameters &params);
 
-    //! getting parameters.
+    //! 获取参数。
     void get_parameters(Parameters &params) const;
 
-    //! constructs upper staple in mu-nu plane.
+    //! 构造 mu-nu 平面中的上 staple。
     void upper(Field_G &, const Field_G &, const int mu, const int nu);
 
-    //! constructs lower staple in mu-nu plane.
+    //! 构造 mu-nu 平面中的下 staple。
     void lower(Field_G &, const Field_G &, const int mu, const int nu);
 
-    //! constructs staple in mu-direction (summing up nu-direction).
+    //! 构造 mu 方向的 staple（对 nu 方向求和）。
     void staple(Field_G &, const Field_G &, const int mu);
 
-    //! calculates plaquette value.
+    //! 计算 plaquette 值。
     double plaquette(const Field_G &);
 
-    //! calculates spatial plaquette value.
+    //! 计算空间 plaquette 值。
     double plaq_s(const Field_G &);
 
-    //! calculates temporal plaquette value.
+    //! 计算时间方向 plaquette 值。
     double plaq_t(const Field_G &);
 
   private:

@@ -1,10 +1,7 @@
 /*!
         @file    afield_th-inc.h
-        @brief
+        @brief   QXS 场按线程划分任务的辅助函数
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_AFIELD_TH_INCLUDED
@@ -21,6 +18,6 @@ inline void set_threadtask(int &ith, int &nth, int &is, int &ns, const int size)
     ns = int(ns2);
 }
 
-} // namespace
+} // 命名空间
 
 #endif

@@ -1,14 +1,10 @@
 /*!
         @file    randomNumbers_MT19937.cpp
 
-        @brief
+        @brief   MT19937 随机数生成器的实现。
 
         @author  Satoru Ueda  (maintained by kanamori)
-                 $LastChangedBy: kanamori $
 
-        @date    $LastChangedDate:: 2022-02-27 21:51:34 #$
-
-        @version $LastChangedRevision: 2352 $
 */
 
 #include "runtime/randomNumbers_MT19937.h"
@@ -125,10 +121,10 @@ void RandomNumbers_MT19937::init(unsigned long s, vector<unsigned long> &key) {
     int key_length = key.size();
 
     for (int k = N > key_length ? N : key_length; k; --k) {
-        // non linear
+        // 非线性
         m_state[i] =
             (m_state[i] ^ ((m_state[i - 1] ^ (m_state[i - 1] >> 30)) * 1664525UL)) + key[j] + j;
-        // for WORDSIZE > 32 machines
+        // 适用于 WORDSIZE > 32 的机器
         m_state[i] &= 0xffffffffUL;
 
         ++i;
@@ -142,16 +138,16 @@ void RandomNumbers_MT19937::init(unsigned long s, vector<unsigned long> &key) {
     }
 
     for (int k = N - 1; k; --k) {
-        // non linear
+        // 非线性
         m_state[i] = (m_state[i] ^ ((m_state[i - 1] ^ (m_state[i - 1] >> 30)) * 1566083941UL)) - i;
-        m_state[i] &= 0xffffffffUL; // for WORDSIZE > 32 machines
+        m_state[i] &= 0xffffffffUL; // 适用于 WORDSIZE > 32 的机器
         i++;
         if (i >= N) {
             m_state[0] = m_state[N - 1];
             i = 1;
         }
     }
-    // MSB is 1; assuring non-zero initial array
+    // 最高位为 1，确保初始数组非零
     m_state[0] = 0x80000000UL;
 }
 
@@ -171,23 +167,23 @@ void RandomNumbers_MT19937::nextState() const {
 }
 
 unsigned long RandomNumbers_MT19937::twist(unsigned long u, unsigned long v) const {
-    // Period parameters
-    const unsigned long mtrx_a = 0x9908b0dfUL; // constant vector a
-    const unsigned long umask = 0x80000000UL;  // most significant w-r bits
-    const unsigned long lmask = 0x7fffffffUL;  // least significant r bits
+    // 周期参数
+    const unsigned long mtrx_a = 0x9908b0dfUL; // 常量向量 a
+    const unsigned long umask = 0x80000000UL;  // 最高 w-r 位
+    const unsigned long lmask = 0x7fffffffUL;  // 最低 r 位
 
     unsigned long maxbits = (u & umask) | (v & lmask);
 
     return (maxbits >> 1) ^ (v & 1UL ? mtrx_a : 0UL);
 }
 
-// generates a random number on [0,0xffffffff]
+// 生成 [0,0xffffffff] 上的随机数
 unsigned long RandomNumbers_MT19937::randInt32() const {
     if (--m_left == 0)
         nextState();
     unsigned long y = *m_next++;
 
-    // Tempering
+    // 回火处理
     y ^= (y >> 11);
     y ^= (y << 7) & 0x9d2c5680UL;
     y ^= (y << 15) & 0xefc60000UL;
@@ -195,31 +191,31 @@ unsigned long RandomNumbers_MT19937::randInt32() const {
     return y;
 }
 
-// generates a random number on [0,0x7fffffff]
+// 生成 [0,0x7fffffff] 上的随机数
 long RandomNumbers_MT19937::randInt31() const { return (long)(randInt32() >> 1); }
 
-// generates a random number on [0,1] double number
+// 生成 [0,1] 上的双精度随机数
 double RandomNumbers_MT19937::randDouble1() const {
     static const double factor = 1.0 / 4294967295.0;
 
     return static_cast<double>(randInt32() * factor);
 }
 
-// generates a random number on [0,1) double number
+// 生成 [0,1) 上的双精度随机数
 double RandomNumbers_MT19937::randDouble2() const {
     static const double factor = 1.0 / 4294967296.0;
 
     return static_cast<double>(randInt32() * factor);
 }
 
-// generates a random number on (0,1) double number
+// 生成 (0,1) 上的双精度随机数
 double RandomNumbers_MT19937::randDouble3() const {
     static const double factor = 1.0 / 4294967296.0;
 
     return static_cast<double>((randInt32() + 0.5) * factor);
 }
 
-// generates a random number on [0,1) with 53-bit resolution
+// 生成 53 位分辨率的 [0,1) 随机数
 double RandomNumbers_MT19937::randRes53() const {
     unsigned long a = randInt32() >> 5;
     unsigned long b = randInt32() >> 6;

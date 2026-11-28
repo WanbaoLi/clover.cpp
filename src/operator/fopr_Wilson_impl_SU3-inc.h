@@ -1,10 +1,7 @@
 /*!
         @file    fopr_Wilson_impl_SU3-inc.h
-        @brief
+        @brief  Wilson 算符实现中 SU(3) 相关的内联函数定义。
         @author  Hideo Matsufuru (matufuru)
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef FOPR_WILSON_IMPL_INC_INCLUDED
@@ -14,7 +11,7 @@
 #define NVC 6
 #define ND 4
 
-// the following macro varable us used only in inline functions
+// 以下宏变量仅在内联函数中使用
 #define NC 3
 
 #define ID1 0
@@ -44,6 +41,6 @@ inline double mult_udagv_r(const double *g, const double *w, const int Nc) {
 inline double mult_udagv_i(const double *g, const double *w, const int Nc) {
     return g[0] * w[1] - g[1] * w[0] + g[6] * w[3] - g[7] * w[2] + g[12] * w[5] - g[13] * w[4];
 }
-} // namespace
+} // namespace 结束
 
 #endif

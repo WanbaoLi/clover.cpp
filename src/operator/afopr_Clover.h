@@ -1,10 +1,7 @@
 /*!
       @file    afopr_Clover.h
-      @brief
+      @brief  Clover 费米子算符类 AFopr_Clover 的声明。
       @author  Hideo Matsufuru (matufuru)
-               $LastChangedBy: matufuru $
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef QXS_AFOPR_CLOVER_INCLUDED
@@ -33,8 +30,7 @@ using Bridge::vout;
 class Field;
 
 /*!
-  Implementation of the clover fermion operator (lexical index)
-  in the QXS branch.
+  QXS 分支中 Clover 费米子算符的实现（词典序索引）。
                                       [24 Dec 2022 H.Matsufuru]
 */
 template <typename AFIELD> class AFopr_Clover : public AFopr<AFIELD> {
@@ -47,30 +43,30 @@ template <typename AFIELD> class AFopr_Clover : public AFopr<AFIELD> {
     int m_Nx, m_Ny, m_Nz, m_Nt, m_Nst;
     int m_Nxv, m_Nyv, m_Nstv;
 
-    real_t m_CKs;                //!< hopping parameter
-    real_t m_csw;                //!< colver coefficient
-    std::vector<int> m_boundary; //!< pointer to boundary condition
-    std::string m_repr;          //!< gamma matrix representation
+    real_t m_CKs;                //!< 跃迁参数
+    real_t m_csw;                //!< Clover 系数
+    std::vector<int> m_boundary; //!< 边界条件指针
+    std::string m_repr;          //!< gamma 矩阵表示
 
-    Bridge::VerboseLevel m_vl; //!< verbose level
+    Bridge::VerboseLevel m_vl; //!< 输出详细级别
 
-    Field *m_conf; //!< original gauge config.
-    AFIELD m_U;    //!< copied gauge config. with boundary conditions.
+    Field *m_conf; //!< 原始规范场配置
+    AFIELD m_U;    //!< 带边界条件的规范场配置副本
 
-    std::string m_mode; //!< mult mode
+    std::string m_mode; //!< mult 模式
 
-    Fopr_CloverTerm *m_fopr_csw; //!< clover term (corelib)
+    Fopr_CloverTerm *m_fopr_csw; //!< clover 项（核心库）
 
     AFIELD m_v2;
 
-    AFIELD m_T; //!< clover term
+    AFIELD m_T; //!< clover 项
 
     Field_F m_w1, m_w2;
 
-    int m_Nsize[4]; // lattice sizes (Nxv in x-direction)
+    int m_Nsize[4]; // 格点尺寸（x 方向上为 Nxv）
 
-    int do_comm[4];  // switchs of communication (4=Ndim): (0: n, 1: y).
-    int do_comm_any; // switchs of communication (if any): (0: n, 1: y).
+    int do_comm[4];  // 通信开关（4=Ndim）：(0: n, 1: y)。
+    int do_comm_any; // 通信开关（若需要通信）：(0: n, 1: y)。
 
     std::vector<int> m_bdsize;
     using allocator_t = typename AFIELD::template aligned_allocator<char>;
@@ -79,37 +75,37 @@ template <typename AFIELD> class AFopr_Clover : public AFopr<AFIELD> {
     ChannelSet chset_send, chset_recv;
 
   public:
-    //! constructor.
+    //! 构造函数。
     AFopr_Clover(const Parameters &params) : AFopr<AFIELD>() { init(params); }
 
-    //! destructor.
+    //! 析构函数。
     ~AFopr_Clover() { tidyup(); }
 
-    //! setting parameters by a Parameter object.
+    //! 通过 Parameter 对象设置参数。
     void set_parameters(const Parameters &params);
 
-    //! setting parameters by values.
+    //! 直接以数值设置参数。
     void set_parameters(real_t CKs, real_t csw, std::vector<int> bc);
 
-    //! get parameters via a Parameter object
+    //! 通过 Parameter 对象获取参数
     void get_parameters(Parameters &params) const;
 
-    //! setting gauge configuration (common interface).
+    //! 设置规范场配置（通用接口）。
     void set_config(Field *u);
 
-    //! QXS version requires convert of spinor field.
+    //! QXS 版本需要转换旋量场。
     bool needs_convert() { return true; }
 
-    //! convert of spinor field.
+    //! 旋量场的转换。
     void convert(AFIELD &v, const Field &w);
 
-    //! reverse of spinor field.
+    //! 旋量场的逆向转换。
     void reverse(Field &v, const AFIELD &w);
 
-    //! setting mult mode.
+    //! 设置 mult 模式。
     void set_mode(std::string mode);
 
-    //! returns mult mode.
+    //! 返回 mult 模式。
     std::string get_mode() const;
 
     void mult(AFIELD &, const AFIELD &);
@@ -119,44 +115,44 @@ template <typename AFIELD> class AFopr_Clover : public AFopr<AFIELD> {
     void mult_up(int mu, AFIELD &, const AFIELD &);
     void mult_dn(int mu, AFIELD &, const AFIELD &);
 
-    //! returns inner size parameter.
+    //! 返回内部自由度大小参数。
     int field_nin() { return 2 * m_Nc * m_Nd; }
 
-    //! returns local volume size parameter.
+    //! 返回局域体积大小参数。
     int field_nvol() { return m_Nst; }
 
-    //! returns external size parameter.
+    //! 返回外部自由度大小参数。
     int field_nex() { return 1; }
 
-    //! returns floating operation counts.
+    //! 返回浮点运算次数。
     double flop_count() { return flop_count(m_mode); }
 
-    //! returns floating operation counts for given mode.
+    //! 返回指定模式下的浮点运算次数。
     double flop_count(const std::string mode);
 
   private:
-    //! initial setup.
+    //! 初始化设置。
     void init(const Parameters &params);
 
-    //! final tidy-up.
+    //! 收尾清理。
     void tidyup();
 
-    //! setup channels for communication.
+    //! 建立通信用通道。
     void setup_channels();
 
-    //! setting gauge configuration (setting omp parallel).
+    //! 设置规范场配置（在 OpenMP 并行区内）。
     void set_config_omp(Field *u);
 
-    //! setting gauge configuration (implementation).
+    //! 设置规范场配置（具体实现）。
     void set_config_impl(Field *u);
 
-    //! set_csw now assumes Dirac repr.
+    //! set_csw 现在假定为 Dirac 表示。
     void set_csw();
 
-    //! set_csw with rotation to chiral repr.
+    //! 旋转到手征表示的 set_csw。
     void set_csw_chrot();
 
-    //! set_csw now assumes Dirac repr.
+    //! set_csw 现在假定为 Dirac 表示。
     void mult_csw(real_t *, real_t *);
 
     void DdagD(AFIELD &, const AFIELD &);
@@ -166,10 +162,10 @@ template <typename AFIELD> class AFopr_Clover : public AFopr<AFIELD> {
 
     void mult_gm4(AFIELD &, const AFIELD &);
 
-    //! standard D mult.
+    //! 标准的 D mult。
     void mult_D(AFIELD &, const AFIELD &);
 
-    //! D mult using mult_xp, etc.
+    //! 使用 mult_xp 等的 D mult。
     void mult_D_alt(AFIELD &, const AFIELD &);
 
     void mult_xp(real_t *, real_t *);

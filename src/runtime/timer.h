@@ -1,15 +1,10 @@
 /*!
         @file    timer.h
 
-        @brief
+        @brief   计时器
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2019-01-21 17:01:33 #$
-
-        @version $LastChangedRevision: 1928 $
-*/
+ */
 
 #ifndef TIMER_INCLUDED
 #define TIMER_INCLUDED
@@ -40,7 +35,7 @@ class Timer {
     ~Timer();
 
   private:
-    // non-copyable
+    // 禁止拷贝
     Timer(const Timer &);
     Timer &operator=(const Timer &);
 
@@ -61,7 +56,7 @@ class Timer {
     bool is_started;
     double m_start;
 
-    double m_elapsed; // sec.
+    double m_elapsed; // 秒。
     unsigned long m_counter;
 
     std::string m_id;

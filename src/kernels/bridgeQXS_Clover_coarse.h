@@ -1,9 +1,7 @@
 /*!
-      @file    bridgeQXS_Clover.h
-      @brief
+      @file    bridgeQXS_Clover_coarse.h
+      @brief   BridgeQXS 粗格点 Clover 内核的接口声明
       @author  Isaku Kanamori (kanamori)
-      @date    $LastChangedDate: 2013-01-22 13:51:53 #$
-      @version $LastChangedRevision: 2499 $
 */
 
 #ifndef BRIDGEQXS_CLOVER_COARSE_INCLUDED
@@ -34,5 +32,5 @@ void mult_coarse_2(float *v2, float *u0, float *v1, float *buf2_xp, float *buf2_
                    float *buf2_ym, float *buf2_zp, float *buf2_zm, float *buf2_tp, float *buf2_tm,
                    const int *Nsize, int ncol, const int *do_comm, float *work,
                    std::vector<int> &list);
-} // namespace BridgeQXS
+} // 命名空间 BridgeQXS
 #endif

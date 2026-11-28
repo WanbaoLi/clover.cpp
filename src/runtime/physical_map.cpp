@@ -1,25 +1,20 @@
 /*!
         @file    physical_map.cpp
 
-        @brief
+        @brief   实现逻辑网格与物理 rank 进程之间的映射。
 
         @author  Hideo Matsufuru  (matsufuru)
-                 $LastChangedBy: matufuru $
-
-        @date    $LastChangedDate:: 2021-06-15 22:28:32 #$
-
-        @version $LastChangedRevision: 2270 $
 */
 
 #include "runtime/layout.h"
 
 static int find_coord_map(const char map_expr[], int ndim, int *map);
 
-//* physical rank is assigned to physical grid coord in column major order.
-//*   phys_coord[0] x phys_coord[1] x ... (fastest to slowest)
-//* other assignment may be chosen.
+//* 物理 rank 进程按列主序分配到物理网格坐标。
+//*   phys_coord[0] x phys_coord[1] x ...（最快到最慢）
+//* 也可以选择其他分配方式。
 
-//* logical grid coord to physical rank number
+//* 逻辑网格坐标到物理 rank 编号
 int Communicator_impl::Layout::grid_rank(int *rank, const int *gcoord) {
     int r = 0;
 
@@ -33,7 +28,7 @@ int Communicator_impl::Layout::grid_rank(int *rank, const int *gcoord) {
     return EXIT_SUCCESS;
 }
 
-//* physical rank to logical grid coord
+//* 物理 rank 到逻辑网格坐标
 int Communicator_impl::Layout::grid_coord(int *gcoord, const int rank) {
     int r = rank;
 
@@ -55,7 +50,7 @@ int Communicator_impl::Layout::physical_map_setup() {
     printf("DEBUG: %s: m_map_grid = \"%s\"\n", __func__, m_map_grid);
 #endif
 
-    // physical to logical map
+    // 物理到逻辑的映射
     m_physical_to_logical = new int[m_ndim];
 
     find_coord_map(m_map_grid, m_ndim, m_physical_to_logical);
@@ -69,7 +64,7 @@ int Communicator_impl::Layout::physical_map_delete() {
     return EXIT_SUCCESS;
 }
 
-//* translate {x, y, z, t, (w)} into {0, 1, 2, 3, (4)}
+//* 把 {x, y, z, t, (w)} 转换为 {0, 1, 2, 3, (4)}
 static int find_coord_map(const char map_expr[], int ndim, int *map) {
     int len = strlen(map_expr);
 
@@ -101,7 +96,7 @@ static int find_coord_map(const char map_expr[], int ndim, int *map) {
 
         case 'w':
             idx = 4;
-            break; // extra 5th dimension
+            break; // 额外的第 5 维
 
         default:
             fprintf(stderr, "ERROR: find_map: unknown symbol %c.\n", c);

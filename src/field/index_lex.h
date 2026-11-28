@@ -1,14 +1,11 @@
 /*!
         @file    index_lex.h
 
-        @brief
+        @brief   词典序格点索引的声明。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2021-09-08 06:55:16 #$
 
-        @version $LastChangedRevision: 2314 $
 */
 
 #ifndef INDEX_LEX_INCLUDED
@@ -16,20 +13,16 @@
 
 #include "runtime/commonParameters.h"
 
-//! Lexical site index.
+//! 词典序格点索引。
 
 /*!
-  This class defines lexicographycal site index.
-  Only the site degree of freedom is concerned.
-  In present implementation, there is no superclass structure,
-  and thus polymorphism is not available.
-  Is it better to be renamed Index_lex and derived from
-  generic Index class ?
-                                       [25 Dec 2011 H.Matsufuru]
-
-  Nx,Ny,Nz,Nt are enabled to be given at the construction.
-                                       [26 May 2012 H.Matsufuru]
-*/
+  该类定义词典序格点索引，只涉及格点自由度。
+  当前实现没有超类结构，因此不支持多态。
+  是否应改名为 Index_lex，并从通用 Index 类派生？
+  [25 Dec 2011 H.Matsufuru]
+  构造时已可指定 Nx、Ny、Nz、Nt。
+  [26 May 2012 H.Matsufuru]
+                                       */
 class Index_lex {
   protected:
     int m_Nx, m_Ny, m_Nz, m_Nt;

@@ -1,14 +1,11 @@
 /*!
         @file    source.h
 
-        @brief
+        @brief   线性求解器源项类（基类、局部源、壁源）的声明。
 
         @author  Tatsumi Aoyama  (aoym)
-                 $LastChangedBy: matufuru $
 
-        @date    $LastChangedDate:: 2023-03-20 10:52:44 #$
 
-        @version $LastChangedRevision: 2499 $
 */
 
 #ifndef SOURCE_INCLUDED
@@ -23,15 +20,16 @@
 #include "runtime/factory.h"
 #endif
 
-//! Base class of source for a linear solver.
+//! 线性求解器源项的基类。
 
 /*!
-    (Coding history will be recovered from trac.)
-    Parameters_Source_All is implemented for source_selector.
+    （编码历史将从 trac 恢复。）
+    为 source_selector 实现 Parameters_Source_All。
                                       [ 2 Feb 2013 Y.Namekawa]
-    Bug fix: initialization of verbose level was added.
+    缺陷修复：增加详细输出级别的初始化。
                                       [23 May 2016 H.Matsufuru]
-    Add set_all_color_spin,etc        [ 4 Apr 2017 Y.Namekawa]
+    新增 set_all_color_spin 等。
+ [ 4 Apr 2017 Y.Namekawa]
  */
 
 class Source {
@@ -40,7 +38,7 @@ class Source {
     virtual ~Source() {}
 
   private:
-    // non-copyable
+    // 不可复制
     Source(const Source &);
     Source &operator=(const Source &);
 
@@ -81,14 +79,11 @@ class Source {
 /*!
         @file    source_Local.h
 
-        @brief
+        @brief   局部源向量的声明。
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2021-09-08 06:55:16 #$
 
-        @version $LastChangedRevision: 2314 $
 */
 
 #include "field/index_lex.h"
@@ -96,15 +91,16 @@ class Source {
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Local source for 4-spinor fermion.
+//! 4-旋量费米子的局部源。
 
 /*!
-    This class sets an local source vector for the 4-spinor
-    (Wilson-type) fermion.
-                                     [19 Feb 2012 H.Matsufuru]
-    (Coding history will be recovered from trac.)
-    YAML is implemented.             [14 Nov 2012 Y.Namekawa]
-    Add set_all_color_spin,etc       [ 4 Apr 2017 Y.Namekawa]
+    该类为 4-旋量（Wilson 型）费米子设置局部源向量。
+    [19 Feb 2012 H.Matsufuru]
+                                     （编码历史将从 trac 恢复。）
+    实现 YAML。
+    [14 Nov 2012 Y.Namekawa]
+    新增 set_all_color_spin 等。
+ [ 4 Apr 2017 Y.Namekawa]
  */
 
 class Source_Local : public Source {
@@ -114,7 +110,7 @@ class Source_Local : public Source {
   private:
     Bridge::VerboseLevel m_vl;
 
-    Index_lex m_index; // lexical only.
+    Index_lex m_index; // 仅用于词典序。
     std::vector<int> m_source_position;
     bool m_in_node;
 
@@ -156,14 +152,11 @@ class Source_Local : public Source {
 /*!
         @file    source_Wall.h
 
-        @brief
+        @brief   壁源向量的声明。
 
         @author  Yusuke Namekawa (namekawa)
-                 $LastChangedBy: aoyama $
 
-        @date    $LastChangedDate:: 2021-09-08 06:55:16 #$
 
-        @version $LastChangedRevision: 2314 $
 */
 
 #include "field/index_lex.h"
@@ -171,13 +164,13 @@ class Source_Local : public Source {
 #include "io/bridgeIO.h"
 using Bridge::vout;
 
-//! Wall source for 4-spinor fermion.
+//! 4-旋量费米子的壁源。
 
 /*!
-    This class sets a wall source vector
-    for the 4-spinor (Wilson-type) fermion.
-                                [02 Feb 2013 Y.Namekawa]
-    Add set_all_color_spin,etc  [ 4 Apr 2017 Y.Namekawa]
+    该类为 4-旋量（Wilson 型）费米子设置壁源向量。
+    [02 Feb 2013 Y.Namekawa]
+                                新增 set_all_color_spin 等。
+    [ 4 Apr 2017 Y.Namekawa]
  */
 
 class Source_Wall : public Source {

@@ -1,15 +1,10 @@
 /*!
         @file    director.h
 
-        @brief
+        @brief   HMC 中常用数据对象的管理者
 
         @author  Hideo Matsufuru (matsufuru)
-                 $LastChangedBy: aoyama $
-
-        @date    $LastChangedDate:: 2021-09-08 06:55:16 #$
-
-        @version $LastChangedRevision: 2314 $
-*/
+ */
 
 #ifndef DIRECTOR_INCLUDED
 #define DIRECTOR_INCLUDED
@@ -22,14 +17,13 @@
 
 #include "io/bridgeIO.h"
 
-//! Manager of commonly used data object in HMC.
+//! HMC 中常用数据对象的管理者。
 
 /*!
-    Director-type class manages data which requires memory cost
-    and/or computational cost to be held in multiple objects.
-    Examples are smeared configurations and eigenvectors.
-    This mechanism is useful mainly in HMC, while also in
-    defining such as smeared fermion operators.
+    Director 型类管理那些若由多个对象各自持有则会耗费
+    内存和/或计算量的数据。
+    例如涂抹后的规范场组态与特征向量。
+    该机制主要用于 HMC，也适用于定义涂抹费米子算子等场合。
                                     [28 Dec 2011 H.Matsufuru]
  */
 
@@ -39,12 +33,12 @@ class Director {
     virtual ~Director() {}
 
   private:
-    // non-copyable
+    // 禁止拷贝
     Director(const Director &);
     Director &operator=(const Director &);
 
   public:
-    // To be called when link variable is updated.
+    // 链接变量更新时调用。
     virtual void notify_linkv() = 0;
 
     virtual void set_parameters(const Parameters &params) = 0;

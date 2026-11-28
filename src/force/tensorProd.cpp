@@ -1,10 +1,7 @@
 /*!
         @file    tensorProd.cpp
-        @brief
+        @brief   两个费米子场张量积的实现。
         @author
-                 $LastChangedBy: matufuru $
-        @date    $LastChangedDate: 2013-03-21 15:28:34 #$
-        @version $LastChangedRevision: 2693 $
 */
 
 #include <cassert>
@@ -13,7 +10,7 @@
 
 #include "field/field_thread-inc.h"
 
-// This implementation only applies to SU(3) group and Nd=4 case.
+// 本实现仅适用于 SU(3) 群且 Nd=4 的情形。
 #if defined USE_GROUP_SU3
 #define NC 3
 #define NC2 6
