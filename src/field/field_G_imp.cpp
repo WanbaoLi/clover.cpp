@@ -17,6 +17,18 @@ using Bridge::vout;
 
 #include "field/field_G_imp_SU3-inc.h"
 
+namespace {
+// 规范场乘法要求三个场同体积，且外自由度索引在各自范围内。
+void check_gauge_mult(const Field_G &out, int ex, const Field_G &a, int ex1, const Field_G &b,
+                      int ex2) {
+    assert(ex < out.nex());
+    assert(ex1 < a.nex());
+    assert(ex2 < b.nex());
+    assert(a.nvol() == out.nvol());
+    assert(b.nvol() == out.nvol());
+}
+} // namespace
+
 void Field_G::check() {
     assert(NC == CommonParameters::Nc());
 
@@ -74,11 +86,7 @@ void mult_Field_Gnn(Field_G &W, const int ex, const Field_G &U1, const int ex1, 
                     const int ex2) {
     int Nvol = W.nvol();
 
-    assert(ex < W.nex());
-    assert(ex1 < U1.nex());
-    assert(ex2 < U2.nex());
-    assert(U1.nvol() == W.nvol());
-    assert(U2.nvol() == W.nvol());
+    check_gauge_mult(W, ex, U1, ex1, U2, ex2);
 
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, Nvol);
@@ -109,11 +117,7 @@ void mult_Field_Gdn(Field_G &W, const int ex, const Field_G &U1, const int ex1, 
                     const int ex2) {
     int Nvol = W.nvol();
 
-    assert(ex < W.nex());
-    assert(ex1 < U1.nex());
-    assert(ex2 < U2.nex());
-    assert(U1.nvol() == W.nvol());
-    assert(U2.nvol() == W.nvol());
+    check_gauge_mult(W, ex, U1, ex1, U2, ex2);
 
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, Nvol);
@@ -144,11 +148,7 @@ void mult_Field_Gnd(Field_G &W, const int ex, const Field_G &U1, const int ex1, 
                     const int ex2) {
     int Nvol = W.nvol();
 
-    assert(ex < W.nex());
-    assert(ex1 < U1.nex());
-    assert(ex2 < U2.nex());
-    assert(U1.nvol() == W.nvol());
-    assert(U2.nvol() == W.nvol());
+    check_gauge_mult(W, ex, U1, ex1, U2, ex2);
 
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, Nvol);
@@ -179,11 +179,7 @@ void mult_Field_Gdd(Field_G &W, const int ex, const Field_G &U1, const int ex1, 
                     const int ex2) {
     int Nvol = W.nvol();
 
-    assert(ex < W.nex());
-    assert(ex1 < U1.nex());
-    assert(ex2 < U2.nex());
-    assert(U1.nvol() == W.nvol());
-    assert(U2.nvol() == W.nvol());
+    check_gauge_mult(W, ex, U1, ex1, U2, ex2);
 
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, Nvol);
@@ -214,11 +210,7 @@ void multadd_Field_Gnn(Field_G &W, const int ex, const Field_G &U1, const int ex
                        const Field_G &U2, const int ex2, const double ff) {
     int Nvol = W.nvol();
 
-    assert(ex < W.nex());
-    assert(ex1 < U1.nex());
-    assert(ex2 < U2.nex());
-    assert(U1.nvol() == W.nvol());
-    assert(U2.nvol() == W.nvol());
+    check_gauge_mult(W, ex, U1, ex1, U2, ex2);
 
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, Nvol);
@@ -252,11 +244,7 @@ void multadd_Field_Gdn(Field_G &W, const int ex, const Field_G &U1, const int ex
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, Nvol);
 
-    assert(ex < W.nex());
-    assert(ex1 < U1.nex());
-    assert(ex2 < U2.nex());
-    assert(U1.nvol() == W.nvol());
-    assert(U2.nvol() == W.nvol());
+    check_gauge_mult(W, ex, U1, ex1, U2, ex2);
 
     double *g = W.ptr(0, 0, ex);
     const double *g1 = U1.ptr(0, 0, ex1);
@@ -284,11 +272,7 @@ void multadd_Field_Gnd(Field_G &W, const int ex, const Field_G &U1, const int ex
                        const Field_G &U2, const int ex2, const double ff) {
     int Nvol = W.nvol();
 
-    assert(ex < W.nex());
-    assert(ex1 < U1.nex());
-    assert(ex2 < U2.nex());
-    assert(U1.nvol() == W.nvol());
-    assert(U2.nvol() == W.nvol());
+    check_gauge_mult(W, ex, U1, ex1, U2, ex2);
 
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, Nvol);
@@ -319,11 +303,7 @@ void multadd_Field_Gdd(Field_G &W, const int ex, const Field_G &U1, const int ex
                        const Field_G &U2, const int ex2, const double ff) {
     int Nvol = W.nvol();
 
-    assert(ex < W.nex());
-    assert(ex1 < U1.nex());
-    assert(ex2 < U2.nex());
-    assert(U1.nvol() == W.nvol());
-    assert(U2.nvol() == W.nvol());
+    check_gauge_mult(W, ex, U1, ex1, U2, ex2);
 
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, Nvol);

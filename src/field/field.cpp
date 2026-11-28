@@ -23,7 +23,6 @@ using Bridge::vout;
 const std::string Field::class_name = "Field";
 
 void Field::check() {
-    // ThreadManager::assert_single_thread(class_name);
     //    vout.general("Field was constructed.\n");
 }
 

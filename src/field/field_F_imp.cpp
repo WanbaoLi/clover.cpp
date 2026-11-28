@@ -13,21 +13,32 @@
 
 #include "field/field_F_imp_SU3-inc.h"
 
-void Field_F::check() {
-    //  assert(NC == CommonParameters::Nc());
-    //  assert(ND == CommonParameters::Nd());
+namespace {
+// 规范场乘费米场：三个场同体积，外自由度索引在各自范围内。
+void check_gauge_fermion(const Field_F &out, int ex, const Field_G &gauge, int ex1,
+                         const Field_F &in, int ex2) {
+    assert(ex < out.nex());
+    assert(ex1 < gauge.nex());
+    assert(ex2 < in.nex());
+    assert(gauge.nvol() == out.nvol());
+    assert(in.nvol() == out.nvol());
+}
 
+// 逐点费米场运算：体积和外自由度必须一致。
+void check_same_shape(const Field_F &x, const Field_F &y) {
+    assert(x.nex() == y.nex());
+    assert(x.nvol() == y.nvol());
+}
+} // namespace
+
+void Field_F::check() {
     check_Nc();
 }
 
 void mult_Field_Gn(Field_F &y, const int ex, const Field_G &U, const int ex1, const Field_F &x,
                    const int ex2) {
-    assert(ex < y.nex());
-    assert(ex1 < U.nex());
-    assert(ex2 < x.nex());
+    check_gauge_fermion(y, ex, U, ex1, x, ex2);
     int Nvol = y.nvol();
-    assert(U.nvol() == Nvol);
-    assert(x.nvol() == Nvol);
 
     const int Nd = x.nd();
     const int Nc = x.nc();
@@ -58,12 +69,8 @@ void mult_Field_Gn(Field_F &y, const int ex, const Field_G &U, const int ex1, co
 
 void mult_Field_Gd(Field_F &y, const int ex, const Field_G &U, const int ex1, const Field_F &x,
                    const int ex2) {
-    assert(ex < y.nex());
-    assert(ex1 < U.nex());
-    assert(ex2 < x.nex());
+    check_gauge_fermion(y, ex, U, ex1, x, ex2);
     int Nvol = y.nvol();
-    assert(U.nvol() == Nvol);
-    assert(x.nvol() == Nvol);
 
     const int Nd = x.nd();
     const int Nc = x.nc();
@@ -94,12 +101,8 @@ void mult_Field_Gd(Field_F &y, const int ex, const Field_G &U, const int ex1, co
 
 void multadd_Field_Gn(Field_F &y, const int ex, const Field_G &U, const int ex1, const Field_F &x,
                       const int ex2, const double a) {
-    assert(ex < y.nex());
-    assert(ex1 < U.nex());
-    assert(ex2 < x.nex());
+    check_gauge_fermion(y, ex, U, ex1, x, ex2);
     int Nvol = y.nvol();
-    assert(U.nvol() == Nvol);
-    assert(x.nvol() == Nvol);
 
     const int Nd = x.nd();
     const int Nc = x.nc();
@@ -130,12 +133,8 @@ void multadd_Field_Gn(Field_F &y, const int ex, const Field_G &U, const int ex1,
 
 void multadd_Field_Gd(Field_F &y, const int ex, const Field_G &U, const int ex1, const Field_F &x,
                       const int ex2, const double a) {
-    assert(ex < y.nex());
-    assert(ex1 < U.nex());
-    assert(ex2 < x.nex());
+    check_gauge_fermion(y, ex, U, ex1, x, ex2);
     int Nvol = y.nvol();
-    assert(U.nvol() == Nvol);
-    assert(x.nvol() == Nvol);
 
     const int Nd = x.nd();
     const int Nc = x.nc();
@@ -165,9 +164,8 @@ void multadd_Field_Gd(Field_F &y, const int ex, const Field_G &U, const int ex1,
 }
 
 void mult_GM(Field_F &y, const GammaMatrix &gm, const Field_F &x) {
-    assert(x.nex() == y.nex());
+    check_same_shape(x, y);
     int Nvol = y.nvol();
-    assert(x.nvol() == Nvol);
 
     const int Nd = x.nd();
     const int Nc = x.nc();
@@ -214,9 +212,8 @@ void mult_GM(Field_F &y, const GammaMatrix &gm, const Field_F &x) {
 }
 
 void mult_iGM(Field_F &y, const GammaMatrix &gm, const Field_F &x) {
-    assert(x.nex() == y.nex());
+    check_same_shape(x, y);
     int Nvol = y.nvol();
-    assert(x.nvol() == Nvol);
 
     assert(x.nd() == ND);
     const int Nc = x.nc();
@@ -262,8 +259,7 @@ void mult_iGM(Field_F &y, const GammaMatrix &gm, const Field_F &x) {
 }
 
 void mult_GMproj(Field_F &y, const int pm, const GammaMatrix &gm, const Field_F &w) {
-    assert(w.nvol() == y.nvol());
-    assert(w.nex() == y.nex());
+    check_same_shape(w, y);
 
     mult_GM(y, gm, w);
 
@@ -280,8 +276,7 @@ void mult_GMproj(Field_F &y, const int pm, const GammaMatrix &gm, const Field_F 
 }
 
 void mult_GMproj2(Field_F &y, const int pm, const GammaMatrix &gm, const Field_F &w) {
-    assert(w.nvol() == y.nvol());
-    assert(w.nex() == y.nex());
+    check_same_shape(w, y);
 
     mult_GM(y, gm, w);
 
@@ -298,8 +293,7 @@ void mult_GMproj2(Field_F &y, const int pm, const GammaMatrix &gm, const Field_F
 
 void mult_GMproj2(Field_F &y, const double nu_s, const int pm, const double r_s,
                   const GammaMatrix &gm, const Field_F &w) {
-    assert(w.nvol() == y.nvol());
-    assert(w.nex() == y.nex());
+    check_same_shape(w, y);
 
     mult_GM(y, gm, w);
     scal(y, nu_s); // y *= nu_s;

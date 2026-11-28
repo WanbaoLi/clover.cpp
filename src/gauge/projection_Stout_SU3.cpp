@@ -17,6 +17,14 @@ bool init = Projection_Stout_SU3::register_factory();
 }
 #endif
 
+namespace {
+// 投影的输入场必须与输出场同体积、同外自由度。
+void check_gauge_shape(const Field_G &field, int nvol, int nex) {
+    assert(field.nvol() == nvol);
+    assert(field.nex() == nex);
+}
+} // namespace
+
 const std::string Projection_Stout_SU3::class_name = "Projection_Stout_SU3";
 
 void Projection_Stout_SU3::init(const Parameters &params) {
@@ -90,10 +98,8 @@ void Projection_Stout_SU3::project(Field_G &U, const double alpha, const Field_G
     const int Nvol = Uorg.nvol();
     const int NinG = Uorg.nin();
 
-    assert(Cst.nex() == Nex);
-    assert(Cst.nvol() == Nvol);
-    assert(U.nex() == Nex);
-    assert(U.nvol() == Nvol);
+    check_gauge_shape(Cst, Nvol, Nex);
+    check_gauge_shape(U, Nvol, Nex);
 
     Mat_SU_N iQ0(NC);
     iQ0.unit();
@@ -221,15 +227,11 @@ void Projection_Stout_SU3::force_recursive(Field_G &Xi, Field_G &iTheta, const d
     const int Nvol = CommonParameters::Nvol();
     const int Nex = Xi.nex();
 
-    assert(Xi.nvol() == Nvol);
-    assert(iTheta.nvol() == Nvol);
-    assert(Sigmap.nvol() == Nvol);
-    assert(Cst.nvol() == Nvol);
-    assert(Uorg.nvol() == Nvol);
-    assert(iTheta.nex() == Nex);
-    assert(Sigmap.nex() == Nex);
-    assert(Cst.nex() == Nex);
-    assert(Uorg.nex() == Nex);
+    check_gauge_shape(Xi, Nvol, Nex);
+    check_gauge_shape(iTheta, Nvol, Nex);
+    check_gauge_shape(Sigmap, Nvol, Nex);
+    check_gauge_shape(Cst, Nvol, Nex);
+    check_gauge_shape(Uorg, Nvol, Nex);
 
     Mat_SU_N iQ0(NC);
     iQ0.unit();

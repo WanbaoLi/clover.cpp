@@ -91,9 +91,6 @@ class Field {
     // 赋值
     Field &operator=(const Field &v) {
         assert(check_size(v.nin(), v.nvol(), v.nex()));
-        // assert(m_Nin == v.nin());
-        // assert(m_Nvol == v.nvol());
-        // assert(m_Nex == v.nex());
         copy(*this, v);
         return *this;
     }
