@@ -1,7 +1,7 @@
 /*!
-        @file    field_thread-inc.h
-        @brief   场运算中的线程任务划分辅助函数。
-        @author  Hideo Matsufuru (matufuru)
+    @file    field_thread-inc.h
+    @brief   场运算中的线程任务划分辅助函数。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FIELD_THREAD_INC_INCLUDED

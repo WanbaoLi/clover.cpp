@@ -1,7 +1,7 @@
 /*!
-      @file    mult_common_parts_qxs-inc.h
-      @brief   QXS 内核共用的复数与 SIMD 辅助函数
-      @author  Hideo Matsufuru (matufuru)
+    @file    mult_common_parts_qxs-inc.h
+    @brief   QXS 内核共用的复数与 SIMD 辅助函数
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef MULT_COMMON_PATRS_QXS_H

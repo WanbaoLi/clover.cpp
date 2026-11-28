@@ -1,10 +1,10 @@
 /*!
-        @file    gammaMatrixSet_Dirac.cpp
+    @file    gammaMatrixSet_Dirac.cpp
 
-        @brief   Dirac 表示的 Gamma 矩阵集合
+    @brief   Dirac 表示的 Gamma 矩阵集合
 
-        @author  Hideo Matsufuru  (matsufuru)
- */
+    @author  Hideo Matsufuru  (matsufuru)
+*/
 
 #include "math/gammaMatrixSet_Dirac.h"
 

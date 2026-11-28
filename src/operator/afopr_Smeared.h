@@ -1,9 +1,9 @@
 /*!
-        @file    afopr_Smeared.h
+    @file    afopr_Smeared.h
 
-        @brief  涂抹费米子算符类 AFopr_Smeared 的声明。
+    @brief  涂抹费米子算符类 AFopr_Smeared 的声明。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef AFOPR_SMEARED_INCLUDED
@@ -27,18 +27,18 @@ using Bridge::vout;
                                   [24 Dec 2011 H.Matsufuru]
     引入 unique_ptr 以避免内存泄漏。
                                   [21 Mar 2015 Y.Namekawa]
- */
+*/
 template <typename AFIELD> class AFopr_Smeared : public AFopr<AFIELD> {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     Bridge::VerboseLevel m_vl;
 
     AFopr<AFIELD> *m_fopr;
     Director_Smear *m_dr_smear;
 
-  public:
+public:
     //! 构造函数需要 Fopr 与 Director_Smear 对象
     AFopr_Smeared(AFopr<AFIELD> *fopr, Director_Smear *dr_smear)
         : m_vl(CommonParameters::Vlevel()), m_fopr(fopr), m_dr_smear(dr_smear) {}
@@ -98,7 +98,7 @@ template <typename AFIELD> class AFopr_Smeared : public AFopr<AFIELD> {
     double flop_count();
 
 #ifdef USE_FACTORY
-  private:
+private:
     static AFopr<AFIELD> *create_object(AFopr<AFIELD> *fopr, Director *director) {
         return new AFopr_Smeared(fopr, dynamic_cast<Director_Smear *>(director));
     }
@@ -108,7 +108,7 @@ template <typename AFIELD> class AFopr_Smeared : public AFopr<AFIELD> {
         return new AFopr_Smeared(fopr, dynamic_cast<Director_Smear *>(director), params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init = true;
         init &= AFopr<AFIELD>::Factory_fopr_director::Register("Smeared", create_object);

@@ -1,7 +1,7 @@
 /*!
-        @file    director_Smear.cpp
-        @brief   涂抹配置管理器的实现。
-        @author  Hideo Matsufuru (matufuru)
+    @file    director_Smear.cpp
+    @brief   涂抹配置管理器的实现。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "gauge/director_Smear.h"

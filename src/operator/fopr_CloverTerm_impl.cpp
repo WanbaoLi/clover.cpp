@@ -1,9 +1,9 @@
 /*!
-        @file    fopr_CloverTerm_impl.cpp
+    @file    fopr_CloverTerm_impl.cpp
 
-        @brief  Clover 项的具体实现。
+    @brief  Clover 项的具体实现。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "operator/fopr_CloverTerm.h"

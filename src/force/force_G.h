@@ -1,9 +1,9 @@
 /*!
-        @file    force_G.h
+    @file    force_G.h
 
-        @brief   规范力计算基类的声明。
+    @brief   规范力计算基类的声明。
 
-        @author  Yusuke Namekawa (namekawa)
+    @author  Yusuke Namekawa (namekawa)
 */
 
 #ifndef FORCE_G_INCLUDED
@@ -24,20 +24,20 @@
 */
 
 class Force_G {
-  protected:
+protected:
     Field_G *m_U;
 
-  public:
+public:
     Force_G() : m_U(0) {}
 
     virtual ~Force_G() {}
 
-  private:
+private:
     // 不可复制
     Force_G(const Force_G &);
     Force_G &operator=(const Force_G &);
 
-  public:
+public:
     virtual void set_parameters(const Parameters &) = 0;
 
     virtual void get_parameters(Parameters &) const = 0;
@@ -59,7 +59,7 @@ class Force_G {
     }
 
 #ifdef USE_FACTORY
-  public:
+public:
     typedef Force_G *(*ProductCreator)();
     typedef Force_G *(*ProductCreator_params)(const Parameters &);
 

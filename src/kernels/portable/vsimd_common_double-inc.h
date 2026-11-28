@@ -1,7 +1,7 @@
 /*!
-      @file    vsimd_common_float-inc.h
-      @brief   SIMD 后端的单精度公共操作
-      @author  Hideo Matsufuru (matufuru)
+    @file    vsimd_common_float-inc.h
+    @brief   SIMD 后端的单精度公共操作
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_VSIMD_COMMON_INCLUDED

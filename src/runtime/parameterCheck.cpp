@@ -1,10 +1,10 @@
 /*!
-        @file    parameterCheck.cpp
+    @file    parameterCheck.cpp
 
-        @brief   输入参数检查的实现
+    @brief   输入参数检查的实现
 
-        @author  Tatsumi Aoyama  (aoym)
- */
+    @author  Tatsumi Aoyama  (aoym)
+*/
 
 #include "runtime/parameterCheck.h"
 

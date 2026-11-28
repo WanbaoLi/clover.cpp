@@ -1,7 +1,7 @@
 /*!
-      @file    bridgeQXS_Wilson.h
-      @brief   BridgeQXS Wilson 内核的接口声明
-      @author  Hideo Matsufuru (matufuru)
+    @file    bridgeQXS_Wilson.h
+    @brief   BridgeQXS Wilson 内核的接口声明
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef BRIDGEQXS_WILSON_INCLUDED

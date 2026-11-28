@@ -1,7 +1,7 @@
 /*!
-      @file    afopr_Clover-tmpl.h
-      @brief  Clover 费米子算符模板类的实现。
-      @author  Hideo Matsufuru (matufuru)
+    @file    afopr_Clover-tmpl.h
+    @brief  Clover 费米子算符模板类的实现。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "runtime/threadManager.h"

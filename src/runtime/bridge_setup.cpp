@@ -1,14 +1,14 @@
 /*!
-        @file    bridge_setup.cpp
+    @file    bridge_setup.cpp
 
-        @brief   Bridge++ 库初始化与收尾的实现
+    @brief   Bridge++ 库初始化与收尾的实现
 
-        @author  Tatsumi Aoyama  (aoym)
- */
+    @author  Tatsumi Aoyama  (aoym)
+*/
 
 /*
-  仅主进程打开日志文件 [22 April 2025 kanamori]
- */
+    仅主进程打开日志文件 [22 April 2025 kanamori]
+*/
 
 #include "runtime/bridge_setup.h"
 #include "runtime/commonParameters.h"

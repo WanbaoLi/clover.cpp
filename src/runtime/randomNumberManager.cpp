@@ -1,9 +1,9 @@
 /*!
-        @file    randomNumberManager.cpp
+    @file    randomNumberManager.cpp
 
-        @brief   随机数管理器的实现。
+    @brief   随机数管理器的实现。
 
-        @author  Tatsumi Aoyama (aoym)
+    @author  Tatsumi Aoyama (aoym)
 */
 
 #include "runtime/randomNumberManager.h"

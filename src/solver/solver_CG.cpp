@@ -1,9 +1,9 @@
 /*!
-        @file    solver_CG.cpp
+    @file    solver_CG.cpp
 
-        @brief   共轭梯度求解器
+    @brief   共轭梯度求解器
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #include "solver/solver_CG.h"

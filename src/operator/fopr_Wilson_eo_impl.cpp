@@ -1,9 +1,9 @@
 /*!
-        @file    fopr_Wilson_eo_impl.cpp
+    @file    fopr_Wilson_eo_impl.cpp
 
-        @brief  奇偶预条件 Wilson 费米子算符的具体实现。
+    @brief  奇偶预条件 Wilson 费米子算符的具体实现。
 
-        @author  Satoru UEDA (maintailed by H.Matsufuru)
+    @author  Satoru UEDA (maintailed by H.Matsufuru)
 */
 
 #include "operator/fopr_Wilson_eo.h"

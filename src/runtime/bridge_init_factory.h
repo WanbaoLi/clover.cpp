@@ -1,10 +1,10 @@
 /*!
-        @file    bridge_init_factory.h
+    @file    bridge_init_factory.h
 
-        @brief   工厂注册与报告接口
+    @brief   工厂注册与报告接口
 
-        @author  Tatsumi Aoyama  (aoym)
- */
+    @author  Tatsumi Aoyama  (aoym)
+*/
 
 #ifndef BRIDGE_INIT_FACTORY_INCLUDED
 #define BRIDGE_INIT_FACTORY_INCLUDED

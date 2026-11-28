@@ -1,9 +1,9 @@
 /*!
-        @file    field_F_imp.cpp
+    @file    field_F_imp.cpp
 
-        @brief   Field_F 的成员函数实现。
+    @brief   Field_F 的成员函数实现。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #include "field/field_F.h"
@@ -29,9 +29,7 @@ void check_same_shape(const Field_F &x, const Field_F &y) {
 }
 } // namespace
 
-void Field_F::check() {
-    check_Nc();
-}
+void Field_F::check() { check_Nc(); }
 
 void mult_Field_Gn(Field_F &y, const int ex, const Field_G &U, const int ex1, const Field_F &x,
                    const int ex2) {

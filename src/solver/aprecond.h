@@ -1,7 +1,7 @@
 /*!
-      @file    aprecond.h
-      @brief   多重网格预条件器的抽象基类
-      @author  Hideo Matsufuru (matufuru)
+    @file    aprecond.h
+    @brief   多重网格预条件器的抽象基类
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef APRECOND_H
@@ -23,10 +23,10 @@ using Bridge::vout;
 class Field;
 
 template <typename AFIELD> class APrecond {
-  protected:
+protected:
     Bridge::VerboseLevel m_vl;
 
-  public:
+public:
     APrecond() : m_vl(CommonParameters::Vlevel()) {}
 
     virtual ~APrecond() {}

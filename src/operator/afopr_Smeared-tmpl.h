@@ -1,9 +1,9 @@
 /*!
-        @file    afopr_Smeared-tmpl.h
+    @file    afopr_Smeared-tmpl.h
 
-        @brief  涂抹费米子算符模板类的实现。
+    @brief  涂抹费米子算符模板类的实现。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "operator/afopr_Smeared.h"

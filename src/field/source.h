@@ -1,9 +1,9 @@
 /*!
-        @file    source.h
+    @file    source.h
 
-        @brief   线性求解器源项类（基类、局部源、壁源）的声明。
+    @brief   线性求解器源项类（基类、局部源、壁源）的声明。
 
-        @author  Tatsumi Aoyama  (aoym)
+    @author  Tatsumi Aoyama  (aoym)
 */
 
 #ifndef SOURCE_INCLUDED
@@ -21,26 +21,26 @@
 //! 线性求解器源项的基类。
 
 /*!
-    （编码历史将从 trac 恢复。）
-    为 source_selector 实现 Parameters_Source_All。
-                                      [ 2 Feb 2013 Y.Namekawa]
-    缺陷修复：增加详细输出级别的初始化。
-                                      [23 May 2016 H.Matsufuru]
-    新增 set_all_color_spin 等。
- [ 4 Apr 2017 Y.Namekawa]
- */
+       （编码历史将从 trac 恢复。）
+       为 source_selector 实现 Parameters_Source_All。
+                                         [ 2 Feb 2013 Y.Namekawa]
+       缺陷修复：增加详细输出级别的初始化。
+                                         [23 May 2016 H.Matsufuru]
+       新增 set_all_color_spin 等。
+    [ 4 Apr 2017 Y.Namekawa]
+*/
 
 class Source {
-  public:
+public:
     Source() {}
     virtual ~Source() {}
 
-  private:
+private:
     // 不可复制
     Source(const Source &);
     Source &operator=(const Source &);
 
-  public:
+public:
     virtual void set_parameters(const Parameters &) = 0;
 
     virtual void get_parameters(Parameters &) const = 0;
@@ -51,7 +51,7 @@ class Source {
     virtual void set_all_color_spin(Field &) = 0;
 
 #ifdef USE_FACTORY
-  public:
+public:
     typedef Source *(*ProductCreator)();
     typedef Source *(*ProductCreator_params)(const Parameters &);
 
@@ -75,11 +75,11 @@ class Source {
 #endif
 };
 /*!
-        @file    source_Local.h
+    @file    source_Local.h
 
-        @brief   局部源向量的声明。
+    @brief   局部源向量的声明。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #include "field/index_lex.h"
@@ -90,27 +90,27 @@ using Bridge::vout;
 //! 4-旋量费米子的局部源。
 
 /*!
-    该类为 4-旋量（Wilson 型）费米子设置局部源向量。
-    [19 Feb 2012 H.Matsufuru]
-                                     （编码历史将从 trac 恢复。）
-    实现 YAML。
-    [14 Nov 2012 Y.Namekawa]
-    新增 set_all_color_spin 等。
- [ 4 Apr 2017 Y.Namekawa]
- */
+       该类为 4-旋量（Wilson 型）费米子设置局部源向量。
+       [19 Feb 2012 H.Matsufuru]
+                                        （编码历史将从 trac 恢复。）
+       实现 YAML。
+       [14 Nov 2012 Y.Namekawa]
+       新增 set_all_color_spin 等。
+    [ 4 Apr 2017 Y.Namekawa]
+*/
 
 class Source_Local : public Source {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     Bridge::VerboseLevel m_vl;
 
     Index_lex m_index; // 仅用于词典序。
     std::vector<int> m_source_position;
     bool m_in_node;
 
-  public:
+public:
     Source_Local() : m_vl(CommonParameters::Vlevel()) {}
 
     Source_Local(const Parameters &params) : m_vl(CommonParameters::Vlevel()) {
@@ -128,14 +128,14 @@ class Source_Local : public Source {
     void set_all_color_spin(Field &v);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static Source *create_object() { return new Source_Local(); }
 
     static Source *create_object_with_params(const Parameters &params) {
         return new Source_Local(params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init = true;
         init &= Source::Factory::Register("Local", create_object);
@@ -146,11 +146,11 @@ class Source_Local : public Source {
 };
 
 /*!
-        @file    source_Wall.h
+    @file    source_Wall.h
 
-        @brief   壁源向量的声明。
+    @brief   壁源向量的声明。
 
-        @author  Yusuke Namekawa (namekawa)
+    @author  Yusuke Namekawa (namekawa)
 */
 
 #include "field/index_lex.h"
@@ -165,20 +165,20 @@ using Bridge::vout;
     [02 Feb 2013 Y.Namekawa]
                                 新增 set_all_color_spin 等。
     [ 4 Apr 2017 Y.Namekawa]
- */
+*/
 
 class Source_Wall : public Source {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     Bridge::VerboseLevel m_vl;
 
     Index_lex m_index;
     std::vector<int> m_source_position;
     bool m_in_node;
 
-  public:
+public:
     Source_Wall() : m_vl(CommonParameters::Vlevel()) {}
 
     Source_Wall(const Parameters &params) : m_vl(CommonParameters::Vlevel()) {
@@ -196,14 +196,14 @@ class Source_Wall : public Source {
     void set_all_color_spin(Field &v);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static Source *create_object() { return new Source_Wall(); }
 
     static Source *create_object_with_params(const Parameters &params) {
         return new Source_Wall(params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init = true;
         init &= Source::Factory::Register("Wall", create_object);

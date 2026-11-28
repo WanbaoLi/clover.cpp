@@ -1,9 +1,9 @@
 /*!
-        @file    randomNumbers.h
+    @file    randomNumbers.h
 
-        @brief   随机数生成器的抽象接口定义。
+    @brief   随机数生成器的抽象接口定义。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #ifndef RANDOMNUMBERS_INCLUDED
@@ -21,34 +21,34 @@ using Bridge::vout;
 //! 随机数生成器的基类。
 
 /*!
-   本类定义随机数生成器的接口，并实现通用方法。
-   生成随机数的具体方法在子类中定义。
-   本类还实现高斯随机数，以及设置高斯随机数全局场
-   并将其切分到本节点局部场的方法
-   （gauss_lex_global()），这在 HMC 等中很有用。
-                                 [25 Dec 2011 H.Matsufuru]
-   增加 U1、Z2                    [11 Jan 2017 Y.Namekawa]
-   引入工厂                        [ 2 Feb 2017 Y.Namekawa]
- */
+    本类定义随机数生成器的接口，并实现通用方法。
+    生成随机数的具体方法在子类中定义。
+    本类还实现高斯随机数，以及设置高斯随机数全局场
+    并将其切分到本节点局部场的方法
+    （gauss_lex_global()），这在 HMC 等中很有用。
+                                  [25 Dec 2011 H.Matsufuru]
+    增加 U1、Z2                    [11 Jan 2017 Y.Namekawa]
+    引入工厂                        [ 2 Feb 2017 Y.Namekawa]
+*/
 
 class RandomNumbers {
-  public:
+public:
     static const std::string class_name;
 
-  protected:
+protected:
     Bridge::VerboseLevel m_vl;
 
-  public:
+public:
     RandomNumbers() : m_vl(CommonParameters::Vlevel()) {}
 
     virtual ~RandomNumbers() {}
 
-  private:
+private:
     // 不可拷贝
     RandomNumbers(const RandomNumbers &);
     RandomNumbers &operator=(const RandomNumbers &);
 
-  public:
+public:
     void set_parameter_verboselevel(const Bridge::VerboseLevel vl) { m_vl = vl; }
 
     virtual double get() = 0;
@@ -79,51 +79,51 @@ class RandomNumbers {
     //! 用新种子重置状态。
     virtual void reset(unsigned long seed) = 0;
 
-  protected:
+protected:
     class rand_gauss_even {
-      public:
+    public:
         rand_gauss_even(Field &f, RandomNumbers *rand_gauss)
             : m_rand_gauss(rand_gauss), m_ptr(f.ptr(0)), m_block(f.nin()) {}
         void operator()(const bool do_fill);
         size_t block_size() const;
 
-      private:
+    private:
         RandomNumbers *m_rand_gauss;
         double *m_ptr;
         size_t m_block;
     };
 
     class rand_gauss_odd {
-      public:
+    public:
         rand_gauss_odd(Field &f, RandomNumbers *rand_gauss)
             : m_rand_gauss(rand_gauss), m_ptr(f.ptr(0)), m_block(f.nin()) {}
         void operator()(const bool do_fill);
         size_t block_size() const;
 
-      private:
+    private:
         RandomNumbers *m_rand_gauss;
         double *m_ptr;
         size_t m_block;
     };
 
     class rand_uniform {
-      public:
+    public:
         rand_uniform(Field &f, RandomNumbers *rand_gauss)
             : m_rand_gauss(rand_gauss), m_ptr(f.ptr(0)), m_block(f.nin()) {}
         void operator()(const bool do_fill);
         size_t block_size() const;
 
-      private:
+    private:
         RandomNumbers *m_rand_gauss;
         double *m_ptr;
         size_t m_block;
     };
 
-  private:
+private:
     template <typename InnerGenerator> void generate_global(Field &f);
 
 #ifdef USE_FACTORY
-  public:
+public:
     typedef RandomNumbers *(*ProductCreator_int)(const int &iseed);
     typedef RandomNumbers *(*ProductCreator_file)(const std::string &filename);
 

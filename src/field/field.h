@@ -1,9 +1,9 @@
 /*!
-        @file    field.h
+    @file    field.h
 
-        @brief   Field 类：场型容器的声明。
+    @brief   Field 类：场型容器的声明。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FIELD_INCLUDED
@@ -23,26 +23,26 @@
 //! Field 类型对象的容器。
 
 /*!
-   该类定义具有三个尺寸参数的场型量：Nin 为格点上自由度、
-   Nvol 为格点自由度、Nex 为额外自由度。
-   这些自由度的具体结构不在本类中定义，而在子类中定义。
-   表达式模板由 J.Noaki 实现。
-   [28 Dec 2011 H.Matsufuru]
-   新增 dot_and_norm2、dotc_and_norm2
-                                   [30 Sep 2019 I.Kanamori]
-   myindex 的类型由 int 改为 size_t
-                                   [ 6 Jan 2020 I.Kanamori]
-   修复 dot(const Field& y, const int exy, ...)，由 Hiroki Ohata 报告。
-                                   [ 7 May 2021 Y.Namekawa]
-   */
+    该类定义具有三个尺寸参数的场型量：Nin 为格点上自由度、
+    Nvol 为格点自由度、Nex 为额外自由度。
+    这些自由度的具体结构不在本类中定义，而在子类中定义。
+    表达式模板由 J.Noaki 实现。
+    [28 Dec 2011 H.Matsufuru]
+    新增 dot_and_norm2、dotc_and_norm2
+                                    [30 Sep 2019 I.Kanamori]
+    myindex 的类型由 int 改为 size_t
+                                    [ 6 Jan 2020 I.Kanamori]
+    修复 dot(const Field& y, const int exy, ...)，由 Hiroki Ohata 报告。
+                                    [ 7 May 2021 Y.Namekawa]
+*/
 class Field {
-  public:
+public:
     //  enum element_type { REAL = 1, COMPLEX = 2 };
     typedef Element_type::type element_type;
     typedef double real_t; // [23 Apr 2018 H.M. 添加]
     static const std::string class_name;
 
-  protected:
+protected:
     int m_Nin;                   //!< 内部自由度
     int m_Nvol;                  //!< 格点体积
     int m_Nex;                   //!< 外部自由度
@@ -57,7 +57,7 @@ class Field {
 
     Bridge::VerboseLevel m_vl;
 
-  public:
+public:
     Field()
         : m_Nin(0), m_Nvol(0), m_Nex(0), m_element_type(Element_type::COMPLEX), field(0),
           m_vl(CommonParameters::Vlevel()) {
@@ -93,10 +93,10 @@ class Field {
         return *this;
     }
 
-  private:
+private:
     void check();
 
-  public:
+public:
     int nin() const { return m_Nin; }
     int nvol() const { return m_Nvol; }
     int nex() const { return m_Nex; }

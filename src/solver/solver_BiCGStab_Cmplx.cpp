@@ -1,9 +1,9 @@
 /*!
-        @file    solver_BiCGStab_Cmplx.cpp
+    @file    solver_BiCGStab_Cmplx.cpp
 
-        @brief   复数 BiCGStab 求解器
+    @brief   复数 BiCGStab 求解器
 
-        @author  Yusuke Namekawa (namekawa)
+    @author  Yusuke Namekawa (namekawa)
 */
 
 #include "solver/solver_BiCGStab_Cmplx.h"

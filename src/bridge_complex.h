@@ -1,10 +1,10 @@
 /*!
-        @file    bridge_complex.h
+    @file    bridge_complex.h
 
-        @brief   复数类型的选择与复数运算函数封装
+    @brief   复数类型的选择与复数运算函数封装
 
-        @author  Satoru Ueda  (sueda)
- */
+    @author  Satoru Ueda  (sueda)
+*/
 
 #ifndef BRIDGE_COMPLEX_INCLUDED
 #define BRIDGE_COMPLEX_INCLUDED
@@ -43,7 +43,7 @@ inline dcomplex cmplx(const double r, const double i) { return dcomplex(r, i); }
 #include <complex.h>
 
 class icomplex {
-  public:
+public:
     icomplex() : m_r(0), m_i(0) {}
     icomplex(const int r, const int i = 0) : m_r(r), m_i(i) {}
     icomplex(const icomplex &rhs) : m_r(rhs.m_r), m_i(rhs.m_i) {}
@@ -72,7 +72,7 @@ class icomplex {
     friend int real(const icomplex &z) { return z.m_r; }
     friend int imag(const icomplex &z) { return z.m_i; }
 
-  private:
+private:
     int m_r;
     int m_i;
 };
@@ -96,19 +96,19 @@ inline dcomplex cmplx(const double real, const double imag) { return real + imag
 inline dcomplex sqrt(const dcomplex &z) { return csqrt(z); }
 
 /*
-inline long double real(const lcomplex& z) { return creall(z); }
-inline long double imag(const lcomplex& z) { return cimagl(z); }
-inline long double abs(const lcomplex& z) { return cabsl(z); }
-inline lcomplex cmplx(const long double real, const long double imag) {
-  return real + imag * _Complex_I;
-}
+    inline long double real(const lcomplex& z) { return creall(z); }
+    inline long double imag(const lcomplex& z) { return cimagl(z); }
+    inline long double abs(const lcomplex& z) { return cabsl(z); }
+    inline lcomplex cmplx(const long double real, const long double imag) {
+      return real + imag * _Complex_I;
+    }
 */
 
 /*
-dcomplex operator-(const dcomplex& rhs)
-  {
-    return cmplx(-real(rhs),-imag(rhs));
-  }
+    dcomplex operator-(const dcomplex& rhs)
+      {
+        return cmplx(-real(rhs),-imag(rhs));
+      }
 */
 #endif
 #endif // BRIDGE_COMPLEX_INCLUDED

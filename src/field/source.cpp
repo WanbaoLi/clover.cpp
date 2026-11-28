@@ -1,11 +1,11 @@
 #include "field/source.h"
 
 /*!
-        @file    source_Local.cpp
+    @file    source_Local.cpp
 
-        @brief   局部源向量的实现。
+    @brief   局部源向量的实现。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 const std::string Source_Local::class_name = "Source_Local";
@@ -169,11 +169,11 @@ void Source_Local::set_all_color_spin(Field &src) {
 }
 
 /*!
-        @file    source_Wall.cpp
+    @file    source_Wall.cpp
 
-        @brief   壁源向量的实现。
+    @brief   壁源向量的实现。
 
-        @author  Yusuke Namekawa (namekawa)
+    @author  Yusuke Namekawa (namekawa)
 */
 
 const std::string Source_Wall::class_name = "Source_Wall";

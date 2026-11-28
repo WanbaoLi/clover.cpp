@@ -1,7 +1,7 @@
 /*!
-        @file    afield_th-inc.h
-        @brief   QXS 场按线程划分任务的辅助函数
-        @author  Hideo Matsufuru (matufuru)
+    @file    afield_th-inc.h
+    @brief   QXS 场按线程划分任务的辅助函数
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_AFIELD_TH_INCLUDED

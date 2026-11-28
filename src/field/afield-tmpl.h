@@ -1,7 +1,7 @@
 /*!
-      @file    afield-tmpl.h
-      @brief   AField 模板的成员函数实现（初始化、重置、线程划分与归约）。
-      @author  Hideo Matsufuru (matufuru)
+    @file    afield-tmpl.h
+    @brief   AField 模板的成员函数实现（初始化、重置、线程划分与归约）。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include <algorithm>

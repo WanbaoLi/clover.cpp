@@ -52,7 +52,7 @@ inline std::array<Z, 12> inverse_column(const Mat12 &l, int col) {
 class FixedGaugeCloverForce final : public Force_F_Clover_Nf2 {
     Field *const links_;
 
-  public:
+public:
     FixedGaugeCloverForce(Field_G *links, double kappa, double csw,
                           const std::vector<int> &boundary)
         : Force_F_Clover_Nf2("Dirac"), links_(links) {

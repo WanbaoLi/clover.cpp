@@ -1,10 +1,10 @@
 /*!
-        @file    vec_SU_N.h
+    @file    vec_SU_N.h
 
-        @brief   SU(N) 向量类
+    @brief   SU(N) 向量类
 
-        @author  Hideo Matsufuru (matsufuru)
- */
+    @author  Hideo Matsufuru (matsufuru)
+*/
 
 #ifndef VEC_SU_N_INCLUDED
 #define VEC_SU_N_INCLUDED
@@ -17,11 +17,11 @@
 
 namespace SU_N {
 class Vec_SU_N {
-  private:
+private:
     int Nc;
     std::valarray<double> va;
 
-  public:
+public:
     Vec_SU_N(int Nci = CommonParameters::Nc(), double r = 0.0)
         : Nc(Nci), va(r, 2 * Nc) // 注：valarray 构造函数的参数顺序。
     {}

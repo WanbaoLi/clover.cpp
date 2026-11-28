@@ -1,8 +1,8 @@
 /*!
-        @file    aindex_coares_lex.h
-        @brief   粗格点的词典序格点索引。
-        @author  KANAMORI Issaku (kanamori)
- */
+    @file    aindex_coares_lex.h
+    @brief   粗格点的词典序格点索引。
+    @author  KANAMORI Issaku (kanamori)
+*/
 
 #ifndef AINDEX_COARSE_LEX_QXS_H
 #define AINDEX_COARSE_LEX_QXS_H
@@ -16,15 +16,15 @@ using Bridge::vout;
 #include "field/aindex_lex.h"
 
 template <typename REALTYPE> class AIndex_coarse_lex<REALTYPE, QXS> {
-  protected:
+protected:
     int m_Nc, m_Nd, m_Nin, m_Nin2, m_Ncol;
     int m_Nx, m_Ny, m_Nz, m_Nt, m_Nvol;
     int m_Nxv, m_Nyv, m_Nzt, m_Nstv;
 
-  private:
+private:
     AIndex_coarse_lex(); // 始终需要粗格点大小
 
-  public:
+public:
     AIndex_coarse_lex(const int Nx, const int Ny, const int Nz, const int Nt, const int Nc,
                       const int Nd) {
         m_Nx = Nx;
@@ -81,22 +81,22 @@ template <typename REALTYPE> class AIndex_coarse_lex<REALTYPE, QXS> {
     }
 
     /*
-    int idx(const int in, const int Nin, const int ist, const int ex) const
-    {
-      return in+ Nin*ist + Nin*m_Nvol*ex;
-    }
+        int idx(const int in, const int Nin, const int ist, const int ex) const
+        {
+          return in+ Nin*ist + Nin*m_Nvol*ex;
+        }
 
-    int idx_SPr(const int ic, const int id, const int ist, const int ex) const
-    {
-      int in=2*(id+m_Nd*ic);
-      return in + m_Nin*ist + m_Nin*m_Nvol*ex;
-    }
+        int idx_SPr(const int ic, const int id, const int ist, const int ex) const
+        {
+          int in=2*(id+m_Nd*ic);
+          return in + m_Nin*ist + m_Nin*m_Nvol*ex;
+        }
 
-    int idx_SPi(const int ic, const int id, const int ist, const int ex) const
-    {
-      int in=2*(id+m_Nd*ic)+1;
-      return in + m_Nin*ist + m_Nin*m_Nvol*ex;
-    }
+        int idx_SPi(const int ic, const int id, const int ist, const int ex) const
+        {
+          int in=2*(id+m_Nd*ic)+1;
+          return in + m_Nin*ist + m_Nin*m_Nvol*ex;
+        }
     */
 };
 

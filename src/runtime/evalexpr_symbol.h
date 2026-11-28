@@ -1,9 +1,9 @@
 /*!
-        @file    evalexpr_symbol.h
+    @file    evalexpr_symbol.h
 
-        @brief   表达式符号表的声明。
+    @brief   表达式符号表的声明。
 
-        @author  Tatsumi Aoyama  (aoym)
+    @author  Tatsumi Aoyama  (aoym)
 */
 
 #ifndef EVALEXPR_SYMBOL_INCLUDED
@@ -16,7 +16,7 @@
 typedef double (*function_t)(double);
 
 class SymbolTable {
-  private:
+private:
     enum ValueType {
         VARIABLE,
         FUNCTION,
@@ -34,7 +34,7 @@ class SymbolTable {
 
     SymbolMap_t table;
 
-  public:
+public:
     bool find_symbol(const std::string &name);
 
     bool put_symbol(const std::string &name, const double value);

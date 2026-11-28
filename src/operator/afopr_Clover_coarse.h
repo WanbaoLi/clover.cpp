@@ -1,7 +1,7 @@
 /*!
-      @file    afopr_Clover_coarse.h
-      @brief  粗格点 Clover 费米子算符类的声明。
-      @author  Hideo Matsufuru (matufuru)
+    @file    afopr_Clover_coarse.h
+    @brief  粗格点 Clover 费米子算符类的声明。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_AFOPR_CLOVER_COARSE_INCLUDED
@@ -34,12 +34,12 @@ using Bridge::vout;
 class Field;
 
 template <typename AFIELD> class AFopr_Clover_coarse : public AFopr<AFIELD> {
-  public:
+public:
     typedef typename AFIELD::real_t real_t;
     typedef typename AFIELD::complex_t complex_t;
     static const std::string class_name;
 
-  protected:
+protected:
     int m_Nx, m_Ny, m_Nz, m_Nt, m_Nst;
     int m_Nxv, m_Nyv, m_Nstv;
 
@@ -80,7 +80,7 @@ template <typename AFIELD> class AFopr_Clover_coarse : public AFopr<AFIELD> {
     std::vector<complex_t> tmp_buffer3;
     std::vector<real_t *> work_shifted;
 
-  public:
+public:
     //! 构造函数。
     AFopr_Clover_coarse(const Parameters &params) : AFopr<AFIELD>() {
         init();
@@ -149,7 +149,7 @@ template <typename AFIELD> class AFopr_Clover_coarse : public AFopr<AFIELD> {
     // 用于调试
     void dump();
 
-  private:
+private:
     //! 初始化设置。
     void init();
 
@@ -236,12 +236,12 @@ template <typename AFIELD> class AFopr_Clover_coarse : public AFopr<AFIELD> {
     unique_ptr<Timer> timer_clear;
 
 #ifdef USE_FACTORY
-  private:
+private:
     static AFopr<AFIELD> *create_object_with_params(const Parameters &params) {
         return new AFopr_Clover_coarse(params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init1 =
             AFopr<AFIELD>::Factory_params::Register("Clover_coarse", create_object_with_params);

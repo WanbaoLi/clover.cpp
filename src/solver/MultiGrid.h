@@ -1,11 +1,11 @@
 /*!
 
-        @file    MultiGrid.h
+    @file    MultiGrid.h
 
-        @brief   多重网格的抽象基类
+    @brief   多重网格的抽象基类
 
-        @author  KANAMORI Issaku (kanamori)
- */
+    @author  KANAMORI Issaku (kanamori)
+*/
 
 #pragma once
 
@@ -13,16 +13,16 @@
 #include "operator/afopr.h"
 
 template <class AFIELD1, class AFIELD2> class MultiGrid {
-  public:
+public:
     typedef AFIELD1 Afield_coarse_t;
     typedef AFIELD2 Afield_fine_t;
     typedef AIndex_block_lex<typename AFIELD2::real_t, AFIELD2::IMPL> Index_t;
 
-  protected:
+protected:
     static const std::string class_name;
     Bridge::VerboseLevel m_vl;
 
-  public:
+public:
     MultiGrid() : m_vl(CommonParameters::Vlevel()) {}
 
     MultiGrid(const std::vector<int> &coarse_lattice, const std::vector<int> &fine_lattice,
@@ -31,11 +31,11 @@ template <class AFIELD1, class AFIELD2> class MultiGrid {
 
     virtual ~MultiGrid() {}
 
-  private:
+private:
     MultiGrid(const MultiGrid &);
     MultiGrid &operator=(const MultiGrid &);
 
-  public:
+public:
     virtual void init(const std::vector<int> &coarse_lattice, const std::vector<int> &fine_lattice,
                       const int nin, const int nvec) = 0;
 

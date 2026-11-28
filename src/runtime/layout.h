@@ -1,9 +1,9 @@
 /*!
-        @file    layout.h
+    @file    layout.h
 
-        @brief   声明并行节点逻辑组织的布局类。
+    @brief   声明并行节点逻辑组织的布局类。
 
-        @author  Hideo Matsufuru  (matsufuru)
+    @author  Hideo Matsufuru  (matsufuru)
 */
 
 #ifndef LAYOUT_INCLUDED
@@ -15,12 +15,12 @@
 //! 用于并行节点逻辑组织的布局类
 
 /**
-   MPI 通信子类内部的布局类，描述并行节点的逻辑组织。
-   不供公开使用。
- */
+    MPI 通信子类内部的布局类，描述并行节点的逻辑组织。
+    不供公开使用。
+*/
 
 class Communicator_impl::Layout {
-  public:
+public:
     static int grid_rank(int *rank, const int *gcoord); //!< 由网格坐标求 rank 进程。
     static int grid_coord(int *gcoord,
                           const int rank); //!< 求 rank 进程对应的网格坐标。
@@ -59,35 +59,35 @@ class Communicator_impl::Layout {
     static int subgrid_setup();
     static int subgrid_delete();
 
-  private:
+private:
     Layout() {}                        //!< 构造函数私有隐藏；不可实例化。
     Layout(const Layout &) {}          //!< 拷贝构造函数私有隐藏；不可实例化。
     Layout &operator=(const Layout &); //!< 赋值运算符私有隐藏。
 };
 
 /*
-  struct LogicalLayout {
-    int ndim;
-    int *dims; // 全局格点尺寸
+    struct LogicalLayout {
+      int ndim;
+      int *dims; // 全局格点尺寸
 
-    int *grid_dims;  // 沿各轴的划分数量
-    int *grid_coord;  // 逻辑网格坐标
+      int *grid_dims;  // 沿各轴的划分数量
+      int *grid_coord;  // 逻辑网格坐标
 
-    int *ipe_up;  // 沿第 i 轴上侧邻居的 rank 进程
-    int *ipe_dn;  // 沿第 i 轴下侧邻居的 rank 进程
+      int *ipe_up;  // 沿第 i 轴上侧邻居的 rank 进程
+      int *ipe_dn;  // 沿第 i 轴下侧邻居的 rank 进程
 
-    MPI_Comm *sub_comm;  // 降维后的通信子
-  };
+      MPI_Comm *sub_comm;  // 降维后的通信子
+    };
 
-  static LogicalLayout m_layout;
+    static LogicalLayout m_layout;
 
-  static int layout_setup ();
-  static int layout_delete ();
+    static int layout_setup ();
+    static int layout_delete ();
 
-  static int subgrid_setup ();
-  static int subgrid_delete ();
+    static int subgrid_setup ();
+    static int subgrid_delete ();
 
-  static int physical_map_setup ();
-  static int physical_map_delete ();
+    static int physical_map_setup ();
+    static int physical_map_delete ();
 */
 #endif /* m__COMMUNICATOR_MPI_LAYOUT_H */

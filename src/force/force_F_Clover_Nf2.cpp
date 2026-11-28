@@ -1,7 +1,7 @@
 /*!
-        @file    force_F_Clover_Nf2.cpp
-        @brief   Nf=2 Clover 夸克作用量力的实现。
-        @author  Hideo Matsufuru (matufuru)
+    @file    force_F_Clover_Nf2.cpp
+    @brief   Nf=2 Clover 夸克作用量力的实现。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "force/force_F_Clover_Nf2.h"

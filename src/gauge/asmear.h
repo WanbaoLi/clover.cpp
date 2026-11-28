@@ -1,7 +1,7 @@
 /*!
-        @file    asmear.h
-        @brief   链接变量涂抹的模板基类。
-        @author  Hideo Matsufuru (matufuru)
+    @file    asmear.h
+    @brief   链接变量涂抹的模板基类。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef ASMEAR_INCLUDED
@@ -17,21 +17,21 @@
 //! 链接变量涂抹的模板基类。
 
 /*!
-   该模板类提供涂抹的基类。
-- 原始版本                     [28 Dec 2011 H.Matsufuru]
-   - 模板基类                     [20 Feb 2023 H.Matsufuru]
-   */
+       该模板类提供涂抹的基类。
+    - 原始版本                     [28 Dec 2011 H.Matsufuru]
+       - 模板基类                     [20 Feb 2023 H.Matsufuru]
+*/
 
 template <typename AFIELD> class ASmear {
-  public:
+public:
     ASmear() {}
     virtual ~ASmear() {}
 
-  private:
+private:
     ASmear(const ASmear &);
     ASmear &operator=(const ASmear &);
 
-  public:
+public:
     virtual void smear(Field_G &, const Field_G &) = 0;
 
     virtual void set_parameters(const Parameters &) = 0;
@@ -39,7 +39,7 @@ template <typename AFIELD> class ASmear {
     virtual void get_parameters(Parameters &) const = 0;
 
 #ifdef USE_FACTORY
-  public:
+public:
     typedef ASmear *(*ProductCreator)(AProjection<AFIELD> *);
     typedef ASmear *(*ProductCreator_params)(AProjection<AFIELD> *, const Parameters &);
 

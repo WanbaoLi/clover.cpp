@@ -1,7 +1,7 @@
 /*!
-        @file    force_F_CloverTerm.cpp
-        @brief   Clover 项对 Clover 费米子作用量贡献的力实现。
-        @author  Hideo Matsufuru (matufuru)
+    @file    force_F_CloverTerm.cpp
+    @brief   Clover 项对 Clover 费米子作用量贡献的力实现。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "force/force_F_CloverTerm.h"

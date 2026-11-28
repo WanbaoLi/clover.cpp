@@ -1,7 +1,7 @@
 /*!
-      @file    afopr_Clover_dd_float.cpp
-      @brief   区域分解 Clover_dd 算符的单精度 QXS 实现
-      @author  Hideo Matsufuru (matufuru)
+    @file    afopr_Clover_dd_float.cpp
+    @brief   区域分解 Clover_dd 算符的单精度 QXS 实现
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "operator/afopr_Clover_dd.h"

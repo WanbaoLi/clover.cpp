@@ -1,8 +1,8 @@
 /*!
-        @file    asolver_SAP_MINRES.h
-        @brief   MinRes solver inside a SAP solver (Alt-version)
-        @author  KANAMORI Issaku (kanamori)
- */
+    @file    asolver_SAP_MINRES.h
+    @brief   MinRes solver inside a SAP solver (Alt-version)
+    @author  KANAMORI Issaku (kanamori)
+*/
 
 #ifndef ASOLVER_SAP_MINRES_H
 #define ASOLVER_SAP_MINRES_H
@@ -19,13 +19,13 @@ using std::string;
 #include "field/aindex_block_lex_base.h"
 
 template <typename AFIELD> class ASolver_SAP_MINRES : public ASolver<AFIELD> {
-  public:
+public:
     typedef typename AFIELD::real_t real_t;
     typedef AIndex_block_lex<real_t, AFIELD::IMPL> block_index_t;
     using ASolver<AFIELD>::m_vl;
     static const std::string class_name;
 
-  protected:
+protected:
     const block_index_t *m_block_index;
 
     AFopr_dd<AFIELD> *m_fopr; //!< 需要 mult_sap()
@@ -51,7 +51,7 @@ template <typename AFIELD> class ASolver_SAP_MINRES : public ASolver<AFIELD> {
     std::vector<real_t> m_p2_block;
     std::vector<complex_t> m_alpha_block;
 
-  public:
+public:
     //! 构造函数。
     ASolver_SAP_MINRES(AFopr_dd<AFIELD> *fopr, const block_index_t *block_index)
         : m_Niter(0), m_Stop_cond(-1.0) {
@@ -91,22 +91,22 @@ template <typename AFIELD> class ASolver_SAP_MINRES : public ASolver<AFIELD> {
     //! 返回浮点运算次数。
     double flop_count();
 
-  protected:
+protected:
     void init(void);
 
     void tidyup(void);
 
-  private:
+private:
     double m_flop_each;
     void calc_flop_each();
 
 #ifdef USE_FACTORY
-  private:
+private:
     static ASolver<AFIELD> *create_object(AFopr<AFIELD> *afopr) {
         return new ASolver_SAP_MINRES<AFIELD>(afopr);
     }
 
-  public:
+public:
     static bool register_factory() {
         return ASolver<AFIELD>::Factory_fopr::Register("SAP_MINRES", create_object);
     }

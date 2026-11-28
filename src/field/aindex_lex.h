@@ -1,7 +1,7 @@
 /*!
-      @file    aindex_lex.h
-      @brief   词典序格点索引（QXS 版）。
-      @author  Hideo Matsufuru (matufuru)
+    @file    aindex_lex.h
+    @brief   词典序格点索引（QXS 版）。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_AINDEX_LEX_INCLUDED
@@ -59,16 +59,16 @@ template <> inline int set_Nyv<float>(const int Ny) { return Ny / VLENYS; }
 //! 词典序格点索引。
 
 /*!
-  该类为替代代码集（QXS 版）定义词典序格点索引。
-  [23 Feb 2021 H.Matsufuru]
-                                       */
+    该类为替代代码集（QXS 版）定义词典序格点索引。
+    [23 Feb 2021 H.Matsufuru]
+*/
 template <typename REALTYPE> class AIndex_lex<REALTYPE, QXS> {
-  protected:
+protected:
     int m_Nc, m_Nd, m_Ndf, m_Nvcd;
     int m_Nx, m_Ny, m_Nz, m_Nt, m_Nst;
     int m_Nxv, m_Nyv, m_Nzt, m_Nstv;
 
-  public:
+public:
     AIndex_lex() {
         m_Nx = CommonParameters::Nx();
         m_Ny = CommonParameters::Ny();
@@ -85,7 +85,7 @@ template <typename REALTYPE> class AIndex_lex<REALTYPE, QXS> {
         init_common();
     }
 
-  private:
+private:
     void init_common() {
         m_Nc = CommonParameters::Nc();
         m_Nd = CommonParameters::Nd();
@@ -98,7 +98,7 @@ template <typename REALTYPE> class AIndex_lex<REALTYPE, QXS> {
         m_Nstv = m_Nxv * m_Nyv * m_Nzt;
     }
 
-  public:
+public:
     int site(const int x, const int y, const int z, const int t) const {
         return x + m_Nx * (y + m_Ny * (z + m_Nz * t));
     }

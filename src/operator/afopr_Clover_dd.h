@@ -1,7 +1,7 @@
 /*!
-      @file    afopr_Clover_dd.h
-      @brief  域分解 Clover 费米子算符类的声明。
-      @author  Hideo Matsufuru (matufuru)
+    @file    afopr_Clover_dd.h
+    @brief  域分解 Clover 费米子算符类的声明。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_AFOPR_CLOVER_DD_INCLUDED
@@ -34,15 +34,15 @@ using Bridge::vout;
 class Field;
 
 /*!
-  QXS 分支中域分解 Clover 费米子算符的实现（词典序索引）。
-                                      [25 Dec 2022 H.Matsufuru]
+    QXS 分支中域分解 Clover 费米子算符的实现（词典序索引）。
+                                        [25 Dec 2022 H.Matsufuru]
 */
 template <typename AFIELD> class AFopr_Clover_dd : public AFopr_dd<AFIELD> {
-  public:
+public:
     typedef typename AFIELD::real_t real_t;
     static const std::string class_name;
 
-  protected:
+protected:
     int m_Nc, m_Nd, m_Nvc, m_Ndf, m_Ndim;
     int m_Nx, m_Ny, m_Nz, m_Nt, m_Nst;
     int m_Nxv, m_Nyv, m_Nstv;
@@ -84,7 +84,7 @@ template <typename AFIELD> class AFopr_Clover_dd : public AFopr_dd<AFIELD> {
     std::vector<Channel> chsend_up, chrecv_up, chsend_dn, chrecv_dn;
     ChannelSet chset_send, chset_recv;
 
-  public:
+public:
     //! 构造函数。
     AFopr_Clover_dd(const Parameters &params) : AFopr_dd<AFIELD>() { init(params); }
 
@@ -157,7 +157,7 @@ template <typename AFIELD> class AFopr_Clover_dd : public AFopr_dd<AFIELD> {
     //! 返回指定模式下的浮点运算次数。
     double flop_count(const std::string mode);
 
-  private:
+private:
     //! 初始化设置。
     void init(const Parameters &params);
 
@@ -216,12 +216,12 @@ template <typename AFIELD> class AFopr_Clover_dd : public AFopr_dd<AFIELD> {
     void gm5_aypx(real_t, real_t *, real_t *);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static AFopr<AFIELD> *create_object_with_params(const Parameters &params) {
         return new AFopr_Clover_dd(params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init1 =
             AFopr<AFIELD>::Factory_params::Register("Clover_dd", create_object_with_params);

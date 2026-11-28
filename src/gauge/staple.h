@@ -1,9 +1,9 @@
 /*!
-        @file    staple.h
+    @file    staple.h
 
-        @brief   staple 构造的基类。
+    @brief   staple 构造的基类。
 
-        @author  Yusuke Namekawa (namekawa)
+    @author  Yusuke Namekawa (namekawa)
 */
 
 #ifndef STAPLE_INCLUDED
@@ -23,19 +23,19 @@
 /*!
     该类定义 Staple 型类的接口。
                                     [24 Jan 2017 Y.Namekawa]
- */
+*/
 
 class Staple {
-  public:
+public:
     Staple() {}
     virtual ~Staple() {}
 
-  private:
+private:
     // 不可复制
     Staple(const Staple &);
     Staple &operator=(const Staple &);
 
-  public:
+public:
     //! 设置参数。
     virtual void set_parameters(const Parameters &params) = 0;
 
@@ -61,7 +61,7 @@ class Staple {
     virtual double plaq_t(const Field_G &) = 0;
 
 #ifdef USE_FACTORY
-  public:
+public:
     typedef Staple *(*ProductCreator)();
     typedef FactoryTemplate<Staple, ProductCreator> Factory;
 

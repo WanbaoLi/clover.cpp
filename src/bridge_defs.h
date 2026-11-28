@@ -1,10 +1,10 @@
 /*!
-        @file    bridge_defs.h
+    @file    bridge_defs.h
 
-        @brief   全局枚举、方向标签等基础定义
+    @brief   全局枚举、方向标签等基础定义
 
-        @author  Tatsumi Aoyama  (aoym)
- */
+    @author  Tatsumi Aoyama  (aoym)
+*/
 
 #ifndef DEFS_INCLUDED
 #define DEFS_INCLUDED

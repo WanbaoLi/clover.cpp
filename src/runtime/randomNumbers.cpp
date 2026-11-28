@@ -1,9 +1,9 @@
 /*!
-        @file    randomNumbers.cpp
+    @file    randomNumbers.cpp
 
-        @brief   随机数生成器基类的公共方法实现。
+    @brief   随机数生成器基类的公共方法实现。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #include "runtime/randomNumbers.h"

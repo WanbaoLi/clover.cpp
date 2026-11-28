@@ -1,7 +1,7 @@
 /*!
-        @file    afopr_dd.h
-        @brief  域分解费米子算符基类 AFopr_dd 的声明。
-        @author  Hideo Matsufuru (matufuru)
+    @file    afopr_dd.h
+    @brief  域分解费米子算符基类 AFopr_dd 的声明。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef AFOPR_DD_INCLUDED
@@ -17,7 +17,7 @@
 */
 
 template <typename AFIELD> class AFopr_dd : public AFopr<AFIELD> {
-  public:
+public:
     // using AFopr<AFIELD>::m_vl;
 
     virtual ~AFopr_dd() {}

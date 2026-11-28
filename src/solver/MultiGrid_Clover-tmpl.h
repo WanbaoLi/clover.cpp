@@ -1,8 +1,8 @@
 /*!
-      @file    MultiGrid_Clover-tmpl.h
-      @brief   Clover 费米子的多重网格操作（模板版本）
-      @author  KANAMORI Issaku (kanamori)
- */
+    @file    MultiGrid_Clover-tmpl.h
+    @brief   Clover 费米子的多重网格操作（模板版本）
+    @author  KANAMORI Issaku (kanamori)
+*/
 
 #include "runtime/randomNumberManager.h"
 #include "runtime/randomNumbers_Mseries.h"
@@ -412,11 +412,11 @@ void MultiGrid_Clover<AFIELD1, AFIELD2>::set_coarse_array(const AFIELD1 &coarse_
             m_coarse_array[block + coarse_nvol * (2 * ivec + 1)] = complex_t(re2 - re1, im2 - im1);
 
             /*
-            // impl-1
-            m_coarse_array[block + coarse_nvol * (2*ivec)]
-                                  = complex_t(re1, im1);
-            m_coarse_array[block + coarse_nvol * (2*ivec+1)]
-                                  = complex_t(re2, im2);
+                // impl-1
+                m_coarse_array[block + coarse_nvol * (2*ivec)]
+                                      = complex_t(re1, im1);
+                m_coarse_array[block + coarse_nvol * (2*ivec+1)]
+                                      = complex_t(re2, im2);
             */
         }
     }

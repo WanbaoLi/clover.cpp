@@ -1,10 +1,10 @@
 /*!
-        @file    commonParameters.h
+    @file    commonParameters.h
 
-        @brief   公共参数（单例）
+    @brief   公共参数（单例）
 
-        @author  Hideo Matsufuru (matsufuru)
- */
+    @author  Hideo Matsufuru (matsufuru)
+*/
 
 #ifndef COMMONPARAMETERS_INCLUDED
 #define COMMONPARAMETERS_INCLUDED
@@ -31,13 +31,13 @@ using std::string;
     已实现 epsilon_criterion。 [14 Nov 2012 Y.Namekawa]
     Nc 可取一般值。
                                      [07 May 2014 H.Matsufuru]
- */
+*/
 
 class CommonParameters {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     //- 色、旋量与时空维数
     static int m_Nc;
     static const int m_Nd;
@@ -67,7 +67,7 @@ class CommonParameters {
 
     static Bridge::VerboseLevel m_vlevel;
 
-  public:
+public:
     //! 初始化（假定 Nc=3）。
     static void init(const std::vector<int> &lattice_size, const std::vector<int> &grid_size);
 

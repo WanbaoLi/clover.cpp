@@ -94,7 +94,7 @@ template <class FineField> class PackedMultigridSolver : public MultigridSolver 
         return settings;
     }
 
-  public:
+public:
     PackedMultigridSolver(const SolveOptions &options, const Parameters &op, Field_G &gauge,
                           Fopr &scalar, Field_F &source, Field_F &solution, Field_F &scratch)
         : fine_operator(op), packed_source(source.nin(), source.nvol(), 1),

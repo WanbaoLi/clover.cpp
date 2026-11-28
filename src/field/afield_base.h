@@ -1,7 +1,7 @@
 /*!
-      @file    afield_base.h
-      @brief   AField 模板的前向声明。
-      @author  Hideo Matsufuru (matufuru)
+    @file    afield_base.h
+    @brief   AField 模板的前向声明。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef AFIELD_BASE_INCLUDED

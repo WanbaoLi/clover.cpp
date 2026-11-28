@@ -1,9 +1,9 @@
 /*!
-        @file    staple_lex.h
+    @file    staple_lex.h
 
-        @brief   staple 构造的声明。
+    @brief   staple 构造的声明。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #ifndef STAPLE_LEX_INCLUDED
@@ -28,13 +28,13 @@
     [27 Jun 2016 Y.Namekawa]
                                     引入工厂。
     [24 Jan 2017 Y.Namekawa]
-    */
+*/
 
 class Staple_lex : public Staple {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     Bridge::VerboseLevel m_vl;
 
     std::string m_filename_output;
@@ -47,7 +47,7 @@ class Staple_lex : public Staple {
 
     int m_Nc, m_Nvol, m_Ndim;
 
-  public:
+public:
     Staple_lex() { init(); }
 
     // 可选
@@ -79,7 +79,7 @@ class Staple_lex : public Staple {
     //! 计算时间方向 plaquette 值。
     double plaq_t(const Field_G &);
 
-  private:
+private:
     void init(const Parameters &params);
 
     void init();
@@ -97,10 +97,10 @@ class Staple_lex : public Staple {
     double plaq_t_impl(const Field_G &);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static Staple *create_object() { return new Staple_lex(); }
 
-  public:
+public:
     static bool register_factory() { return Staple::Factory::Register("Lexical", create_object); }
 #endif
 };

@@ -1,7 +1,7 @@
 /*!
-     @file    vsimd_double-inc.h
-     @brief   SIMD 后端的双精度基本类型与操作
-     @author  Hideo Matsufuru (matufuru)
+    @file    vsimd_double-inc.h
+    @brief   SIMD 后端的双精度基本类型与操作
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_VSIMD_INCLUDED

@@ -1,9 +1,9 @@
 /*!
-        @file    fopr_Wilson.h
+    @file    fopr_Wilson.h
 
-        @brief  Wilson 费米子算符类 Fopr_Wilson 的声明。
+    @brief  Wilson 费米子算符类 Fopr_Wilson 的声明。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FOPR_WILSON_IMPL_IMP_INCLUDED
@@ -29,14 +29,14 @@ using Bridge::vout;
     初始时它们指向 mult_undef()，表示模式尚未设置。
     必须在调用 mult() 之前调用 set_mode(string)。
                                     [24 Dec 2011 H.Matsufuru]
- */
+*/
 
 namespace Imp {
 class Fopr_Wilson : public Fopr {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     // 输入参数
     double m_kappa;              //!< 跃迁参数
     std::vector<int> m_boundary; //!< 边界条件
@@ -62,7 +62,7 @@ class Fopr_Wilson : public Fopr {
 
     Field m_w1, m_w2; //!< 工作场
 
-  public:
+public:
     //! 标准构造函数。
     Fopr_Wilson(const Parameters &params) { init(params); }
 
@@ -121,7 +121,7 @@ class Fopr_Wilson : public Fopr {
 
     double flop_count();
 
-  private:
+private:
     // 禁止拷贝
     Fopr_Wilson(const Fopr_Wilson &) {}
     Fopr_Wilson &operator=(const Fopr_Wilson &);
@@ -166,7 +166,7 @@ class Fopr_Wilson : public Fopr {
     void clear(Field &);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static Fopr *create_object() { return new Fopr_Wilson(); }
 
     static Fopr *create_object_with_repr(const std::string &repr) { return new Fopr_Wilson(repr); }
@@ -175,7 +175,7 @@ class Fopr_Wilson : public Fopr {
         return new Fopr_Wilson(params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init = true;
         init &= Fopr::Factory_noarg::Register("Wilson/Imp", create_object);

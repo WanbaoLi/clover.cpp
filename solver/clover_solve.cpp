@@ -95,7 +95,7 @@ class EvenOddBiCGStab {
     Solver_BiCGStab_Cmplx solver;
     Field even_source, odd_source, even_solution;
 
-  public:
+public:
     EvenOddBiCGStab(const Parameters &parameters, Field_G &gauge, double tolerance,
                     int iterations_per_cycle, int maximum_cycles)
         : op(parameters), solver(&op) {
@@ -226,7 +226,7 @@ struct ColumnResult {
 // 一次求解任务的全部状态。方法按执行顺序排列，run() 是唯一的顶层入口。
 // 这样每个方法只做一件事，规范场、算符和输出表格也不必在函数之间传来传去。
 class PropagatorRun {
-  public:
+public:
     PropagatorRun(SolveOptions options, std::string requested_method, int iterations, int cycles,
                   int rank, int ranks, std::uint64_t gauge_offset)
         : options_(std::move(options)), requested_method_(std::move(requested_method)),
@@ -250,7 +250,7 @@ class PropagatorRun {
         return all_accepted_ ? 0 : 1;
     }
 
-  private:
+private:
     // compact 模式下第一次分配场用 0 卷，逐列再按需扩展。
     int first_volume() const { return options_.compact_eo ? 0 : CommonParameters::Nvol(); }
     int volume() const { return CommonParameters::Nvol(); }
@@ -340,8 +340,8 @@ class PropagatorRun {
     double make_eo_operator() {
         Timer setup("even_odd_setup");
         setup.start();
-        eo_.reset(
-            new EvenOddBiCGStab(eo_parameters_, smeared_, options_.tolerance, iterations_, cycles_));
+        eo_.reset(new EvenOddBiCGStab(eo_parameters_, smeared_, options_.tolerance, iterations_,
+                                      cycles_));
         setup.stop();
         return setup.elapsed_sec();
     }
@@ -536,8 +536,7 @@ class PropagatorRun {
         }
         solve.stop();
         result.seconds = solve.elapsed_sec();
-        result.outer_loops =
-            eo_ ? (result.applications / 2 - 1) / 2 : result.applications / 2;
+        result.outer_loops = eo_ ? (result.applications / 2 - 1) / 2 : result.applications / 2;
         return result;
     }
 
@@ -573,7 +572,8 @@ class PropagatorRun {
         // 时间切片密度：先本 rank 求和，再跨 rank 归约。
         // 注意 local/global 的下标是全局时间 t0+t，长度取全局时间轴 lt。
         std::vector<double> local(lt(), 0.0), global(lt(), 0.0);
-        const int slice_doubles = (volume() / nt()) * solution_.nin(), t0 = Communicator::ipe(3) * nt();
+        const int slice_doubles = (volume() / nt()) * solution_.nin(),
+                  t0 = Communicator::ipe(3) * nt();
 #pragma omp parallel for schedule(static)
         for (int t = 0; t < nt(); ++t) {
             const double *values = solution_.ptr(t * slice_doubles);
@@ -669,9 +669,10 @@ void check_resume_inputs(const SolveOptions &options, int rank) {
     bool available = true;
     if (!rank)
         for (int rhs : options.rhs)
-            available = available &&
-                        std::ifstream(clover_checkpoint::prefix(options.resume_from, rhs) + ".ready")
-                            .good();
+            available =
+                available &&
+                std::ifstream(clover_checkpoint::prefix(options.resume_from, rhs) + ".ready")
+                    .good();
     require_all(available, "a requested source has no committed checkpoint");
 }
 

@@ -1,10 +1,10 @@
 /*!
-        @file    gammaMatrix.cpp
+    @file    gammaMatrix.cpp
 
-        @brief   Gamma 矩阵的实现
+    @brief   Gamma 矩阵的实现
 
-        @author  Hideo Matsufuru (matsufuru)
- */
+    @author  Hideo Matsufuru (matsufuru)
+*/
 
 #include "math/gammaMatrix.h"
 

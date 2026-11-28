@@ -1,9 +1,9 @@
 /*!
-        @file    shiftField_lex.cpp
+    @file    shiftField_lex.cpp
 
-        @brief   ShiftField_lex 的成员函数实现。
+    @brief   ShiftField_lex 的成员函数实现。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "field/shiftField_lex.h"

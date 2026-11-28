@@ -1,7 +1,7 @@
 /*!
-        @file    forceSmear_APE.cpp
-        @brief   APE 涂抹费米子力的递推实现。
-        @author  Hideo Matsufuru (matufuru)
+    @file    forceSmear_APE.cpp
+    @brief   APE 涂抹费米子力的递推实现。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "gauge/forceSmear_APE.h"

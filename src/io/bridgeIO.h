@@ -1,10 +1,10 @@
 /*!
-        @file    bridgeIO.h
+    @file    bridgeIO.h
 
-        @brief   并行环境下可控制日志级别的输出
+    @brief   并行环境下可控制日志级别的输出
 
-        @author  Satoru Ueda (maintained by I.Kanamori)
- */
+    @author  Satoru Ueda (maintained by I.Kanamori)
+*/
 
 #ifndef BRIDGEIO_INCLUDED
 #define BRIDGEIO_INCLUDED
@@ -19,30 +19,30 @@
 //! BridgeIO：并行环境下可控制日志级别的输出。
 
 /**
-   BridgeIO 在并行环境下提供可控制日志级别的输出。
-   日志级别由强到弱共 4 级：
+    BridgeIO 在并行环境下提供可控制日志级别的输出。
+    日志级别由强到弱共 4 级：
 
-    CRUCIAL,
-    GENERAL,
-    DETAILED,
-    PARANOIAC
+     CRUCIAL,
+     GENERAL,
+     DETAILED,
+     PARANOIAC
 
-   支持多线程。  [3 Mar 2015 Y.Namekawa]
+    支持多线程。  [3 Mar 2015 Y.Namekawa]
 
-   * 可指定进程，只有指定的进程打开文件。
-   * 移除了 ildg_os_
-   * 缩进线程安全
-       [22 April 2025 I.Kanamori]
+    * 可指定进程，只有指定的进程打开文件。
+    * 移除了 ildg_os_
+    * 缩进线程安全
+        [22 April 2025 I.Kanamori]
 */
 
 namespace Bridge {
 enum VerboseLevel { CRUCIAL, GENERAL, DETAILED, PARANOIAC };
 
 class BridgeIO {
-  public:
+public:
     static const std::string class_name;
 
-  public:
+public:
     // 构造函数
     BridgeIO(const std::string &filename = "stdout");
     BridgeIO(const std::string &filename, int node);
@@ -105,7 +105,7 @@ class BridgeIO {
     static VerboseLevel set_verbose_level(const std::string &str);
     static std::string get_verbose_level(const VerboseLevel vl);
 
-  private:
+private:
     // 禁用拷贝构造与赋值。
     BridgeIO(const BridgeIO &);
     BridgeIO &operator=(const BridgeIO &);
@@ -119,7 +119,7 @@ class BridgeIO {
     void rewind_();
     void tidyup_();
 
-  private:
+private:
     // 当前输出目标
     std::ostream *os_;
 

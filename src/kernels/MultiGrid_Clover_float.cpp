@@ -1,11 +1,11 @@
 /*!
 
-        @file    MultiGrid_Clover_float.cpp
+    @file    MultiGrid_Clover_float.cpp
 
-        @brief   Clover 费米子的多重网格操作（单精度 SIMD 版本）
+    @brief   Clover 费米子的多重网格操作（单精度 SIMD 版本）
 
-        @author  KANAMORI Issaku (kanamori)
- */
+    @author  KANAMORI Issaku (kanamori)
+*/
 
 #include "define_vlen.h"
 #include "kernels/define_params.h"

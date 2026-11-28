@@ -1,10 +1,10 @@
 /*!
-        @file    parameters.cpp
+    @file    parameters.cpp
 
-        @brief   参数容器的实现：类型转换、取值、查找与打印。
+    @brief   参数容器的实现：类型转换、取值、查找与打印。
 
-        @author  Hideo Matsufuru (matsufuru)
- */
+    @author  Hideo Matsufuru (matsufuru)
+*/
 
 #include "runtime/parameters.h"
 

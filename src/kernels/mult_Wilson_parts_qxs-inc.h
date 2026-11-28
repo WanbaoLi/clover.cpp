@@ -1,7 +1,7 @@
 /*!
-      @file    mult_Wilson_parts_qxs-inc.h
-      @brief   Wilson 乘法的 QXS 分块实现片段
-      @author  Hideo Matsufuru (matufuru)
+    @file    mult_Wilson_parts_qxs-inc.h
+    @brief   Wilson 乘法的 QXS 分块实现片段
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef MULT_WILSON_PARTS_QXS_H
@@ -586,25 +586,25 @@ inline void set_sp2_yp(svbool_t &pg, svbool_t &pg1, svuint_t &idx1, svreal_t &vt
 #if VLENY > 1
 
     /*
-    shift_vec(pg1, idx1, w1r, &v[ VLEN * (icr + ID1)],
-                              &vn[VLEN * (icr + ID1)]);
-    shift_vec(pg1, idx1, w1i, &v[ VLEN * (ici + ID1)],
-                              &vn[VLEN * (ici + ID1)]);
+        shift_vec(pg1, idx1, w1r, &v[ VLEN * (icr + ID1)],
+                                  &vn[VLEN * (icr + ID1)]);
+        shift_vec(pg1, idx1, w1i, &v[ VLEN * (ici + ID1)],
+                                  &vn[VLEN * (ici + ID1)]);
 
-    shift_vec(pg1, idx1, w2r, &v[ VLEN * (icr + ID2)],
-                              &vn[VLEN * (icr + ID2)]);
-    shift_vec(pg1, idx1, w2i, &v[ VLEN * (ici + ID2)],
-                              &vn[VLEN * (ici + ID2)]);
+        shift_vec(pg1, idx1, w2r, &v[ VLEN * (icr + ID2)],
+                                  &vn[VLEN * (icr + ID2)]);
+        shift_vec(pg1, idx1, w2i, &v[ VLEN * (ici + ID2)],
+                                  &vn[VLEN * (ici + ID2)]);
 
-    shift_vec(pg1, idx1, w3r, &v[ VLEN * (icr + ID3)],
-                              &vn[VLEN * (icr + ID3)]);
-    shift_vec(pg1, idx1, w3i, &v[ VLEN * (ici + ID3)],
-                              &vn[VLEN * (ici + ID3)]);
+        shift_vec(pg1, idx1, w3r, &v[ VLEN * (icr + ID3)],
+                                  &vn[VLEN * (icr + ID3)]);
+        shift_vec(pg1, idx1, w3i, &v[ VLEN * (ici + ID3)],
+                                  &vn[VLEN * (ici + ID3)]);
 
-    shift_vec(pg1, idx1, w4r, &v[ VLEN * (icr + ID4)],
-                              &vn[VLEN * (icr + ID4)]);
-    shift_vec(pg1, idx1, w4i, &v[ VLEN * (ici + ID4)],
-                              &vn[VLEN * (ici + ID4)]);
+        shift_vec(pg1, idx1, w4r, &v[ VLEN * (icr + ID4)],
+                                  &vn[VLEN * (icr + ID4)]);
+        shift_vec(pg1, idx1, w4i, &v[ VLEN * (ici + ID4)],
+                                  &vn[VLEN * (ici + ID4)]);
     */
 
     shift_vec_ybw(w1r, &v[VLEN * (icr + ID1)], &vn[VLEN * (icr + ID1)]);
@@ -892,25 +892,25 @@ inline void set_sp2_ym(svbool_t &pg, svbool_t &pg1, svuint_t &idx1, svreal_t &vt
     shift_vec_yfw(w4i, &vx[VLEN * (ici + ID4)], &vn[VLEN * (ici + ID4)]);
 
     /*
-    shift_vec(pg1, idx1, w1r, &vx[VLEN * (icr + ID1)],
-                                 &vn[VLEN * (icr + ID1)]);
-    shift_vec(pg1, idx1, w1i, &vx[VLEN * (ici + ID1)],
-                                 &vn[VLEN * (ici + ID1)]);
+        shift_vec(pg1, idx1, w1r, &vx[VLEN * (icr + ID1)],
+                                     &vn[VLEN * (icr + ID1)]);
+        shift_vec(pg1, idx1, w1i, &vx[VLEN * (ici + ID1)],
+                                     &vn[VLEN * (ici + ID1)]);
 
-    shift_vec(pg1, idx1, w2r, &vx[VLEN * (icr + ID2)],
-                                 &vn[VLEN * (icr + ID2)]);
-    shift_vec(pg1, idx1, w2i, &vx[VLEN * (ici + ID2)],
-                                 &vn[VLEN * (ici + ID2)]);
+        shift_vec(pg1, idx1, w2r, &vx[VLEN * (icr + ID2)],
+                                     &vn[VLEN * (icr + ID2)]);
+        shift_vec(pg1, idx1, w2i, &vx[VLEN * (ici + ID2)],
+                                     &vn[VLEN * (ici + ID2)]);
 
-    shift_vec(pg1, idx1, w3r, &vx[VLEN * (icr + ID3)],
-                                 &vn[VLEN * (icr + ID3)]);
-    shift_vec(pg1, idx1, w3i, &vx[VLEN * (ici + ID3)],
-                                 &vn[VLEN * (ici + ID3)]);
+        shift_vec(pg1, idx1, w3r, &vx[VLEN * (icr + ID3)],
+                                     &vn[VLEN * (icr + ID3)]);
+        shift_vec(pg1, idx1, w3i, &vx[VLEN * (ici + ID3)],
+                                     &vn[VLEN * (ici + ID3)]);
 
-    shift_vec(pg1, idx1, w4r, &vx[VLEN * (icr + ID4)],
-                                 &vn[VLEN * (icr + ID4)]);
-    shift_vec(pg1, idx1, w4i, &vx[VLEN * (ici + ID4)],
-                                 &vn[VLEN * (ici + ID4)]);
+        shift_vec(pg1, idx1, w4r, &vx[VLEN * (icr + ID4)],
+                                     &vn[VLEN * (icr + ID4)]);
+        shift_vec(pg1, idx1, w4i, &vx[VLEN * (ici + ID4)],
+                                     &vn[VLEN * (ici + ID4)]);
     */
 #else
     load_vec(pg, w1r, &vn[VLEN * (icr + ID1)]);

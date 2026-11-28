@@ -1,7 +1,7 @@
 /*!
-        @file    afield_Gauge_index-inc.h
-        @brief   规范场 AField 的复数索引辅助函数。
-        @author  Hideo Matsufuru (matufuru)
+    @file    afield_Gauge_index-inc.h
+    @brief   规范场 AField 的复数索引辅助函数。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_AFIELD_GAUGE_INDEX_INC_INCLUDED

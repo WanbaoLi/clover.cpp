@@ -1,7 +1,7 @@
 /*!
-        @file    aforceSmear.h
-        @brief   涂抹算符力计算的模板基类。
-        @author  Hideo Matsufuru (matufuru)
+    @file    aforceSmear.h
+    @brief   涂抹算符力计算的模板基类。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef AFORCESMEAR_INCLUDED
@@ -19,24 +19,24 @@
 //! 涂抹算符力计算的基类。
 
 /*!
-   涂抹算符力计算的基类。
-                                     [28 Dec 2011 H.Matsufuru]
-   - 改为模板基类。
-                                     [21 Mar 2023 H.Matsufuru]
- */
+    涂抹算符力计算的基类。
+                                      [28 Dec 2011 H.Matsufuru]
+    - 改为模板基类。
+                                      [21 Mar 2023 H.Matsufuru]
+*/
 
 template <typename AFIELD> class AForceSmear {
-  public:
+public:
     AForceSmear() {}
 
     virtual ~AForceSmear() {}
 
-  private:
+private:
     // 不可复制
     AForceSmear(const AForceSmear &);
     AForceSmear &operator=(const AForceSmear &);
 
-  public:
+public:
     virtual void set_parameters(const Parameters &) = 0;
 
     virtual void get_parameters(Parameters &) const = 0;
@@ -44,7 +44,7 @@ template <typename AFIELD> class AForceSmear {
     virtual void force_udiv(Field_G &, const Field_G &, const Field_G &) {}
 
 #ifdef USE_FACTORY
-  public:
+public:
     typedef AForceSmear *(*ProductCreator)(AProjection<AFIELD> *);
     typedef AForceSmear *(*ProductCreator_params)(AProjection<AFIELD> *, const Parameters &params);
 

@@ -1,9 +1,9 @@
 /*!
-        @file    action_G_Rectangle.h
+    @file    action_G_Rectangle.h
 
-        @brief   矩形规范作用量的 HMC 作用量类。
+    @brief   矩形规范作用量的 HMC 作用量类。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #ifndef ACTION_G_RECTANGLE_INCLUDED
@@ -24,13 +24,13 @@ using Bridge::vout;
                                    （编码历史将从 trac 恢复。）
     实现 YAML。
     [14 Nov 2012 Y.Namekawa]
- */
+*/
 
 class Action_G_Rectangle : public Action {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     Bridge::VerboseLevel m_vl;
 
     double m_beta;
@@ -43,7 +43,7 @@ class Action_G_Rectangle : public Action {
     ShiftField_lex m_shift;
     Force_G *m_force_G;
 
-  public:
+public:
     Action_G_Rectangle() : m_vl(CommonParameters::Vlevel()) {
         m_force_G = Force_G::New("Force_G_Rectangle");
     }
@@ -77,14 +77,14 @@ class Action_G_Rectangle : public Action {
     void force(Field &);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static Action *create_object() { return new Action_G_Rectangle(); }
 
     static Action *create_object_with_params(const Parameters &params) {
         return new Action_G_Rectangle(params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init = true;
         init &= Action::Factory::Register("Action_G_Rectangle", create_object);

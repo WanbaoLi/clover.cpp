@@ -1,9 +1,9 @@
 /*!
-        @file    smear.h
+    @file    smear.h
 
-        @brief   链接变量涂抹的基类。
+    @brief   链接变量涂抹的基类。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #ifndef SMEAR_INCLUDED
@@ -24,54 +24,54 @@
                             [28 Dec 2011 H.Matsufuru]
     引入 unique_ptr 以避免内存泄漏。
                             [21 Mar 2015 Y.Namekawa]
- */
+*/
 
 typedef ASmear<Field> Smear;
 
 /*
-class Smear
-{
- public:
-  Smear() {}
-  virtual ~Smear() {}
+    class Smear
+    {
+     public:
+      Smear() {}
+      virtual ~Smear() {}
 
- private:
-  Smear(const Smear&);
-  Smear& operator=(const Smear&);
+     private:
+      Smear(const Smear&);
+      Smear& operator=(const Smear&);
 
- public:
-  virtual void smear(Field_G&, const Field_G&) = 0;
+     public:
+      virtual void smear(Field_G&, const Field_G&) = 0;
 
-  virtual void set_parameters(const Parameters&) = 0;
+      virtual void set_parameters(const Parameters&) = 0;
 
-  virtual void get_parameters(Parameters&) const = 0;
+      virtual void get_parameters(Parameters&) const = 0;
 
-#ifdef USE_FACTORY
- public:
-  typedef Smear *(*ProductCreator)(Projection *);
-  typedef Smear *(*ProductCreator_params)(Projection *, const Parameters&);
+    #ifdef USE_FACTORY
+     public:
+      typedef Smear *(*ProductCreator)(Projection *);
+      typedef Smear *(*ProductCreator_params)(Projection *, const Parameters&);
 
-  typedef FactoryTemplate<Smear, ProductCreator> Factory;
-  typedef FactoryTemplate<Smear, ProductCreator_params> Factory_params;
+      typedef FactoryTemplate<Smear, ProductCreator> Factory;
+      typedef FactoryTemplate<Smear, ProductCreator_params> Factory_params;
 
-  static Smear *New(const IdentifierType& subtype, Projection *proj)
-  {
-    ProductCreator p = Factory::Find(subtype);
-    return p ? (*p)(proj) : 0;
-  }
+      static Smear *New(const IdentifierType& subtype, Projection *proj)
+      {
+        ProductCreator p = Factory::Find(subtype);
+        return p ? (*p)(proj) : 0;
+      }
 
-  static Smear *New(const IdentifierType& subtype, Projection *proj, const Parameters& params)
-  {
-    ProductCreator_params p = Factory_params::Find(subtype);
-    return p ? (*p)(proj, params) : 0;
-  }
+      static Smear *New(const IdentifierType& subtype, Projection *proj, const Parameters& params)
+      {
+        ProductCreator_params p = Factory_params::Find(subtype);
+        return p ? (*p)(proj, params) : 0;
+      }
 
-#ifdef USE_FACTORY_AUTOREGISTER
-#else
-  static bool init_factory();
-#endif
-#endif
-};
+    #ifdef USE_FACTORY_AUTOREGISTER
+    #else
+      static bool init_factory();
+    #endif
+    #endif
+    };
 */
 
 #endif

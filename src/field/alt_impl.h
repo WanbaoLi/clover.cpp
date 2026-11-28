@@ -1,7 +1,7 @@
 /*!
-        @file    alt_impl.h
-        @brief   各 IMPL 的对齐大小。
-        @author  Hideo Matsufuru (matufuru)
+    @file    alt_impl.h
+    @brief   各 IMPL 的对齐大小。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef ALT_IMPL_INCLUDED

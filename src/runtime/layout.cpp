@@ -1,9 +1,9 @@
 /*!
-        @file    layout.cpp
+    @file    layout.cpp
 
-        @brief   实现并行节点逻辑组织的布局。
+    @brief   实现并行节点逻辑组织的布局。
 
-        @author  Hideo Matsufuru  (matsufuru)
+    @author  Hideo Matsufuru  (matsufuru)
 */
 
 #include "runtime/layout.h"
@@ -52,17 +52,17 @@ int Communicator_impl::Layout::tag(int rank, int idir, int ipm) {
 //! layout_setup()  -- 建立逻辑布局
 
 /**
-   layout_setup()
+    layout_setup()
 
-   从 CommonParameters 求出维度、全局格点尺寸、局域格点尺寸和网格划分。
-   若已指定网格划分或局域尺寸，则检查一致性。
-   否则尝试划分，使全局格点尺寸可整除，且 rank 进程总数等于处理器单元数。
+    从 CommonParameters 求出维度、全局格点尺寸、局域格点尺寸和网格划分。
+    若已指定网格划分或局域尺寸，则检查一致性。
+    否则尝试划分，使全局格点尺寸可整除，且 rank 进程总数等于处理器单元数。
 
-   注意：结果应回存到通信子，供其他组件进一步使用。
+    注意：结果应回存到通信子，供其他组件进一步使用。
 
-   注意：初始参数设置取自 CommonParameters；是否更应该从参数文件等来源获取？
+    注意：初始参数设置取自 CommonParameters；是否更应该从参数文件等来源获取？
 
- */
+*/
 int Communicator_impl::Layout::layout_setup() {
     // 从 CommonParameters 获取参数值
 
@@ -238,12 +238,12 @@ int Communicator_impl::Layout::subgrid_setup() {
         grid_rank(&rank, coord);
 
         /*
-          printf("split %2d: rank %2d: (%d,%d,%d,%d) -> (%d,%d,%d,%d), %2d\n",
-          imask,
-          m_grid_rank,
-          m_grid_coord[0], m_grid_coord[1], m_grid_coord[2], m_grid_coord[3],
-          coord[0], coord[1], coord[2], coord[3],
-          rank);
+            printf("split %2d: rank %2d: (%d,%d,%d,%d) -> (%d,%d,%d,%d), %2d\n",
+            imask,
+            m_grid_rank,
+            m_grid_coord[0], m_grid_coord[1], m_grid_coord[2], m_grid_coord[3],
+            coord[0], coord[1], coord[2], coord[3],
+            rank);
         */
         MPI_Comm_split(m_comm, rank, 0 /* key */, &m_sub_comm[imask]);
         delete[] coord;
@@ -390,11 +390,11 @@ static int pe_logical_layout(const int ndim, const int *dims, int nproc, int *np
     }
 
     /*
-      printf("subdims=(");
-      for (int i=0; i<nf; ++i) {
-      printf("%d, ", subdims[i]);
-      }
-      printf(")\n");
+        printf("subdims=(");
+        for (int i=0; i<nf; ++i) {
+        printf("%d, ", subdims[i]);
+        }
+        printf(")\n");
     */
     // 存储
     for (int i = 0, k = 0; i < ndim; ++i) {

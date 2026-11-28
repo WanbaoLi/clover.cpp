@@ -1,9 +1,9 @@
 /*!
-        @file    force_G.cpp
+    @file    force_G.cpp
 
-        @brief   规范力基类 Force_G 的实现与工厂注册。
+    @brief   规范力基类 Force_G 的实现与工厂注册。
 
-        @author  Yusuke Namekawa (namekawa)
+    @author  Yusuke Namekawa (namekawa)
 */
 
 #include "force/force_G.h"

@@ -1,7 +1,7 @@
 /*!
-      @file    bridgeQXS_Wilson.cpp
-      @brief   BridgeQXS 的 Wilson 内核封装（QXS 版本）
-      @author  Hideo Matsufuru (matufuru)
+    @file    bridgeQXS_Wilson.cpp
+    @brief   BridgeQXS 的 Wilson 内核封装（QXS 版本）
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "define_vlen.h"

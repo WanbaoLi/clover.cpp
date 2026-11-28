@@ -1,9 +1,9 @@
 /*!
-        @file    communicator_mpi.h
+    @file    communicator_mpi.h
 
-        @brief   声明基于 MPI 的通信子实现类。
+    @brief   声明基于 MPI 的通信子实现类。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #ifndef COMMUNICATOR_MPI_INCLUDED
@@ -20,12 +20,12 @@
 //! 通信子类实现的 MPI 版本
 
 /**
-   Communicator_impl 类提供使用 MPI 的并行进程间通信的实现。
-   接口与抽象通信子类基本相同。
- */
+    Communicator_impl 类提供使用 MPI 的并行进程间通信的实现。
+    接口与抽象通信子类基本相同。
+*/
 
 class Communicator_impl {
-  public:
+public:
     static int init(int *pargc, char ***pargv);
     static int finalize();
     static void abort();
@@ -71,7 +71,7 @@ class Communicator_impl {
 
     // 基类
     class Base {
-      public:
+    public:
         static int reduce(int count, void *recv_buf, void *send_buf, MPI_Datatype type, MPI_Op op,
                           int pattern);
         static int broadcast(size_t size, void *data, int sender);
@@ -88,7 +88,7 @@ class Communicator_impl {
     // 逻辑与物理布局
     class Layout;
 
-  private:
+private:
     Communicator_impl() {}
     Communicator_impl(const Communicator_impl &) {}
     Communicator_impl &operator=(const Communicator_impl &);

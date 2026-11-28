@@ -1,7 +1,7 @@
 /*!
-      @file    afopr_Clover_coarse-tmpl.h
-      @brief  粗格点 Clover 费米子算符模板类的实现。
-      @author  Hideo Matsufuru (matufuru)
+    @file    afopr_Clover_coarse-tmpl.h
+    @brief  粗格点 Clover 费米子算符模板类的实现。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "field/aindex_block_lex.h"
@@ -148,11 +148,11 @@ static inline void accum_mult_u_yp_i(Vsimd_t *out, real_t *in1, real_t *in2, rea
 static inline void accum_mult_u(real_t *out, real_t *in, real_t *u0,
                                 const int ncol) { // 简单实现
     /*
-    for(int i=0; i<ncol; i++){
-      for(int j=0; j<ncol; j++){
-        out[i]+=u0[i*ncol+j]*in[j];
-      }
-    }
+        for(int i=0; i<ncol; i++){
+          for(int j=0; j<ncol; j++){
+            out[i]+=u0[i*ncol+j]*in[j];
+          }
+        }
     */
     const int nh = ncol / 2;
 

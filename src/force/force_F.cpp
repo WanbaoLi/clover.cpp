@@ -1,9 +1,9 @@
 /*!
-        @file    force_F.cpp
+    @file    force_F.cpp
 
-        @brief   费米子力基类 Force_F 的实现与显式实例化。
+    @brief   费米子力基类 Force_F 的实现与显式实例化。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "force/force_F.h"
@@ -51,13 +51,13 @@ template <> void Force::mult_generator(Field_G &force) {
 #pragma omp barrier
 
     /*
-    for (int mu = 0; mu < Ndim; ++mu) {
-      mult_Field_Gnn(*m_force1, 0, *m_U, mu, force, mu);
-      at_Field_G(*m_force1,0);
-      scal(*m_force1, -2.0);
-      copy(force, mu, *m_force1, 0);
-  #pragma omp barrier
-    }
+          for (int mu = 0; mu < Ndim; ++mu) {
+            mult_Field_Gnn(*m_force1, 0, *m_U, mu, force, mu);
+            at_Field_G(*m_force1,0);
+            scal(*m_force1, -2.0);
+            copy(force, mu, *m_force1, 0);
+        #pragma omp barrier
+          }
     */
 }
 

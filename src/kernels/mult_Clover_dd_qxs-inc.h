@@ -1,7 +1,7 @@
 /*!
-      @file    mult_Clover_dd_qxs-inc.h
-      @brief   区域分解 Clover 乘法的 QXS 实现
-      @author  Hideo Matsufuru (matufuru)
+    @file    mult_Clover_dd_qxs-inc.h
+    @brief   区域分解 Clover 乘法的 QXS 实现
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef MULT_CLOVER_DD_QXS_INCLUDED

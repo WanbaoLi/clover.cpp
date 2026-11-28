@@ -1,7 +1,7 @@
 /*!
-        @file    force_F_Wilson_Nf2.h
-        @brief   Nf=2 Wilson 费米子力的计算。
-        @author  Hideo Matsufuru (matufuru)
+    @file    force_F_Wilson_Nf2.h
+    @brief   Nf=2 Wilson 费米子力的计算。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FORCE_F_WILSON_NF2_INCLUDED
@@ -19,21 +19,21 @@ using Bridge::vout;
 //! 标准 Wilson 费米子算符的力
 
 /*!
-    该类计算标准 Wilson 费米子的力。
-    构造时以控制字符串 "Dirac"（默认）或 "Chiral" 给出 gamma 矩阵表示，
-    用于构造 Fopr_Wilson 实例。
-    [23 Dec 2011 H.Matusfuru]
-                                     实现 YAML。
-    [14 Nov 2012 Y.Namekawa]
-    应用多线程。
- [05 Jan 2026 H.Matsufuru]
- */
+       该类计算标准 Wilson 费米子的力。
+       构造时以控制字符串 "Dirac"（默认）或 "Chiral" 给出 gamma 矩阵表示，
+       用于构造 Fopr_Wilson 实例。
+       [23 Dec 2011 H.Matusfuru]
+                                        实现 YAML。
+       [14 Nov 2012 Y.Namekawa]
+       应用多线程。
+    [05 Jan 2026 H.Matsufuru]
+*/
 
 class Force_F_Wilson_Nf2 : public Force {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     double m_kappa;              //!< 跃迁参数
     std::vector<int> m_boundary; //!< 边界条件
     std::string m_repr;          //!< gamma 矩阵表示
@@ -48,7 +48,7 @@ class Force_F_Wilson_Nf2 : public Force {
 
     Field_G *m_force1;
 
-  public:
+public:
     DEPRECATED
     Force_F_Wilson_Nf2() { init("Dirac"); }
 
@@ -73,7 +73,7 @@ class Force_F_Wilson_Nf2 : public Force {
 
     void force_udiv1(Field &force, const Field &zeta, const Field &eta);
 
-  private:
+private:
     //! 标准初始化。
     void init(const Parameters &params);
 

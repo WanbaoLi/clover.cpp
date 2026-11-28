@@ -1,9 +1,9 @@
 /*!
-        @file    fopr_CloverTerm.h
+    @file    fopr_CloverTerm.h
 
-        @brief  Clover 项类 Fopr_CloverTerm 的声明。
+    @brief  Clover 项类 Fopr_CloverTerm 的声明。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FOPR_CLOVERTERM_IMPL_IMP_INCLUDED
@@ -42,14 +42,14 @@ using Bridge::vout;
                             [12 Jan, 22 Jan 2019 I.Kanamori]
     set_config 已应用多线程。
                                     [1 Dec 2021 H.Matsufuru]
- */
+*/
 
 namespace Imp {
 class Fopr_CloverTerm : public Fopr {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     Bridge::VerboseLevel m_vl;
 
     double m_kappa;
@@ -81,7 +81,7 @@ class Fopr_CloverTerm : public Fopr {
     std::vector<GammaMatrix> m_SG;
     GammaMatrix m_GM5;
 
-  public:
+public:
     DEPRECATED
     Fopr_CloverTerm() { init("Dirac"); }
 
@@ -122,7 +122,7 @@ class Fopr_CloverTerm : public Fopr {
     //! 返回浮点运算次数。
     double flop_count();
 
-  private:
+private:
     void init(const std::string repr);
 
     void init(const Parameters &params);

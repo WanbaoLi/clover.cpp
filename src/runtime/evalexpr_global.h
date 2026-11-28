@@ -1,10 +1,10 @@
 /*!
-        @file    evalexpr_global.h
+    @file    evalexpr_global.h
 
-        @brief   表达式解析器使用的全局符号表
+    @brief   表达式解析器使用的全局符号表
 
-        @author  Tatsumi Aoyama (aoym)
- */
+    @author  Tatsumi Aoyama (aoym)
+*/
 
 #ifndef EVALEXPR_GLOBAL_INCLUDED
 #define EVALEXPR_GLOBAL_INCLUDED

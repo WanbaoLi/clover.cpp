@@ -1,10 +1,10 @@
 /*!
 
-        @file    asolver_MG.h
+    @file    asolver_MG.h
 
-        @brief   多重网格求解器
+    @brief   多重网格求解器
 
-        @author  KANAMORI Issaku (kanamori)
+    @author  KANAMORI Issaku (kanamori)
 */
 #ifndef ASOLVER_MG_H
 #define ASOLVER_MG_H
@@ -25,7 +25,7 @@ using std::string;
 
 // FineField 沿用外层请求的精度，setup 与粗格点修正使用 FP32。
 template <typename FineField> class ASolver_MG : public ASolver<FineField> {
-  public:
+public:
     typedef typename FineField::real_t real_t;
     using SetupField = AField<float, FineField::IMPL>;
     // fopr 类型：应在 .cpp 文件中给出
@@ -37,7 +37,7 @@ template <typename FineField> class ASolver_MG : public ASolver<FineField> {
     using ASolver<FineField>::m_vl;
     static const std::string class_name;
 
-  protected:
+protected:
     // 预条件器：由本类持有
     unique_ptr<APrecond_MG<FineField, SetupField>> m_prec_mg;
     std::vector<int> m_sap_block_size;
@@ -83,7 +83,7 @@ template <typename FineField> class ASolver_MG : public ASolver<FineField> {
     //! 工作向量。
     FineField m_vec_work;
 
-  public:
+public:
     //! 构造函数。
     ASolver_MG() : m_Niter(0), m_Stop_cond(0.0L) { this->init(); }
 
@@ -147,7 +147,7 @@ template <typename FineField> class ASolver_MG : public ASolver<FineField> {
     int outer_iterations() const;
     void reset_flop_count();
 
-  protected:
+protected:
     void init_coarse_grid();
 
     void init(void);

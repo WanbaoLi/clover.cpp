@@ -1,9 +1,9 @@
 /*!
-        @file    field_F.h
+    @file    field_F.h
 
-        @brief   Wilson 型费米子场（4-旋量）的声明。
+    @brief   Wilson 型费米子场（4-旋量）的声明。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #ifndef FIELD_F_INCLUDED
@@ -20,15 +20,15 @@ using Bridge::vout;
 //! Wilson 型费米子场。
 
 /*!
-   该类定义主要用于 Wilson 型费米子的 4-旋量（Ndim=4 时）费米子场。
-   本类的原始版本由 J.Noaki 编写。
-   H.Matsufuru 增加了若干函数，并修改了部分功能的接口。
-   [28 Dec 2011 H.Matsufuru]
-   mult_GMproj2 已推广到 Wilson_General。
-                                     [21 Mar 2015 Y.Namekawa]
-   */
+    该类定义主要用于 Wilson 型费米子的 4-旋量（Ndim=4 时）费米子场。
+    本类的原始版本由 J.Noaki 编写。
+    H.Matsufuru 增加了若干函数，并修改了部分功能的接口。
+    [28 Dec 2011 H.Matsufuru]
+    mult_GMproj2 已推广到 Wilson_General。
+                                      [21 Mar 2015 Y.Namekawa]
+*/
 class Field_F : public Field {
-  private:
+private:
     int m_Nc;  // 色分量数
     int m_Nc2; // 双色元素数（2*Nc）
     int m_Nd;  // 旋量分量数
@@ -37,7 +37,7 @@ class Field_F : public Field {
         return Field::myindex(c2 + m_Nc2 * s, site, ex);
     }
 
-  public:
+public:
     explicit Field_F(const int Nvol = CommonParameters::Nvol(), const int Nex = 1)
         : Field(2 * CommonParameters::Nc() * CommonParameters::Nd(), Nvol, Nex,
                 Element_type::COMPLEX),
@@ -121,7 +121,7 @@ class Field_F : public Field {
         }
     }
 
-  private:
+private:
     //! 检查性能实现所依赖的若干假设。
     void check();
 };

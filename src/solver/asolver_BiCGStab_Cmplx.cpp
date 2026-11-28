@@ -1,10 +1,10 @@
 /*!
 
-        @file    asolver_BiCGStab_Cmplx.cpp
+    @file    asolver_BiCGStab_Cmplx.cpp
 
-        @brief   复数 BiCGStab 求解器（QXS 版本）
+    @brief   复数 BiCGStab 求解器（QXS 版本）
 
-        @author  KANAMORI Issaku (kanamori)
+    @author  KANAMORI Issaku (kanamori)
 */
 
 #include "solver/asolver_BiCGStab_Cmplx.h"
@@ -16,9 +16,9 @@
 
 // 模板函数
 /*!
-        @file    solver_BiCGStab_Cmplx-tmpl.h
-        @brief   复数 BiCGStab 求解器的模板实现
-        @author  Issaku Kanamori (kanamori)
+    @file    solver_BiCGStab_Cmplx-tmpl.h
+    @brief   复数 BiCGStab 求解器的模板实现
+    @author  Issaku Kanamori (kanamori)
 */
 
 #include <cstdlib>

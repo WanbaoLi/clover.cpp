@@ -1,7 +1,7 @@
 /*!
-      @file    bridgeQXS_Clover_coarse_float.cpp
-      @brief   粗格点 Clover 内核的单精度 QXS 实例
-      @author  Issaku Kanamori (kanamori)
+    @file    bridgeQXS_Clover_coarse_float.cpp
+    @brief   粗格点 Clover 内核的单精度 QXS 实例
+    @author  Issaku Kanamori (kanamori)
 */
 
 #include "define_vlen.h"

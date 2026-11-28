@@ -1,7 +1,7 @@
 /*!
-      @file    index_block_lex.h
-      @brief   块化词典序格点索引（QXS 版）。
-      @author  Hideo Matsufuru (matufuru)
+    @file    index_block_lex.h
+    @brief   块化词典序格点索引（QXS 版）。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_AINDEX_BLOCK_LEX_INCLUDED
@@ -19,11 +19,11 @@
 //! 块化格点索引。
 
 /*!
-  该类为替代代码集（QXS 版）定义块化词典序格点索引。
-  [10 Mar 2021 H.Matsufuru]
-                                       */
+    该类为替代代码集（QXS 版）定义块化词典序格点索引。
+    [10 Mar 2021 H.Matsufuru]
+*/
 template <typename REALTYPE> class AIndex_block_lex<REALTYPE, QXS> {
-  private:
+private:
     int m_coarse_lattice[4];
     int m_fine_lattice[4];
     int m_block_size[4];
@@ -32,7 +32,7 @@ template <typename REALTYPE> class AIndex_block_lex<REALTYPE, QXS> {
     size_t m_fine_nvol;
     int m_block_nvol;
 
-  public:
+public:
     AIndex_block_lex() { /* 不做任何事 */ }
 
     AIndex_block_lex(const std::vector<int> &coarse_lattice) {
@@ -48,7 +48,7 @@ template <typename REALTYPE> class AIndex_block_lex<REALTYPE, QXS> {
         init(coarse_lattice, fine_lattice);
     }
 
-  public:
+public:
     int coarse_lattice_size(const int mu) const { return m_coarse_lattice[mu]; }
 
     int fine_lattice_size(const int mu) const { return m_fine_lattice[mu]; }

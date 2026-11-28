@@ -1,11 +1,11 @@
 /*!
 
-        @file    aligned_allocator_impl.h
+    @file    aligned_allocator_impl.h
 
-        @brief   指定对齐要求的分配器实现
+    @brief   指定对齐要求的分配器实现
 
-        @author  KANAMORI Issaku (kanamori)
- */
+    @author  KANAMORI Issaku (kanamori)
+*/
 
 #ifndef __ALINGED_ALLOCATOR_IMPL_H__
 #define __ALINGED_ALLOCATOR_IMPL_H__
@@ -14,15 +14,15 @@
 #include <cstddef>
 
 /*
- 参考
-  Programing Language C++ 4th eidtion
-  Bjarne Stroustrup
-  sec. 34.4
+    参考
+     Programing Language C++ 4th eidtion
+     Bjarne Stroustrup
+     sec. 34.4
 
- 另见
-  stdc++ 库中的 allocator.h
+    另见
+     stdc++ 库中的 allocator.h
 
- */
+*/
 template <typename _Tp, int AlignmentSize> struct aligned_allocator_impl {
     typedef size_t size_type;
     typedef ptrdiff_t difference_type;

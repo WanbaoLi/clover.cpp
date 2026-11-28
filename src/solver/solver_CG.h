@@ -1,9 +1,9 @@
 /*!
-        @file    solver_CG.h
+    @file    solver_CG.h
 
-        @brief   共轭梯度求解器
+    @brief   共轭梯度求解器
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #ifndef SOLVER_CG_INCLUDED
@@ -27,16 +27,16 @@ using Bridge::vout;
     增加 restart。                 [22 Feb 2016 Y.Namekawa]
     增加 flop_count。              [ 8 Aug 2016 Y.Namekawa]
     增加 use_init_guess。          [ 7 Jul 2017 Y.Namekawa]
- */
+*/
 
 class Solver_CG : public Solver {
-  public:
+public:
     static const std::string class_name;
 
-  protected:
+protected:
     Bridge::VerboseLevel m_vl;
 
-  private:
+private:
     Fopr *m_fopr;
 
     int m_Niter;
@@ -50,7 +50,7 @@ class Solver_CG : public Solver {
     int m_Nrestart_count;
     int m_Nconv_count;
 
-  public:
+public:
     Solver_CG(Fopr *fopr) : m_vl(CommonParameters::Vlevel()), m_fopr(fopr) {
         m_use_init_guess = false;
         m_Nrestart_count = 0;
@@ -83,21 +83,21 @@ class Solver_CG : public Solver {
 
     double flop_count();
 
-  private:
+private:
     void reset_field(const Field &);
 
     void solve_init(const Field &, double &);
     void solve_step(double &);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static Solver *create_object(Fopr *fopr) { return new Solver_CG(fopr); }
 
     static Solver *create_object_with_params(Fopr *fopr, const Parameters &params) {
         return new Solver_CG(fopr, params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init = true;
         init &= Solver::Factory::Register("CG", create_object);

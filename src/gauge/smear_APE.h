@@ -1,7 +1,7 @@
 /*!
-        @file    smear_APE.h
-        @brief   APE 型链接变量涂抹的声明。
-        @author  Hideo Matsufuru (matufuru)
+    @file    smear_APE.h
+    @brief   APE 型链接变量涂抹的声明。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef SMEAR_APE_INCLUDED
@@ -27,13 +27,13 @@ using Bridge::vout;
     [21 Mar 2015 Y.Namekawa]
     应用多线程。
     [07 Jan 2026 H.Matsufuru]
-                                    */
+*/
 
 class Smear_APE : public Smear {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     int m_Ndim;                //!< 时空维度
     int m_Nvol;                //!< 时空体积
     std::vector<double> m_rho; //!< 涂抹参数
@@ -47,7 +47,7 @@ class Smear_APE : public Smear {
     Field_G *m_ut1;
     Field_G *m_ut2;
 
-  public:
+public:
     DEPRECATED
     Smear_APE(Projection *proj) : m_proj(proj) { init(); }
 
@@ -72,7 +72,7 @@ class Smear_APE : public Smear {
     //! 对给定规范场做涂抹。
     void smear(Field_G &Usmear, const Field_G &U);
 
-  private:
+private:
     //! 用参数初始化。
     void init(const Parameters &params);
 
@@ -85,14 +85,14 @@ class Smear_APE : public Smear {
     int index(const int mu, const int nu) { return mu + m_Ndim * nu; }
 
 #ifdef USE_FACTORY
-  private:
+private:
     static Smear *create_object(Projection *proj) { return new Smear_APE(proj); }
 
     static Smear *create_object_with_params(Projection *proj, const Parameters &params) {
         return new Smear_APE(proj, params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init = true;
         init &= Smear::Factory::Register("APE", create_object);

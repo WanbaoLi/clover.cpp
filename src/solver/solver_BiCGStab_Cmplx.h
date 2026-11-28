@@ -1,9 +1,9 @@
 /*!
-        @file    solver_BiCGStab_Cmplx.h
+    @file    solver_BiCGStab_Cmplx.h
 
-        @brief   复数 BiCGStab 求解器
+    @brief   复数 BiCGStab 求解器
 
-        @author  Yusuke Namekawa (namekawa)
+    @author  Yusuke Namekawa (namekawa)
 */
 
 #ifndef SOLVER_BICGSTAB_CMPLX_INCLUDED
@@ -32,13 +32,13 @@ using Bridge::vout;
     参见 G.L.G.Sleijpen 与 H.A.van der Vorst，
     Numerical Algorithms 10(1995)203-22。
                                    [26 Apr 2018 Y.Namekawa]
- */
+*/
 
 class Solver_BiCGStab_Cmplx : public Solver {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     Bridge::VerboseLevel m_vl;
 
     Fopr *m_fopr;
@@ -56,7 +56,7 @@ class Solver_BiCGStab_Cmplx : public Solver {
     int m_Nrestart_count;
     int m_Nconv_count;
 
-  public:
+public:
     Solver_BiCGStab_Cmplx(Fopr *fopr) : m_vl(CommonParameters::Vlevel()), m_fopr(fopr) {
         m_use_init_guess = false;
         //- BiCGStab 中 m_Omega_tolerance 的默认值为 0.7
@@ -101,21 +101,21 @@ class Solver_BiCGStab_Cmplx : public Solver {
 
     double flop_count();
 
-  private:
+private:
     void reset_field(const Field &, bool);
 
     void solve_init(const Field &, const Field &, double &);
     void solve_step(Field &, double &);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static Solver *create_object(Fopr *fopr) { return new Solver_BiCGStab_Cmplx(fopr); }
 
     static Solver *create_object_with_params(Fopr *fopr, const Parameters &params) {
         return new Solver_BiCGStab_Cmplx(fopr, params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init = true;
         init &= Solver::Factory::Register("BiCGStab_Cmplx", create_object);

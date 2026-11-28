@@ -1,10 +1,10 @@
 /*!
-        @file    mat_SU_N.h
+    @file    mat_SU_N.h
 
-        @brief   SU(N) 矩阵类
+    @brief   SU(N) 矩阵类
 
-        @author  Hideo Matsufuru (matsufuru)
- */
+    @author  Hideo Matsufuru (matsufuru)
+*/
 
 #ifndef MAT_SU_N_INCLUDED
 #define MAT_SU_N_INCLUDED
@@ -21,21 +21,21 @@ class RandomNumbers;
 
 namespace SU_N {
 /*!
-  SU(N) 矩阵运算。
-  重酉化（reunitarization）已推广到任意 Nc。
-  随机矩阵设定尚不支持 SU(2)，有待实现。
-                                       [07 May 2014 H.Matsufuru]
-  增加复数参数与返回值                 [08 Aug 2020 Y.Namekawa]
- */
+    SU(N) 矩阵运算。
+    重酉化（reunitarization）已推广到任意 Nc。
+    随机矩阵设定尚不支持 SU(2)，有待实现。
+                                         [07 May 2014 H.Matsufuru]
+    增加复数参数与返回值                 [08 Aug 2020 Y.Namekawa]
+*/
 class Mat_SU_N {
-  private:
+private:
     int m_Nc;
     std::valarray<double> va;
     Mat_SU_N &(Mat_SU_N::*m_reunit)(); //! 指向重酉化函数的指针。
     Mat_SU_N &(SU_N::Mat_SU_N::*m_set_random)(RandomNumbers *);
     //!< 指向随机矩阵设定函数的指针。
 
-  public:
+public:
     explicit Mat_SU_N(int Nc, double r = 0.0) : m_Nc(Nc) {
         va.resize(2 * m_Nc * m_Nc, r);
 
@@ -448,14 +448,14 @@ inline Mat_SU_N &Mat_SU_N::operator*=(const double &rhs) {
 }
 
 /*
-inline Mat_SU_N& Mat_SU_N::operator*=(const std::complex<double>& rhs){
-  std::valarray<double> tmp = va;
-  for(int c = 0; c < va.size()/2; ++c){
-    va[2*c  ] = (tmp[2*c]*real(rhs) -tmp[2*c+1]*imag(rhs));
-    va[2*c+1] = (tmp[2*c]*imag(rhs) +tmp[2*c+1]*real(rhs));
-  }
-  return *this;
-}
+    inline Mat_SU_N& Mat_SU_N::operator*=(const std::complex<double>& rhs){
+      std::valarray<double> tmp = va;
+      for(int c = 0; c < va.size()/2; ++c){
+        va[2*c  ] = (tmp[2*c]*real(rhs) -tmp[2*c+1]*imag(rhs));
+        va[2*c+1] = (tmp[2*c]*imag(rhs) +tmp[2*c+1]*real(rhs));
+      }
+      return *this;
+    }
 */
 inline Mat_SU_N &Mat_SU_N::operator/=(const double &rhs) {
     va /= rhs;

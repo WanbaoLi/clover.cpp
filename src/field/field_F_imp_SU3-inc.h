@@ -1,9 +1,9 @@
 /*!
-        @file    field_F_imp_SU3-inc.h
+    @file    field_F_imp_SU3-inc.h
 
-        @brief   Field_F 的 SU(3)、Nd=4 专用实现片段。
+    @brief   Field_F 的 SU(3)、Nd=4 专用实现片段。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 // 本实现仅适用于 SU(3) 群且 Nd=4 的情形。

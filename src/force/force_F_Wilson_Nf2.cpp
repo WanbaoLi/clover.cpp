@@ -1,7 +1,7 @@
 /*!
-        @file    force_F_Wilson_Nf2.cpp
-        @brief   Nf=2 Wilson 费米子力的实现。
-        @author  Hideo Matsufuru (matufuru)
+    @file    force_F_Wilson_Nf2.cpp
+    @brief   Nf=2 Wilson 费米子力的实现。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "force/force_F_Wilson_Nf2.h"

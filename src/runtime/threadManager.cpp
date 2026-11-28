@@ -1,9 +1,9 @@
 /*!
-        @file    threadManager.cpp
+    @file    threadManager.cpp
 
-        @brief   实现基于 OpenMP 的线程管理器。
+    @brief   实现基于 OpenMP 的线程管理器。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "runtime/threadManager.h"

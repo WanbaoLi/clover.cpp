@@ -1,10 +1,10 @@
 /*!
-        @file    bridge_init_factory.cpp
+    @file    bridge_init_factory.cpp
 
-        @brief   各模块工厂的注册与报告
+    @brief   各模块工厂的注册与报告
 
-        @author  Tatsumi Aoyama  (aoym)
- */
+    @author  Tatsumi Aoyama  (aoym)
+*/
 
 #include "runtime/bridge_init_factory.h"
 

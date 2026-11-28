@@ -1,10 +1,10 @@
 /*!
-        @file    director.h
+    @file    director.h
 
-        @brief   HMC 中常用数据对象的管理者
+    @brief   HMC 中常用数据对象的管理者
 
-        @author  Hideo Matsufuru (matsufuru)
- */
+    @author  Hideo Matsufuru (matsufuru)
+*/
 
 #ifndef DIRECTOR_INCLUDED
 #define DIRECTOR_INCLUDED
@@ -25,19 +25,19 @@
     例如涂抹后的规范场组态与特征向量。
     该机制主要用于 HMC，也适用于定义涂抹费米子算子等场合。
                                     [28 Dec 2011 H.Matsufuru]
- */
+*/
 
 class Director {
-  public:
+public:
     Director() {}
     virtual ~Director() {}
 
-  private:
+private:
     // 禁止拷贝
     Director(const Director &);
     Director &operator=(const Director &);
 
-  public:
+public:
     // 链接变量更新时调用。
     virtual void notify_linkv() = 0;
 

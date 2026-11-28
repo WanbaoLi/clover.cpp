@@ -1,9 +1,9 @@
 /*!
-        @file    action.h
+    @file    action.h
 
-        @brief   HMC 作用量类族的基类。
+    @brief   HMC 作用量类族的基类。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #ifndef ACTION_INCLUDED
@@ -21,24 +21,24 @@
 //! HMC 作用量类族的基类。
 
 /*!
-   该类定义 Action 型类的接口。
-                                   [28 Dec 2011 H.Matsufuru]
-   引入工厂。
- [21 Mar 2015 Y.Namekawa]
- */
+      该类定义 Action 型类的接口。
+                                      [28 Dec 2011 H.Matsufuru]
+      引入工厂。
+    [21 Mar 2015 Y.Namekawa]
+*/
 
 class Action {
-  public:
+public:
     Action() {}
 
     virtual ~Action() {}
 
-  private:
+private:
     // 不可复制
     Action(const Action &);
     Action &operator=(const Action &);
 
-  public:
+public:
     virtual void set_parameters(const Parameters &param) = 0;
 
     virtual void get_parameters(Parameters &param) const = 0;
@@ -62,7 +62,7 @@ class Action {
     }
 
 #ifdef USE_FACTORY
-  public:
+public:
     typedef Action *(*ProductCreator)();
     typedef Action *(*ProductCreator_params)(const Parameters &);
 

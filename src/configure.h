@@ -1,10 +1,10 @@
 /*!
-        @file    configure.h
+    @file    configure.h
 
-        @brief   编译配置选项与平台相关宏
+    @brief   编译配置选项与平台相关宏
 
-        @author  Tatsumi Aoyama  (aoym)
- */
+    @author  Tatsumi Aoyama  (aoym)
+*/
 
 #ifndef CONFIGURE_INCLUDED
 #define CONFIGURE_INCLUDED

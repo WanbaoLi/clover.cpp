@@ -101,7 +101,7 @@ struct OddSchur {
         bilinear(out, le, 0, right, 1, -w);
     }
 
-  private:
+private:
     void apply_team(Field_F &out, const Field_F &in, bool dagger) {
         auto &a = scratch_a;
         auto &b = scratch_b;

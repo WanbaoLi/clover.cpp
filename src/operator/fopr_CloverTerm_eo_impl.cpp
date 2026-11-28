@@ -1,9 +1,9 @@
 /*!
-        @file    fopr_CloverTerm_eo_impl.cpp
+    @file    fopr_CloverTerm_eo_impl.cpp
 
-        @brief  奇偶预条件 Clover 项的具体实现。
+    @brief  奇偶预条件 Clover 项的具体实现。
 
-        @author  UEDA, Satoru (maintained by H.Matsufuru)
+    @author  UEDA, Satoru (maintained by H.Matsufuru)
 */
 
 #include "operator/fopr_CloverTerm_eo.h"

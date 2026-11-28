@@ -1,7 +1,7 @@
 /*!
-      @file    mult_Clover_coarse_parts_qxs-inc.h
-      @brief   粗格点 Clover 乘法的 QXS 分块实现片段
-      @author  Issaku Kanamori (kanamori)
+    @file    mult_Clover_coarse_parts_qxs-inc.h
+    @brief   粗格点 Clover 乘法的 QXS 分块实现片段
+    @author  Issaku Kanamori (kanamori)
 */
 
 #ifndef MULT_CLOVER_COARSE_PARTS_QXS_H

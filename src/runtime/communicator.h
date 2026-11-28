@@ -1,9 +1,9 @@
 /*!
-        @file    communicator.h
+    @file    communicator.h
 
-        @brief   声明封装 MPI 的通信库。
+    @brief   声明封装 MPI 的通信库。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #ifndef COMMUNICATOR_INCLUDED
@@ -25,73 +25,72 @@ class Channel;
 //! 封装 MPI 的通信库。
 
 /**
-  本类提供封装 MPI（Message Passing Interface）的通信库，
-  前提是绑定了实现文件 communicator_mpi.cpp。
-  在没有 MPI 库的单处理器环境中，应改为绑定
-  communicator_single.cpp。
-  [2011 年 12 月 28 日 H.Matsufuru]
+    本类提供封装 MPI（Message Passing Interface）的通信库，
+    前提是绑定了实现文件 communicator_mpi.cpp。
+    在没有 MPI 库的单处理器环境中，应改为绑定
+    communicator_single.cpp。
+    [2011 年 12 月 28 日 H.Matsufuru]
 
-  本类定义节点间通信例程的接口。
-  所有方法都是静态的，即类方法（类似全局函数）。
-  具体定义隐藏在各实现类中。
+    本类定义节点间通信例程的接口。
+    所有方法都是静态的，即类方法（类似全局函数）。
+    具体定义隐藏在各实现类中。
 
-  增加复数参数                [2020 年 8 月 8 日 Y.Namekawa]
+    增加复数参数                [2020 年 8 月 8 日 Y.Namekawa]
 */
 
 // 前向声明
 // class Channel;
 
 class Communicator {
-  public:
+public:
     //! 初始化通信子
 
     /**
-       初始化通信子。
-       @param pargc 指向 main 函数传入的 argc。
-       @param pargv 指向 main 函数传入的 argv。
+        初始化通信子。
+        @param pargc 指向 main 函数传入的 argc。
+        @param pargv 指向 main 函数传入的 argv。
 
-       它们会进一步传给通信库，作为机器相关配置的提示。
+        它们会进一步传给通信库，作为机器相关配置的提示。
     */
     static int init(int *pargc, char ***pargv);
 
     //! 结束通信子
 
     /**
-       结束通信子。
-       终止通信环境。
+        结束通信子。
+        终止通信环境。
     */
     static int finalize();
 
     //! 中止通信子
 
     /**
-       在某些错误情形下立即中止通信子。
+        在某些错误情形下立即中止通信子。
     */
     static void abort();
 
     //! 设置通信子
 
     /**
-       设置通信子环境，例如逻辑布局。
-       在取得参数之后调用。
-       @param ninstance 指定平凡并行的重数。
-       （目前期望为 1）。
-     */
+        设置通信子环境，例如逻辑布局。
+        在取得参数之后调用。
+        @param ninstance 指定平凡并行的重数。
+        （目前期望为 1）。
+    */
     static int setup(int ninstance = 1);
 
     /**
-       在给定格点尺寸和（提示的）网格尺寸的情况下设置通信子环境。
-       @param grid_size 可能不完整，此时会由进程总数和格点尺寸
-       确定并覆盖。
-     */
+        在给定格点尺寸和（提示的）网格尺寸的情况下设置通信子环境。
+        @param grid_size 可能不完整，此时会由进程总数和格点尺寸
+        确定并覆盖。
+    */
 
     static int setup(const std::vector<int> &lattice_size, std::vector<int> &grid_size,
                      int ninstance = 1);
 
     // rank 进程信息
-    static bool is_primary(); //!< 检查当前节点在小通信子中是否为主节点。
-    static bool
-    is_primary_master(); //!< 检查当前节点在全局通信子中是否为主节点。
+    static bool is_primary();        //!< 检查当前节点在小通信子中是否为主节点。
+    static bool is_primary_master(); //!< 检查当前节点在全局通信子中是否为主节点。
 
     static int self(); //!< 小世界内的 rank 进程。
 
@@ -161,48 +160,38 @@ class Communicator {
                          int tag); //!< 把 int 数组从 rank p_from 发送到 p_to。
                                    //!< 通信由 tag 标签区分。
 
-    static int
-    reduce_sum(int count, dcomplex *recv_buf, dcomplex *send_buf,
-               int pattern = 0); //!< 在通信子上对 dcomplex 数组做全局求和。
-                                 //!< pattern 指定要归约的维度。
-    static int
-    reduce_sum(int count, double *recv_buf, double *send_buf,
-               int pattern = 0); //!< 在通信子上对 double 数组做全局求和。
-                                 //!< pattern 指定要归约的维度。
-    static int
-    reduce_sum(int count, float *recv_buf, float *send_buf,
-               int pattern = 0); //!< 在通信子上对 float 数组做全局求和。
-                                 //!< pattern 指定要归约的维度。
-    static int
-    reduce_sum(int count, int *recv_buf, int *send_buf,
-               int pattern = 0); //!< 在通信子上对 int 数组做全局求和。
-                                 //!< pattern 指定要归约的维度。
+    static int reduce_sum(int count, dcomplex *recv_buf, dcomplex *send_buf,
+                          int pattern = 0); //!< 在通信子上对 dcomplex 数组做全局求和。
+                                            //!< pattern 指定要归约的维度。
+    static int reduce_sum(int count, double *recv_buf, double *send_buf,
+                          int pattern = 0); //!< 在通信子上对 double 数组做全局求和。
+                                            //!< pattern 指定要归约的维度。
+    static int reduce_sum(int count, float *recv_buf, float *send_buf,
+                          int pattern = 0); //!< 在通信子上对 float 数组做全局求和。
+                                            //!< pattern 指定要归约的维度。
+    static int reduce_sum(int count, int *recv_buf, int *send_buf,
+                          int pattern = 0); //!< 在通信子上对 int 数组做全局求和。
+                                            //!< pattern 指定要归约的维度。
 
-    static int
-    reduce_max(int count, double *recv_buf, double *send_buf,
-               int pattern = 0); //!< 在通信子上对 double 数组求全局最大值。
-                                 //!< pattern 指定要归约的维度。
-    static int
-    reduce_max(int count, float *recv_buf, float *send_buf,
-               int pattern = 0); //!< 在通信子上对 float 数组求全局最大值。
-                                 //!< pattern 指定要归约的维度。
-    static int
-    reduce_max(int count, int *recv_buf, int *send_buf,
-               int pattern = 0); //!< 在通信子上对 int 数组求全局最大值。
-                                 //!< pattern 指定要归约的维度。
+    static int reduce_max(int count, double *recv_buf, double *send_buf,
+                          int pattern = 0); //!< 在通信子上对 double 数组求全局最大值。
+                                            //!< pattern 指定要归约的维度。
+    static int reduce_max(int count, float *recv_buf, float *send_buf,
+                          int pattern = 0); //!< 在通信子上对 float 数组求全局最大值。
+                                            //!< pattern 指定要归约的维度。
+    static int reduce_max(int count, int *recv_buf, int *send_buf,
+                          int pattern = 0); //!< 在通信子上对 int 数组求全局最大值。
+                                            //!< pattern 指定要归约的维度。
 
-    static int
-    reduce_min(int count, double *recv_buf, double *send_buf,
-               int pattern = 0); //!< 在通信子上对 double 数组求全局最小值。
-                                 //!< pattern 指定要归约的维度。
-    static int
-    reduce_min(int count, float *recv_buf, float *send_buf,
-               int pattern = 0); //!< 在通信子上对 float 数组求全局最小值。
-                                 //!< pattern 指定要归约的维度。
-    static int
-    reduce_min(int count, int *recv_buf, int *send_buf,
-               int pattern = 0); //!< 在通信子上对 int 数组求全局最小值。
-                                 //!< pattern 指定要归约的维度。
+    static int reduce_min(int count, double *recv_buf, double *send_buf,
+                          int pattern = 0); //!< 在通信子上对 double 数组求全局最小值。
+                                            //!< pattern 指定要归约的维度。
+    static int reduce_min(int count, float *recv_buf, float *send_buf,
+                          int pattern = 0); //!< 在通信子上对 float 数组求全局最小值。
+                                            //!< pattern 指定要归约的维度。
+    static int reduce_min(int count, int *recv_buf, int *send_buf,
+                          int pattern = 0); //!< 在通信子上对 int 数组求全局最小值。
+                                            //!< pattern 指定要归约的维度。
 
     static dcomplex reduce_sum(dcomplex); //!< reduce_sum() 的替代接口。返回
                                           //!< 整个通信子上 dcomplex 的全局和。
@@ -240,10 +229,10 @@ class Communicator {
     //! 基类
 
     /**
-       本类定义数据交换的基类，数据交换由大小为 size 的普通字节流指定。
-     */
+        本类定义数据交换的基类，数据交换由大小为 size 的普通字节流指定。
+    */
     class Base {
-      public:
+    public:
         static int broadcast(size_t size, void *data, int sender);
         static int exchange(size_t size, void *recv_buf, void *send_buf, int idir, int ipm,
                             int tag);
@@ -252,12 +241,12 @@ class Communicator {
                              int recv_from, int tag);
     };
 
-  private:
+private:
     //! 完全不允许实例化
 
     /**
-       通信子类不打算被实例化。
-       构造函数、拷贝构造函数、赋值运算符和析构函数均定义为私有。
+        通信子类不打算被实例化。
+        构造函数、拷贝构造函数、赋值运算符和析构函数均定义为私有。
     */
     Communicator() {}
     Communicator(const Communicator &) {}

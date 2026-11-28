@@ -1,8 +1,8 @@
 /*!
-        @file    asolver_SAP_MINRES.cpp
-        @brief   SAP 求解器内的 MINRES 求解器（QXS 版本）
-        @author  KANAMORI Issaku (kanamori)
- */
+    @file    asolver_SAP_MINRES.cpp
+    @brief   SAP 求解器内的 MINRES 求解器（QXS 版本）
+    @author  KANAMORI Issaku (kanamori)
+*/
 
 #include "solver/asolver_SAP_MINRES.h"
 #include "runtime/threadManager.h"

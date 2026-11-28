@@ -1,9 +1,9 @@
 /*!
-        @file    fopr.cpp
+    @file    fopr.cpp
 
-        @brief  费米子算符子类的工厂注册与模板显式实例化。
+    @brief  费米子算符子类的工厂注册与模板显式实例化。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "operator/fopr.h"

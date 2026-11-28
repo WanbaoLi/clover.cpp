@@ -1,8 +1,8 @@
 /*!
-        @file    complexTraits.h
-        @brief   复数类型特性（traits）定义
-        @author  Hideo Matsufuru (matufuru)
- */
+    @file    complexTraits.h
+    @brief   复数类型特性（traits）定义
+    @author  Hideo Matsufuru (matufuru)
+*/
 
 #ifndef COMPLEX_TRAITS_INCLUDED
 #define COMPLEX_TRAITS_INCLUDED
@@ -12,12 +12,12 @@
 template <typename REALTYPE> class ComplexTraits;
 
 template <> class ComplexTraits<double> {
-  public:
+public:
     typedef dcomplex complex_t;
 };
 
 template <> class ComplexTraits<float> {
-  public:
+public:
     typedef fcomplex complex_t;
 };
 

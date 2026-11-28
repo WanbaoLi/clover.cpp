@@ -1,12 +1,12 @@
 
 /*!
 
-        @file    aprecond_MG.cpp
+    @file    aprecond_MG.cpp
 
-        @brief   基于 AField 的多重网格预条件器（QXS 版本）
+    @brief   基于 AField 的多重网格预条件器（QXS 版本）
 
-        @author  KANAMORI Issaku (kanamori)
- */
+    @author  KANAMORI Issaku (kanamori)
+*/
 
 #include "field/afield.h"
 #include "field/afield-inc.h"
@@ -14,10 +14,10 @@
 #include "operator/afopr_Clover_coarse.h"
 
 /*!
-      @file    apreccond_MG-tmpl.h
-      @brief   基于 AField 的多重网格预条件器（模板版本）
-      @author  KANAMORI Issaku (kanamori)
- */
+    @file    apreccond_MG-tmpl.h
+    @brief   基于 AField 的多重网格预条件器（模板版本）
+    @author  KANAMORI Issaku (kanamori)
+*/
 
 #include <cassert>
 #include "solver/aprecond_MG.h"
@@ -398,15 +398,15 @@ void APrecond_MG<FineField, WorkingField>::report_timer() {
                           static_cast<double>(CommonParameters::Lvol());
 
     vout.detailed("  Flops: smoother (float)       : %14.6e GFlop/s\n",
-                 flop_count_smoother() / m_time_smoother * 1.0e-9);
+                  flop_count_smoother() / m_time_smoother * 1.0e-9);
     vout.detailed("  Flops: coarse solver (float)  : %14.6e GFlop/s\n",
-                 flop_count_coarse() / m_time_coarse_solver * 1.0e-9);
+                  flop_count_coarse() / m_time_coarse_solver * 1.0e-9);
     vout.detailed("  Flops: float total            : %14.6e GFlop/s\n",
-                 m_accum_flop_float / m_time_mult_single_total * 1.0e-9);
+                  m_accum_flop_float / m_time_mult_single_total * 1.0e-9);
     vout.detailed("  Flops: restrict (float)       : %14.6e GFlop/s\n",
-                 flop_restrict / m_time_restriction * 1.0e-9);
+                  flop_restrict / m_time_restriction * 1.0e-9);
     vout.detailed("  Flops: prolong (float)        : %14.6e GFlop/s\n",
-                 flop_prolong / m_time_prolongation * 1.0e-9);
+                  flop_prolong / m_time_prolongation * 1.0e-9);
 }
 
 // 显式实例化

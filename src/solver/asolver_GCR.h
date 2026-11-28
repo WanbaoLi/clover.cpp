@@ -17,7 +17,7 @@ template <class Field> class ASolver_GCR : public ASolver<Field> {
     using Complex = typename Field::complex_t;
     using Preconditioner = APrecond_MG<Field, AField<float, Field::IMPL>>;
 
-  public:
+public:
     ASolver_GCR(AFopr<Field> *op, Preconditioner *preconditioner)
         : m_op(op), m_preconditioner(preconditioner) {}
 
@@ -124,7 +124,7 @@ template <class Field> class ASolver_GCR : public ASolver<Field> {
 #pragma omp barrier
     }
 
-  private:
+private:
     double refresh(const Field &x, const Field &b, int &applications, double &vector_cost) {
         m_op->mult(m_residual, x);
         ++applications;

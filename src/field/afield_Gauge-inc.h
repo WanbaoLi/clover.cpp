@@ -1,7 +1,7 @@
 /*!
-        @file    afield_Gauge-inc.h
-        @brief   QXS_Gauge 命名空间中规范场 AField 的运算实现片段。
-        @author  Hideo Matsufuru (matufuru)
+    @file    afield_Gauge-inc.h
+    @brief   QXS_Gauge 命名空间中规范场 AField 的运算实现片段。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_AFIELD_GAUGE_INC_INCLUDED
@@ -485,8 +485,7 @@ void mult_Gdn(AField<REALTYPE, QXS> &u, const int exu, const AField<REALTYPE, QX
 #pragma omp barrier
 }
 
-template <typename REALTYPE>
-void at_G(AField<REALTYPE, QXS> &u, const int ex) { // 反厄米无迹
+template <typename REALTYPE> void at_G(AField<REALTYPE, QXS> &u, const int ex) { // 反厄米无迹
 
 #pragma omp barrier
 

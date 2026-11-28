@@ -1,7 +1,7 @@
 /*!
-        @file    afield-inc.h
-        @brief   AField<QXS> 基本运算（copy、axpy、dot）的实现片段。
-        @author  Hideo Matsufuru (matufuru)
+    @file    afield-inc.h
+    @brief   AField<QXS> 基本运算（copy、axpy、dot）的实现片段。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_AFIELD_INC_INCLUDED

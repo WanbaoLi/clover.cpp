@@ -1,9 +1,9 @@
 /*!
-        @file    fopr_CloverTerm_eo.h
+    @file    fopr_CloverTerm_eo.h
 
-        @brief  奇偶预条件 Clover 项类 Fopr_CloverTerm_eo 的声明。
+    @brief  奇偶预条件 Clover 项类 Fopr_CloverTerm_eo 的声明。
 
-        @author  UEDA, Satoru (maintained by H.Matsufuru)
+    @author  UEDA, Satoru (maintained by H.Matsufuru)
 */
 
 #ifndef FOPR_CLOVERTERM_EO_IMPL_IMP_INCLUDED
@@ -50,16 +50,16 @@ class Fopr_Clover_eo;
                                         [22 Jan 2019 I.Kanamori]
     set_config 已应用多线程。
                                        [02 Dec 2021 H.Matsufuru]
- */
+*/
 
 namespace Imp {
 class Fopr_CloverTerm_eo : public Fopr {
     // 本类返回 D_ee = 1-f_ee 或 D_oo = 1-f_oo
 
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     // 输入参数
     double m_kappa;
     double m_cSW;
@@ -97,9 +97,9 @@ class Fopr_CloverTerm_eo : public Fopr {
     Field_G m_Ft{0, 0};                            //!< 工作向量
     Field_G m_Cup{0, 0}, m_Cdn{0, 0}, m_Umu{0, 0}; //!< 工作向量
     Field_G m_ut1{0, 0}, m_ut2{0, 0}, m_ut3{0, 0}; //!< 工作向量
-    // 设法减少 set_fieldstrength 中工作向量的数量！
+                                                   // 设法减少 set_fieldstrength 中工作向量的数量！
 
-  public:
+public:
     DEPRECATED
     Fopr_CloverTerm_eo(std::string repr) { init(repr); }
 
@@ -153,7 +153,7 @@ class Fopr_CloverTerm_eo : public Fopr {
     //! 返回浮点运算次数。
     double flop_count();
 
-  private:
+private:
     void init(const std::string repr);
 
     void init(const Parameters &params);

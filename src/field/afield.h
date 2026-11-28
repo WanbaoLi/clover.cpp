@@ -1,7 +1,7 @@
 /*!
-      @file    afield.h
-      @brief   AField 模板类：带偏移的数组容器及其基本运算。
-      @author  Hideo Matsufuru (matufuru)
+    @file    afield.h
+    @brief   AField 模板类：带偏移的数组容器及其基本运算。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_AFIELD_INCLUDED
@@ -29,7 +29,7 @@ using Bridge::vout;
 #include "aligned_allocator_impl.h"
 
 template <typename REALTYPE> class AField<REALTYPE, QXS> {
-  public:
+public:
     typedef REALTYPE real_t;
     typedef typename ComplexTraits<REALTYPE>::complex_t complex_t;
     typedef Element_type::type element_type; // 见 bridge_defs.h
@@ -39,7 +39,7 @@ template <typename REALTYPE> class AField<REALTYPE, QXS> {
         aligned_allocator_offset_impl<T, alignment_size<IMPL>(), alignment_size<IMPL>()>;
     static const std::string class_name;
 
-  protected:
+protected:
     int m_nin;
     int m_nvol;
     int m_nex;
@@ -57,7 +57,7 @@ template <typename REALTYPE> class AField<REALTYPE, QXS> {
     std::size_t m_size_quot;                                 //!< nsize/m_size_unit
     std::vector<real_t, aligned_allocator<real_t>> m_reduce; //!< 归约用数组
 
-  public:
+public:
     //! 无参构造函数
     AField() { init(0, 0, 0, Element_type::COMPLEX); }
 
@@ -82,13 +82,13 @@ template <typename REALTYPE> class AField<REALTYPE, QXS> {
     //! 析构函数
     ~AField() { tidyup(); }
 
-  private:
+private:
     // void init(const size_t nsize);
     void init(const int nin, const int nvol, const int nex, const element_type cmpl);
 
     void tidyup();
 
-  public:
+public:
     // 重置对象。
     void reset(const int nin, const int nvol, const int nex,
                const element_type cmpl = Element_type::COMPLEX) {
@@ -160,8 +160,8 @@ template <typename REALTYPE> class AField<REALTYPE, QXS> {
     //! 此项待废弃。
 
     /*
-    void copy(const int index,
-              const AField<real_t, QXS>& w, const int index_w, const int size);
+        void copy(const int index,
+                  const AField<real_t, QXS>& w, const int index_w, const int size);
     */
 
     void axpy(const real_t, const AField<real_t, QXS> &);

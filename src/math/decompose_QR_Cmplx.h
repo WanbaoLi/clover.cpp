@@ -1,10 +1,10 @@
 /*!
-        @file    decompose_QR_Cmplx.h
+    @file    decompose_QR_Cmplx.h
 
-        @brief   复数矩阵的 QR 分解（Householder 变换）
+    @brief   复数矩阵的 QR 分解（Householder 变换）
 
-        @author  Satoru Ueda  (sueda)
- */
+    @author  Satoru Ueda  (sueda)
+*/
 
 #ifndef DECOMPOSE_QR_CMPLX_INCLUDED
 #define DECOMPOSE_QR_CMPLX_INCLUDED
@@ -14,14 +14,14 @@
 #include <valarray>
 
 /*
-  基于 Householder 变换的 QR 分解类
-  Householder 变换的记号与 GSL 相同。
-  H = I - tau vv^\dag
-  H^\dag x = - |x| sign(Re(x_1)) e_1
- */
+    基于 Householder 变换的 QR 分解类
+    Householder 变换的记号与 GSL 相同。
+    H = I - tau vv^\dag
+    H^\dag x = - |x| sign(Re(x_1)) e_1
+*/
 
 class Decompose_QR_Cmplx {
-  public:
+public:
     Decompose_QR_Cmplx(const size_t &Nin)
         : N(Nin), N2(2 * N), size(N * N2), m_qr(size), m_tau(N2) {}
 
@@ -34,7 +34,7 @@ class Decompose_QR_Cmplx {
     void get_Qu(double *mat);
     void mult_Q(double *mat);
 
-  private:
+private:
     size_t N;
     size_t N2;
     size_t size;

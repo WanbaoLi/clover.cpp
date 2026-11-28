@@ -1,7 +1,7 @@
 /*!
-        @file    force_F_Smeared.h
-        @brief   涂抹费米子算符力的计算。
-        @author  Hideo Matsufuru (matufuru)
+    @file    force_F_Smeared.h
+    @brief   涂抹费米子算符力的计算。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FORCE_F_SMEARED_INCLUDED
@@ -29,10 +29,10 @@ using Bridge::vout;
 */
 
 class Force_F_Smeared : public Force {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     Bridge::VerboseLevel m_vl;
 
     Force *m_force;
@@ -42,7 +42,7 @@ class Force_F_Smeared : public Force {
     Field_G *m_force2;
     Field_G *m_force1;
 
-  public:
+public:
     Force_F_Smeared(Force *force, ForceSmear *force_smear, Director_Smear *director_smear)
         : m_force(force), m_force_smear(force_smear), m_director_smear(director_smear) {
         init();
@@ -68,7 +68,7 @@ class Force_F_Smeared : public Force {
 
     void force_udiv1(Field &force, const Field &zeta, const Field &eta);
 
-  private:
+private:
     void init(const Parameters &params);
 
     void init();

@@ -1,7 +1,7 @@
 /*!
-        @file    fopr_Wilson_impl_common-inc.h
-        @brief  Wilson 算符实现共用的内联函数定义。
-        @author  HIDeo Matsufuru (matufuru)
+    @file    fopr_Wilson_impl_common-inc.h
+    @brief  Wilson 算符实现共用的内联函数定义。
+    @author  HIDeo Matsufuru (matufuru)
 */
 
 #ifndef FOPR_WILSON_IMPL_COMMON_INC_INCLUDED

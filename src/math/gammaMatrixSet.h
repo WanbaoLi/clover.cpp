@@ -1,10 +1,10 @@
 /*!
-        @file    gammaMatrixSet.h
+    @file    gammaMatrixSet.h
 
-        @brief   Gamma 矩阵集合的基类
+    @brief   Gamma 矩阵集合的基类
 
-        @author  Hideo Matsufuru (matsufuru)
- */
+    @author  Hideo Matsufuru (matsufuru)
+*/
 
 #ifndef GAMMAMATRIXSET_INCLUDED
 #define GAMMAMATRIXSET_INCLUDED
@@ -21,21 +21,21 @@
 //! Gamma 矩阵集合：基类。
 
 /*!
-   本类定义一组 gamma 矩阵。
-   当前实现仅适用于 Ndim=4。
-   本类只枚举 gamma 矩阵可能的种类，
-   具体形式由子类实现虚函数 init_GM() 给出。
-                                        [4 Feb 2012 H.Matsufuru]
- */
+    本类定义一组 gamma 矩阵。
+    当前实现仅适用于 Ndim=4。
+    本类只枚举 gamma 矩阵可能的种类，
+    具体形式由子类实现虚函数 init_GM() 给出。
+                                         [4 Feb 2012 H.Matsufuru]
+*/
 
 class GammaMatrixSet {
-  protected:
+protected:
     int m_Nspecies;
     std::vector<GammaMatrix> m_gm;
 
     Bridge::VerboseLevel m_vl;
 
-  public:
+public:
     enum GMspecies {
         UNITY,
         GAMMA1,
@@ -70,12 +70,12 @@ class GammaMatrixSet {
 
     virtual ~GammaMatrixSet() {}
 
-  private:
+private:
     // 禁止拷贝
     GammaMatrixSet(const GammaMatrixSet &);
     GammaMatrixSet &operator=(const GammaMatrixSet &);
 
-  public:
+public:
     virtual void init_GM() = 0;
 
     GammaMatrix get_GM(GMspecies spec) {
@@ -86,7 +86,7 @@ class GammaMatrixSet {
     virtual void print() = 0;
 
 #ifdef USE_FACTORY
-  public:
+public:
     typedef GammaMatrixSet *(*ProductCreator)();
     typedef FactoryTemplate<GammaMatrixSet, ProductCreator> Factory;
 

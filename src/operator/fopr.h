@@ -1,9 +1,9 @@
 /*!
-        @file    fopr.h
+    @file    fopr.h
 
-        @brief  费米子算符基类 Fopr 的声明。
+    @brief  费米子算符基类 Fopr 的声明。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FOPR_INCLUDED

@@ -1,9 +1,9 @@
 /*!
-        @file    staple_eo.cpp
+    @file    staple_eo.cpp
 
-        @brief   奇偶规范场的 staple 构造实现。
+    @brief   奇偶规范场的 staple 构造实现。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "gauge/staple_eo.h"
@@ -149,20 +149,20 @@ double Staple_eo::plaq_s_impl(const Field_G &Ueo) {
     }
 
     /*
-    upper(m_staple, Ueo, 0, 1);
-    for (int site = 0; site < Nvol; site++) {
-      plaq += ReTr(Ueo.mat(site, 0) * m_staple.mat_dag(site));   // P_xy
-    }
+        upper(m_staple, Ueo, 0, 1);
+        for (int site = 0; site < Nvol; site++) {
+          plaq += ReTr(Ueo.mat(site, 0) * m_staple.mat_dag(site));   // P_xy
+        }
 
-    upper(m_staple, Ueo, 1, 2);
-    for (int site = 0; site < Nvol; site++) {
-      plaq += ReTr(Ueo.mat(site, 1) * m_staple.mat_dag(site));   // P_yz
-    }
+        upper(m_staple, Ueo, 1, 2);
+        for (int site = 0; site < Nvol; site++) {
+          plaq += ReTr(Ueo.mat(site, 1) * m_staple.mat_dag(site));   // P_yz
+        }
 
-    upper(m_staple, Ueo, 2, 0);
-    for (int site = 0; site < Nvol; site++) {
-      plaq += ReTr(Ueo.mat(site, 2) * m_staple.mat_dag(site));   // P_zx
-    }
+        upper(m_staple, Ueo, 2, 0);
+        for (int site = 0; site < Nvol; site++) {
+          plaq += ReTr(Ueo.mat(site, 2) * m_staple.mat_dag(site));   // P_zx
+        }
     */
 
     //  plaq = Communicator::reduce_sum(plaq);
@@ -198,16 +198,16 @@ double Staple_eo::plaq_t_impl(const Field_G &Ueo) {
     return plaq;
 
     /*
-    for (int nu = 0; nu < Ndim - 1; nu++) {
-      lower(m_staple, Ueo, 3, nu);
-      for (int site = 0; site < Nvol; site++) {
-        plaq += ReTr(Ueo.mat(site, 3) * m_staple.mat_dag(site));   // P_zx
-      }
-    }
+        for (int nu = 0; nu < Ndim - 1; nu++) {
+          lower(m_staple, Ueo, 3, nu);
+          for (int site = 0; site < Nvol; site++) {
+            plaq += ReTr(Ueo.mat(site, 3) * m_staple.mat_dag(site));   // P_zx
+          }
+        }
 
-    plaq = Communicator::reduce_sum(plaq);
+        plaq = Communicator::reduce_sum(plaq);
 
-    return plaq / Nvol / NPE / Nc / Ndim_spc;
+        return plaq / Nvol / NPE / Nc / Ndim_spc;
     */
 }
 

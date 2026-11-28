@@ -20,10 +20,10 @@ using Bridge::vout;
 #endif
 
 template <typename AFIELD> class ASolver {
-  protected:
+protected:
     Bridge::VerboseLevel m_vl;
 
-  public:
+public:
     typedef typename AFIELD::real_t real_t;
 
     enum InitialGuess { RHS, GIVEN, ZERO };
@@ -48,7 +48,7 @@ template <typename AFIELD> class ASolver {
     virtual double flop_count() { return 0.0; }
 
 #ifdef USE_FACTORY
-  public:
+public:
     typedef ASolver *(*ProductCreator)(AFopr<AFIELD> *);
     typedef FactoryTemplate<ASolver, ProductCreator> Factory_fopr;
 

@@ -1,10 +1,10 @@
 /*!
-        @file    bridge_long.h
+    @file    bridge_long.h
 
-        @brief   Bridge++ 中 long 类型的定义
+    @brief   Bridge++ 中 long 类型的定义
 
-        @author  Yusuke Namekawa  (namekawa)
- */
+    @author  Yusuke Namekawa  (namekawa)
+*/
 
 #ifndef BRIDGE_LONG_INCLUDED
 #define BRIDGE_LONG_INCLUDED
@@ -16,7 +16,7 @@
                                    [15 Mar 2018 Y.Namekawa]
     增加按 WORDSIZE 选择系统位宽，感谢 Aoyama 先生
                                    [18 May 2018 Y.Namekawa]
- */
+*/
 
 //-- 选择 long 类型
 //- 注：size_t 依赖具体环境，不建议使用

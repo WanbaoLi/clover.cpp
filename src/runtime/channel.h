@@ -1,15 +1,15 @@
 /*!
-        @file    channel.h
+    @file    channel.h
 
-        @brief   异步通信用通道类
+    @brief   异步通信用通道类
 
-        @author  Hideo Matsufuru  (matsufuru)
- */
+    @author  Hideo Matsufuru  (matsufuru)
+*/
 
 /*
-   使用 std::vector 并将分配器模板化的版本
-                            [5 May 2022 I.Kanamori]
- */
+    使用 std::vector 并将分配器模板化的版本
+                             [5 May 2022 I.Kanamori]
+*/
 #ifndef CHANNEL_H_INCLUDED
 #define CHANNEL_H_INCLUDED
 
@@ -26,19 +26,19 @@ class ChannelSet;
 //! 用于异步通信的通道类
 
 /**
-   Channel_impl 类定义发送方与接收方之间用于异步数据传输的通信通道。
-   它实际只提供半条通道：发送端或接收端。
-   本类封装 MPI 持久通信以及发送/接收缓冲区。
-   与模板无关的通信子部分定义在 Channel_communicator 类中。
+    Channel_impl 类定义发送方与接收方之间用于异步数据传输的通信通道。
+    它实际只提供半条通道：发送端或接收端。
+    本类封装 MPI 持久通信以及发送/接收缓冲区。
+    与模板无关的通信子部分定义在 Channel_communicator 类中。
 
-   缓冲区通过 operator[] 访问，用法与普通容器或数组相同。
+    缓冲区通过 operator[] 访问，用法与普通容器或数组相同。
 
-   start() 方法启动异步数据传输，wait() 方法等待操作完成。
-   通道实例创建后，会针对同一通信通道反复复用。
- */
+    start() 方法启动异步数据传输，wait() 方法等待操作完成。
+    通道实例创建后，会针对同一通信通道反复复用。
+*/
 
 class Channel_communicator {
-  public:
+public:
     typedef char element_type;
     static constexpr int max_dimension = 8;
 
@@ -55,7 +55,7 @@ class Channel_communicator {
     //! MPI_Request 的访问器
     MPI_Request &get_request() { return m_request; }
 
-  private:
+private:
     MPI_Request m_request; //!< MPI 持久通信的句柄
     MPI_Status m_status;   //!< MPI 状态信息的句柄
 
@@ -64,7 +64,7 @@ class Channel_communicator {
 };
 
 template <typename ALLOCATOR> class Channel_impl {
-  public:
+public:
     typedef typename Channel_communicator::element_type element_type;
     typedef ALLOCATOR allocator_t;
     typedef std::vector<element_type, allocator_t> container_type;
@@ -100,7 +100,7 @@ template <typename ALLOCATOR> class Channel_impl {
 
     MPI_Request &get_request() { return m_comm.get_request(); }
 
-  private:
+private:
     container_type m_buf; //!< 缓冲区
     element_type *m_ptr;
     Channel_communicator m_comm; //!< 与模板无关的实现
@@ -118,16 +118,15 @@ using Cannel = Channel_impl<std::allocator<char>>;
 //! 通道集合类 ChannelSet
 
 /**
-   ChannelSet 定义通道类实例的集合，
-   用于对一组通道统一调用 start 与 wait 方法。
- */
+    ChannelSet 定义通道类实例的集合，
+    用于对一组通道统一调用 start 与 wait 方法。
+*/
 class ChannelSet {
-  public:
+public:
     ChannelSet(int nchannel = 8); //!< 构造函数。默认通道数为 8，对应 4 维中向上与向下各 4 个。
 
     template <typename T>
-    int
-    append(Channel_impl<T> &c) //!< 向集合中追加通道。通道无法移除。
+    int append(Channel_impl<T> &c) //!< 向集合中追加通道。通道无法移除。
     {
         return append(c.get_request());
     }
@@ -135,9 +134,8 @@ class ChannelSet {
     int start(); //!< 统一启动
     int wait();  //!< 统一等待
 
-  private:
-    int
-    append(const MPI_Request &r); //!< 添加通道的实现（与模板无关）
+private:
+    int append(const MPI_Request &r); //!< 添加通道的实现（与模板无关）
 
     std::vector<MPI_Request> m_array; //!< 各通道持有的 MPI 请求集合。
     std::vector<MPI_Status> m_status; //!< MPI 状态集合。

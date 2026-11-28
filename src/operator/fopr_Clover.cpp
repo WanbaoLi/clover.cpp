@@ -1,9 +1,9 @@
 /*!
-        @file    fopr_Clover.cpp
+    @file    fopr_Clover.cpp
 
-        @brief  Clover 费米子算符的工厂注册与显式实例化。
+    @brief  Clover 费米子算符的工厂注册与显式实例化。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "operator/fopr_Clover.h"

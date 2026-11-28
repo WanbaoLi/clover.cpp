@@ -1,7 +1,7 @@
 /*!
-        @file    aprojection.h
-        @brief   投影到规范群的模板基类。
-        @author  Hideo Matsufuru (matufuru)
+    @file    aprojection.h
+    @brief   投影到规范群的模板基类。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef APROJECTION_INCLUDED
@@ -17,21 +17,21 @@
 //! 投影到规范群的投影算符模板基类。
 
 /*!
-  该模板类提供到 SU(N) 规范场的投影基类，假定与涂抹算符配合使用。
-  - 原始版本                     [07 Apr 2012 H.Matsufuru]
-  - 模板基类                     [07 Feb 2023 H.Matsufuru]
+    该模板类提供到 SU(N) 规范场的投影基类，假定与涂抹算符配合使用。
+    - 原始版本                     [07 Apr 2012 H.Matsufuru]
+    - 模板基类                     [07 Feb 2023 H.Matsufuru]
 */
 template <typename AFIELD> class AProjection {
-  public:
+public:
     AProjection() {}
     virtual ~AProjection() {}
 
-  private:
+private:
     // 不可复制
     AProjection(const AProjection &);
     AProjection &operator=(const AProjection &);
 
-  public:
+public:
     //! 投影 V = P[alpha, C, U]
     virtual void project(Field_G &v, const double alpha, const Field_G &C, const Field_G &U) = 0;
 
@@ -46,7 +46,7 @@ template <typename AFIELD> class AProjection {
     virtual void get_parameters(Parameters &param) const = 0;
 
 #ifdef USE_FACTORY
-  public:
+public:
     typedef AProjection *(*ProductCreator)();
     typedef AProjection *(*ProductCreator_params)(const Parameters &);
 

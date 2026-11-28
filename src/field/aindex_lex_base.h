@@ -1,7 +1,7 @@
 /*!
-        @file    aindex_lex_base.h
-        @brief   词典序格点索引的基类。
-        @author  Hideo Matsufuru (matufuru)
+    @file    aindex_lex_base.h
+    @brief   词典序格点索引的基类。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef AINDEX_LEX_BASE_INCLUDED

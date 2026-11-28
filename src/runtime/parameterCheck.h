@@ -1,10 +1,10 @@
 /*!
-        @file    parameterCheck.h
+    @file    parameterCheck.h
 
-        @brief   输入参数检查
+    @brief   输入参数检查
 
-        @author  Tatsumi Aoyama  (aoym)
- */
+    @author  Tatsumi Aoyama  (aoym)
+*/
 
 //! 输入参数检查器。
 
@@ -13,7 +13,7 @@
     与原 Aoyama 先生代码中用 bool 不同，本检查器返回
     EXIT_SUCCESS 或 EXIT_FAILURE。
                                       [16 Jun 2013 Y.Namekawa]
- */
+*/
 
 #ifndef PARAMETERCHECK_INCLUDED
 #define PARAMETERCHECK_INCLUDED

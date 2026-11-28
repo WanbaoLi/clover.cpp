@@ -1,9 +1,9 @@
 /*!
-        @file    randomNumbers_Mseries.h
+    @file    randomNumbers_Mseries.h
 
-        @brief   M 序列随机数生成器的声明。
+    @brief   M 序列随机数生成器的声明。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef RANDOMNUMBERS_MSERIES_INCLUDED
@@ -35,16 +35,16 @@ using Bridge::vout;
 
     实例由给定的整数创建，该整数用于设置初始随机数。
                                           [23 Jul 2012 H.Matsufuru]
- */
+*/
 
 class RandomNumbers_Mseries : public RandomNumbers {
     //  static const double Fnorm = 4.656612870908988e-10;
     static const double Fnorm; //!< 在 .cpp 文件中初始化。
 
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     // static const int Np = 521, Nq = 32;
     static constexpr int Np = 521;
     static constexpr int Nq = 32;
@@ -54,7 +54,7 @@ class RandomNumbers_Mseries : public RandomNumbers {
     double sq2r;
     double pi, pi2;
 
-  public:
+public:
     RandomNumbers_Mseries(const int ndelay) { initset(ndelay); }
 
     RandomNumbers_Mseries(const std::string &filename) { read_file(filename); }
@@ -76,13 +76,13 @@ class RandomNumbers_Mseries : public RandomNumbers {
 
     void reset(unsigned long seed);
 
-  private:
+private:
     void initset(const int ndelay);
 
     void delay3(const int ndelay);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static RandomNumbers *create_object_with_int(const int &iseed) {
         return new RandomNumbers_Mseries(iseed);
     }
@@ -91,7 +91,7 @@ class RandomNumbers_Mseries : public RandomNumbers {
         return new RandomNumbers_Mseries(filename);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init1 = RandomNumbers::Factory_int::Register("Mseries", create_object_with_int);
         bool init2 = RandomNumbers::Factory_file::Register("Mseries", create_object_with_file);

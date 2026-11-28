@@ -1,10 +1,10 @@
 /*!
-        @file    commonParameters.cpp
+    @file    commonParameters.cpp
 
-        @brief   公共参数的实现
+    @brief   公共参数的实现
 
-        @author  Hideo Matsufuru (matufuru)
- */
+    @author  Hideo Matsufuru (matufuru)
+*/
 
 #include "runtime/commonParameters.h"
 

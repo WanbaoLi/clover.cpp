@@ -1,9 +1,9 @@
 /*!
-        @file    fopr_Wilson_eo.h
+    @file    fopr_Wilson_eo.h
 
-        @brief  奇偶预条件 Wilson 费米子算符类 Fopr_Wilson_eo 的声明。
+    @brief  奇偶预条件 Wilson 费米子算符类 Fopr_Wilson_eo 的声明。
 
-        @author  Satoru UEDA (maintailed by H.Matsufuru)
+    @author  Satoru UEDA (maintailed by H.Matsufuru)
 */
 
 #ifndef FOPR_WILSON_EO_IMPL_IMP_INCLUDED
@@ -24,14 +24,14 @@ using Bridge::vout;
                                      [07 Jul 2014 H.Matsufuru]
     多线程方式有改动，并应用到 mult 以外的方法。
                                      [03 Jul 2021 H.Matsufuru]
- */
+*/
 
 namespace Imp {
 class Fopr_Wilson_eo : public Fopr_eo {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     // 输入参数
     double m_kappa;              //!< 跃迁参数
     std::vector<int> m_boundary; //!< 边界条件
@@ -60,7 +60,7 @@ class Fopr_Wilson_eo : public Fopr_eo {
     double *vcp1_zp, *vcp2_zp, *vcp1_zm, *vcp2_zm;
     double *vcp1_tp, *vcp2_tp, *vcp1_tm, *vcp2_tm;
 
-  public:
+public:
     DEPRECATED
     Fopr_Wilson_eo() { init("Dirac"); }
 
@@ -127,7 +127,7 @@ class Fopr_Wilson_eo : public Fopr_eo {
     //! 返回 Meo 的浮点运算次数。
     double flop_count();
 
-  private:
+private:
     void init(const std::string);
 
     void init(const Parameters &);
@@ -151,7 +151,7 @@ class Fopr_Wilson_eo : public Fopr_eo {
     void mult_tm_chiral(Field &, const Field &, const int ieo);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static Fopr *create_object() { return new Fopr_Wilson_eo(); }
 
     static Fopr *create_object_with_repr(const std::string &repr) {
@@ -162,7 +162,7 @@ class Fopr_Wilson_eo : public Fopr_eo {
         return new Fopr_Wilson_eo(params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init = true;
         init &= Fopr::Factory_noarg::Register("Wilson_eo/Imp", create_object);

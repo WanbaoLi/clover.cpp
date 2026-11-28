@@ -1,9 +1,9 @@
 /*!
-        @file    field_G_imp_SU3-inc.h
+    @file    field_G_imp_SU3-inc.h
 
-        @brief   Field_G 的 SU(3) 专用实现片段。
+    @brief   Field_G 的 SU(3) 专用实现片段。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #define NC 3

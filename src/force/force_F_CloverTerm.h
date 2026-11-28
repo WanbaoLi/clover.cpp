@@ -1,7 +1,7 @@
 /*!
-        @file    force_F_CloverTerm.h
-        @brief   Clover 项力的计算。
-        @author  Hideo Matsufuru (matufuru)
+    @file    force_F_CloverTerm.h
+    @brief   Clover 项力的计算。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FORCE_F_CLOVERTERM_INCLUDED
@@ -18,19 +18,19 @@ using Bridge::vout;
 //! Clover 费米子中 clover 项的力计算。
 
 /*!
-    该类计算 clover 项对 Clover 费米子作用量的贡献。
-    [28 Dec 2011 H.Matsufuru]
-                                实现 YAML。
-    [14 Nov 2012 Y.Namekawa]
-    应用多线程。
- [03 Jan 2026 H.Matsufuru]
- */
+       该类计算 clover 项对 Clover 费米子作用量的贡献。
+       [28 Dec 2011 H.Matsufuru]
+                                   实现 YAML。
+       [14 Nov 2012 Y.Namekawa]
+       应用多线程。
+    [03 Jan 2026 H.Matsufuru]
+*/
 
 class Force_F_CloverTerm : public Force {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     int m_Ndim;                  //!< 时空维度
     double m_kappa;              //!< 跃迁参数
     double m_cSW;                //!< clover 系数
@@ -65,7 +65,7 @@ class Force_F_CloverTerm : public Force {
     Field_F *m_vt3;
     Field_F *m_vt4;
 
-  public:
+public:
     //! 构造函数
     DEPRECATED
     Force_F_CloverTerm() { init("Dirac"); /* 默认 gamma 矩阵表示 */ }
@@ -99,7 +99,7 @@ class Force_F_CloverTerm : public Force {
     //! 用于涂抹力的递推计算。
     void force_udiv1(Field &force, const Field &zeta, const Field &eta);
 
-  private:
+private:
     //! 已过时的初始化。
     void init(const std::string);
 

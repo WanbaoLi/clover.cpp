@@ -1,7 +1,7 @@
 /*!
-      @file    afopr_Clover_coarse_float.cpp
-      @brief   粗格点 Clover 算符的单精度 QXS 实现
-      @author  Hideo Matsufuru (matufuru)
+    @file    afopr_Clover_coarse_float.cpp
+    @brief   粗格点 Clover 算符的单精度 QXS 实现
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "operator/afopr_Clover_coarse.h"

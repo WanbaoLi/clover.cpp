@@ -1,7 +1,7 @@
 /*!
-      @file    mult_Wilson_eo_parts_qxs-inc.h
-      @brief   奇偶 Wilson 乘法的 QXS 分块实现片段
-      @author  Hideo Matsufuru (matufuru)
+    @file    mult_Wilson_eo_parts_qxs-inc.h
+    @brief   奇偶 Wilson 乘法的 QXS 分块实现片段
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef MULT_WILSON_EO_PARTS_QXS_H

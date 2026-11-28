@@ -1,9 +1,9 @@
 /*!
-        @file    evalexpr.h
+    @file    evalexpr.h
 
-        @brief   数学表达式求值器的声明。
+    @brief   数学表达式求值器的声明。
 
-        @author  Tatsumi Aoyama (aoym)
+    @author  Tatsumi Aoyama (aoym)
 */
 
 #ifndef EVALEXPR_INCLUDED
@@ -22,16 +22,16 @@ using Bridge::vout;
 //! 用于参数串中代数表达式的 EvalExpr 类
 
 /**
-   EvalExpr 类提供对参数串中代数表达式求值的支持。
-   表达式求值为单个双精度值。
+    EvalExpr 类提供对参数串中代数表达式求值的支持。
+    表达式求值为单个双精度值。
 
-   支持的表达式包括中缀记法的算术运算、
-   若干超越函数（包括三角函数和对数函数），
-   以及 pi 等数值常量。
- */
+    支持的表达式包括中缀记法的算术运算、
+    若干超越函数（包括三角函数和对数函数），
+    以及 pi 等数值常量。
+*/
 
 class EvalExpr {
-  public:
+public:
     typedef yy::parser::semantic_type semantic_type;
     typedef yy::parser::token token;
 
@@ -54,7 +54,7 @@ class EvalExpr {
 
     void error(const std::string &msg);
 
-  private:
+private:
     const std::string m_src;
     unsigned int m_pos;
     double m_result;

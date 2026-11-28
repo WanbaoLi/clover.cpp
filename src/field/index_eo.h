@@ -1,9 +1,9 @@
 /*!
-        @file    index_eo.h
+    @file    index_eo.h
 
-        @brief   奇偶格点索引的声明。
+    @brief   奇偶格点索引的声明。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef INDEX_EO_INCLUDED
@@ -30,12 +30,12 @@ using Bridge::vout;
     [25 Dec 2011 H.Matsufuru]
     各方法已支持多线程。
     [29 Nov 2021 H.Matsufuru]
-    */
+*/
 class Index_eo {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     Bridge::VerboseLevel m_vl;
 
     int m_Nx, m_Ny, m_Nz, m_Nt, m_Nvol;
@@ -48,7 +48,7 @@ class Index_eo {
 
     Index_lex m_index_lex;
 
-  public:
+public:
     Index_eo() { init(); }
 
     int leo(const int y, const int z, const int t) const {

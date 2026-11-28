@@ -1,9 +1,9 @@
 /*!
-        @file    physical_map.cpp
+    @file    physical_map.cpp
 
-        @brief   实现逻辑网格与物理 rank 进程之间的映射。
+    @brief   实现逻辑网格与物理 rank 进程之间的映射。
 
-        @author  Hideo Matsufuru  (matsufuru)
+    @author  Hideo Matsufuru  (matsufuru)
 */
 
 #include "runtime/layout.h"

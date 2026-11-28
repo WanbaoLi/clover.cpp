@@ -1,7 +1,7 @@
 /*!
-        @file    define_vlen.h
-        @brief   SIMD 后端的向量长度定义
-        @author  Hideo Matsufuru (matufuru)
+    @file    define_vlen.h
+    @brief   SIMD 后端的向量长度定义
+    @author  Hideo Matsufuru (matufuru)
 */
 
 /*!

@@ -1,10 +1,10 @@
 /*!
-        @file    factory.h
+    @file    factory.h
 
-        @brief   工厂模板类
+    @brief   工厂模板类
 
-        @author  Tatsumi Aoyama  (aoym)
- */
+    @author  Tatsumi Aoyama  (aoym)
+*/
 
 #ifndef FACTORY_INCLUDED
 #define FACTORY_INCLUDED
@@ -12,12 +12,12 @@
 //! 工厂模板类
 
 /**
-   FactoryTemplate 类为这样一类工厂提供框架：它把子类的标识符
-   （类名字符串）与实例创建回调（函数）关联起来。
+    FactoryTemplate 类为这样一类工厂提供框架：它把子类的标识符
+    （类名字符串）与实例创建回调（函数）关联起来。
 
-   本模板有两个模板参数：AbstractProduct 表示产品类族的抽象基类
-   类型名，ProductCreator 指定函数类型（包括参数类型）。
- */
+    本模板有两个模板参数：AbstractProduct 表示产品类族的抽象基类
+    类型名，ProductCreator 指定函数类型（包括参数类型）。
+*/
 
 #include <string>
 #include <map>
@@ -31,10 +31,10 @@ using Bridge::vout;
 typedef std::string IdentifierType;
 
 template <class AbstractProduct, typename ProductCreator> class FactoryTemplate {
-  private:
+private:
     typedef std::map<IdentifierType, ProductCreator> Map;
 
-  public:
+public:
     static ProductCreator Find(const IdentifierType &subtype) { return Instance().find(subtype); }
 
     static bool Register(const IdentifierType &subtype, ProductCreator creator) {
@@ -75,7 +75,7 @@ template <class AbstractProduct, typename ProductCreator> class FactoryTemplate 
         return *s_instance;
     }
 
-  private:
+private:
     Map m_map;
 
     // 单例
@@ -95,7 +95,7 @@ template <class AbstractProduct, typename ProductCreator> class FactoryTemplate 
 
     // 调试用 -> 一般场合也很方便
     // #ifdef DEBUG
-  private:
+private:
     void show_entries(const char *tag) {
         if (tag) {
             vout.general("%s:\n", tag);
@@ -105,7 +105,7 @@ template <class AbstractProduct, typename ProductCreator> class FactoryTemplate 
         }
     }
 
-  public:
+public:
     static void print(const char *tag = NULL) { return Instance().show_entries(tag); }
 
     // #endif

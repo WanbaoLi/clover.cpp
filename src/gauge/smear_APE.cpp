@@ -1,7 +1,7 @@
 /*!
-        @file    smear_APE.cpp
-        @brief   APE 型链接变量涂抹的实现。
-        @author  Hideo Matsufuru (matufuru)
+    @file    smear_APE.cpp
+    @brief   APE 型链接变量涂抹的实现。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "gauge/smear_APE.h"

@@ -1,7 +1,7 @@
 /*!
-      @file    aprecond_MG.h
-      @brief   多重网格预条件器（SIMD 版本）
-      @author  KANAMORI Issaku (kanamori)
+    @file    aprecond_MG.h
+    @brief   多重网格预条件器（SIMD 版本）
+    @author  KANAMORI Issaku (kanamori)
 */
 
 #ifndef APRECOND_MG_H
@@ -29,11 +29,11 @@ using Bridge::vout;
 
 /*!
     说明待补充。
- */
+*/
 
 template <typename FineField, typename WorkingField>
 class APrecond_MG : public APrecond<FineField> {
-  public:
+public:
     typedef typename FineField::real_t real_t0;   // 假定为 double
     typedef typename WorkingField::real_t real_t; // 假定为 float
     typedef MultiGrid<WorkingField, WorkingField> MultiGrid_t;
@@ -44,7 +44,7 @@ class APrecond_MG : public APrecond<FineField> {
 
     static const std::string class_name;
 
-  private:
+private:
     ASolver<WorkingField> *m_coarse_solver;
     ASolver<WorkingField> *m_smoother;
     const MultiGrid_t *m_multigrid;
@@ -90,7 +90,7 @@ class APrecond_MG : public APrecond<FineField> {
     //  unique_ptr<Timer> m_timer_prolongation;
     //  unique_ptr<Timer> m_timer_mult_single_total;
 
-  public:
+public:
     APrecond_MG() { init(); }
 
     void mult(FineField &, const FineField &);
@@ -113,7 +113,7 @@ class APrecond_MG : public APrecond<FineField> {
     double flop_count_other() const { return m_accum_flop_other; }
     double flop_count_double() const { return m_accum_flop_double; }
 
-  private:
+private:
     void init();
     void tidyup();
     void update_flop_count();

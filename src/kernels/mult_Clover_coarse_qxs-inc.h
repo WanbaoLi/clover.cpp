@@ -1,7 +1,7 @@
 /*!
-      @file    mult_Clover_coarse_qxs-inc.h
-      @brief   粗格点 Clover 乘法的 QXS 主循环
-      @author  Issaku kanamori (kanamori)
+    @file    mult_Clover_coarse_qxs-inc.h
+    @brief   粗格点 Clover 乘法的 QXS 主循环
+    @author  Issaku kanamori (kanamori)
 */
 
 #ifndef MULT_COARSE_QXS_INCLUDED

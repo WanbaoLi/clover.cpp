@@ -1,10 +1,10 @@
 /*!
-        @file    parameters.h
+    @file    parameters.h
 
-        @brief   参数类与结构化参数集的基础定义。
+    @brief   参数类与结构化参数集的基础定义。
 
-        @author  Hideo Matsufuru (matsufuru)
- */
+    @author  Hideo Matsufuru (matsufuru)
+*/
 
 #ifndef PARAMETERS_INCLUDED
 #define PARAMETERS_INCLUDED
@@ -36,13 +36,13 @@ using std::vector;
     重构为参数容器。
                                        [25 June 2016 T.Aoyama]
     增加 set_bool。                    [26 Dec 2018 Y.Namekawa]
- */
+*/
 
 class Parameters {
-  public:
+public:
     static const std::string class_name;
 
-  public:
+public:
     Parameters();
     virtual ~Parameters() {}
 
@@ -108,7 +108,7 @@ class Parameters {
     void Register_Parameters(const string &key, const Parameters &defvalue);
     void Register_Parameters(const string &key, Parameters *const defvalue);
 
-  private:
+private:
     // 标量
     map<string, double> m_map_double;
     map<string, int> m_map_int;
@@ -132,7 +132,7 @@ class Parameters {
     bool convert_to_bool(const string &) const;
     bool convert_to_bool(int) const;
 
-  public:
+public:
     // 用于调试
     void dump(const string &indent = "") const;
 

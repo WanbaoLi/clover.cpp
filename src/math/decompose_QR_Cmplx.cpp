@@ -1,10 +1,10 @@
 /*!
-        @file    decompose_QR_Cmplx.cpp
+    @file    decompose_QR_Cmplx.cpp
 
-        @brief   复数矩阵的 QR 分解（Householder 变换）
+    @brief   复数矩阵的 QR 分解（Householder 变换）
 
-        @author  Satoru Ueda  (sueda)
- */
+    @author  Satoru Ueda  (sueda)
+*/
 
 #include "math/decompose_QR_Cmplx.h"
 
@@ -41,9 +41,9 @@ void Decompose_QR_Cmplx::set_matrix(const double *mat) {
         }
 
         /*
-        if (nu < epsilon) {
-          // 是否加断言？
-        }
+            if (nu < epsilon) {
+              // 是否加断言？
+            }
         */
 
         nu = std::sqrt(nu) * ((alpha_re < 0) ? -1 : 1);

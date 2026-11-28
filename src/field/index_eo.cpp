@@ -1,9 +1,9 @@
 /*!
-        @file    index_eo.cpp
+    @file    index_eo.cpp
 
-        @brief   Index_eo 的成员函数实现。
+    @brief   Index_eo 的成员函数实现。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include <assert.h>

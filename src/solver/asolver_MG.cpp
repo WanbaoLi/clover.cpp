@@ -1,11 +1,11 @@
 /*!
 
-        @file    asolver_MG.cpp
+    @file    asolver_MG.cpp
 
-        @brief   多重网格求解器（QXS 版本）
+    @brief   多重网格求解器（QXS 版本）
 
-        @author  KANAMORI Issaku (kanamori)
- */
+    @author  KANAMORI Issaku (kanamori)
+*/
 #include "solver/asolver_MG.h"
 
 #include "runtime/threadManager.h"

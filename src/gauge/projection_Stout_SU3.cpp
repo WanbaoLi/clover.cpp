@@ -1,7 +1,7 @@
 /*!
-        @file    projection_Stout_SU3.cpp
-        @brief   Stout（指数型）投影的 SU(3) 实现。
-        @author  Hideo Matsufuru (matufuru)
+    @file    projection_Stout_SU3.cpp
+    @brief   Stout（指数型）投影的 SU(3) 实现。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "gauge/projection_Stout_SU3.h"
@@ -204,16 +204,16 @@ void Projection_Stout_SU3::exp_iQ(Field_G &e_iQ, const Field_G &iQ) {
 }
 
 /*!
-<ul>
-<li>参见 H.Matsufuru 的实现笔记 "note_cloverHMC.pdf"（21 Mar 2012）。
-<li>计算式 (93) 中的 \f$\Sigma_\mu'(x)\exp(iQ_\mu(x))+C_\mu^\dagger i\Lambda_\mu(x)\f$ 和
-\f$i\Lambda_\mu(x)U_\mu(x)\f$。<li>参数 Sigmap 为式 (93) 中的 \f$=\Sigma_\mu'(x)\f$，对应第 (k) 次涂抹。
-<li>参数 Cst 为式 (43) 中的 \f$=C_\mu(x)\f$，对应第 (k-1) 次涂抹。
-<li>参数 Uorg 为 \f$=U_\mu(x)\f$，对应第 (k-1) 次涂抹。
-<li>参数 Xi 为结果 \f$\Sigma_\mu'(x)\exp(iQ_\mu(x))+C_\mu^\dagger i\Lambda_\mu(x)\f$。
-<li>参数 iTheta 为结果 \f$i\Lambda_\mu(x)U_\mu(x)\f$。
-<li>[Y.Taniguchi 2012.04.16] 的注释。
-</ul>
+    <ul>
+    <li>参见 H.Matsufuru 的实现笔记 "note_cloverHMC.pdf"（21 Mar 2012）。
+    <li>计算式 (93) 中的 \f$\Sigma_\mu'(x)\exp(iQ_\mu(x))+C_\mu^\dagger i\Lambda_\mu(x)\f$ 和
+    \f$i\Lambda_\mu(x)U_\mu(x)\f$。<li>参数 Sigmap 为式 (93) 中的 \f$=\Sigma_\mu'(x)\f$，对应第 (k) 次涂抹。
+    <li>参数 Cst 为式 (43) 中的 \f$=C_\mu(x)\f$，对应第 (k-1) 次涂抹。
+    <li>参数 Uorg 为 \f$=U_\mu(x)\f$，对应第 (k-1) 次涂抹。
+    <li>参数 Xi 为结果 \f$\Sigma_\mu'(x)\exp(iQ_\mu(x))+C_\mu^\dagger i\Lambda_\mu(x)\f$。
+    <li>参数 iTheta 为结果 \f$i\Lambda_\mu(x)U_\mu(x)\f$。
+    <li>[Y.Taniguchi 2012.04.16] 的注释。
+    </ul>
 */
 void Projection_Stout_SU3::force_recursive(Field_G &Xi, Field_G &iTheta, const double alpha,
                                            const Field_G &Sigmap, const Field_G &Cst,

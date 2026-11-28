@@ -1,7 +1,7 @@
 /*!
-        @file    fopr_Wilson_impl_SU3-inc.h
-        @brief  Wilson 算符实现中 SU(3) 相关的内联函数定义。
-        @author  Hideo Matsufuru (matufuru)
+    @file    fopr_Wilson_impl_SU3-inc.h
+    @brief  Wilson 算符实现中 SU(3) 相关的内联函数定义。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FOPR_WILSON_IMPL_INC_INCLUDED

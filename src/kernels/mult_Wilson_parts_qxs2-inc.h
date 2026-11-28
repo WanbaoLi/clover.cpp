@@ -1,7 +1,7 @@
 /*!
-      @file    mult_Wilson_parts_qxs2-inc.h
-      @brief   Wilson 乘法的 QXS 辅助实现片段
-      @author  Hideo Matsufuru (matufuru)
+    @file    mult_Wilson_parts_qxs2-inc.h
+    @brief   Wilson 乘法的 QXS 辅助实现片段
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef MULT_WILSON_PARTS_QXS_2_H
@@ -10,11 +10,11 @@
 namespace {
 inline void check_setup() {
     /*
-    if(VLEN2 < 2){
-      vout.crucial("VLEN2 = %d is too small for this implementation\n",
-                   VLEN2);
-      exit(EXIT_FAILURE);
-    }
+        if(VLEN2 < 2){
+          vout.crucial("VLEN2 = %d is too small for this implementation\n",
+                       VLEN2);
+          exit(EXIT_FAILURE);
+        }
     */
 }
 

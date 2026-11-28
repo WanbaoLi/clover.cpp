@@ -1,7 +1,7 @@
 /*!
-        @file    forceSmear.h
-        @brief   涂抹算符力计算的基类。
-        @author  Hideo Matsufuru (matufuru)
+    @file    forceSmear.h
+    @brief   涂抹算符力计算的基类。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FORCESMEAR_INCLUDED
@@ -24,7 +24,7 @@
                                      [21 Mar 2015 Y.Namekawa]
     模板基类的类型别名。
                                      [21 Mar 2023 H.Matsufuru]
- */
+*/
 
 typedef AForceSmear<Field> ForceSmear;
 

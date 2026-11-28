@@ -1,9 +1,9 @@
 /*!
-        @file    fopr_Clover_eo.cpp
+    @file    fopr_Clover_eo.cpp
 
-        @brief  奇偶预条件 Clover 费米子算符的实现。
+    @brief  奇偶预条件 Clover 费米子算符的实现。
 
-        @author  Satoru Ueda (maintained by h.Matsufuru)
+    @author  Satoru Ueda (maintained by h.Matsufuru)
 */
 
 #include "operator/fopr_Clover_eo.h"

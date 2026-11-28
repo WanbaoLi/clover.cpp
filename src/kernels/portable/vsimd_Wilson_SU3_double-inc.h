@@ -1,7 +1,7 @@
 /*!
-      @file    vsimd_Wilson_SU3_float-inc.h
-      @brief   SIMD 后端的 SU(3) Wilson 单精度内核
-      @author  Hideo Matsufuru (matufuru)
+    @file    vsimd_Wilson_SU3_float-inc.h
+    @brief   SIMD 后端的 SU(3) Wilson 单精度内核
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_VSIMD_WILSON_SU3_INCLUDED
@@ -14,11 +14,11 @@
 
 namespace {
 /*
-void check_Nc()
-{
-  vout.general(CommonParameters::Vlevel(),
-               "Fopr_Wilson_impl: implementation for SU(3).\n");
-}
+    void check_Nc()
+    {
+      vout.general(CommonParameters::Vlevel(),
+                   "Fopr_Wilson_impl: implementation for SU(3).\n");
+    }
 */
 inline void load_u(svbool_t pg, svreal_t &u0, svreal_t &u1, svreal_t &u2, svreal_t &u3,
                    svreal_t &u4, svreal_t &u5, real_t *u) {

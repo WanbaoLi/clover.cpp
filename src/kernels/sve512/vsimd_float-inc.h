@@ -1,7 +1,7 @@
 /*!
-        @file    vsimd_float-inc.h
-        @brief   SIMD 后端的单精度基本类型与操作
-        @author  Hideo Matsufuru (matufuru)
+    @file    vsimd_float-inc.h
+    @brief   SIMD 后端的单精度基本类型与操作
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_VSIMD_INCLUDED

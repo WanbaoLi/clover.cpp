@@ -1,9 +1,9 @@
 /*!
-        @file    asolver_BiCGStab_Cmplx.h
+    @file    asolver_BiCGStab_Cmplx.h
 
-        @brief   复数 BiCGStab 求解器
+    @brief   复数 BiCGStab 求解器
 
-        @author  Yusuke Namekawa (namekawa)
+    @author  Yusuke Namekawa (namekawa)
 */
 
 #ifndef ASOLVER_BICGSTAB_Cmplx_H
@@ -33,22 +33,22 @@ using std::string;
                                    [26 Apr 2018 Y.Namekawa]
     类模板版本。                   [27 Jul 2019 H.Matsufuru]
     增加初始猜测与 coeff_t。       [ 4 Jun 2020 I.Kanamori]
- */
+*/
 
 /*
     采用提高 BiCGStab 稳定性的方案。
     参见 G.L.G.Sleijpen 与 H.A.van der Vorst，
     Numerical Algorithms 10(1995)203-22。
- */
+*/
 
 template <typename AFIELD> class ASolver_BiCGStab_Cmplx : public ASolver<AFIELD> {
-  public:
+public:
     typedef typename AFIELD::real_t real_t;
     using ASolver<AFIELD>::m_vl;
     static const std::string class_name;
     using InitialGuess = typename ASolver<AFIELD>::InitialGuess;
 
-  private:
+private:
     AFopr<AFIELD> *m_fopr; //!< 费米子算符。
 
     bool m_use_fused;
@@ -70,7 +70,7 @@ template <typename AFIELD> class ASolver_BiCGStab_Cmplx : public ASolver<AFIELD>
         std::complex<real_t> omega;
     };
 
-  protected:
+protected:
     //! 记录收敛时的迭代次数，用于计算浮点运算次数。
     int m_nconv;
 
@@ -83,7 +83,7 @@ template <typename AFIELD> class ASolver_BiCGStab_Cmplx : public ASolver<AFIELD>
     //! 禁止调用不带费米子算符的构造函数。
     ASolver_BiCGStab_Cmplx() {}
 
-  public:
+public:
     //! 构造函数。
     ASolver_BiCGStab_Cmplx(AFopr<AFIELD> *fopr)
         : m_fopr(fopr), m_Niter(0), m_Stop_cond(0.0L), m_initial_mode(InitialGuess::RHS) {
@@ -117,7 +117,7 @@ template <typename AFIELD> class ASolver_BiCGStab_Cmplx : public ASolver<AFIELD>
     //! 返回浮点运算次数。
     double flop_count();
 
-  protected:
+protected:
     void init(void);
 
     void tidyup(void);
@@ -130,12 +130,12 @@ template <typename AFIELD> class ASolver_BiCGStab_Cmplx : public ASolver<AFIELD>
     void solve_step(real_t &rr, int &iflg, coeff_t &);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static ASolver<AFIELD> *create_object_with_fopr(AFopr<AFIELD> *fopr) {
         return new ASolver_BiCGStab_Cmplx<AFIELD>(fopr);
     }
 
-  public:
+public:
     static bool register_factory() {
         return ASolver<AFIELD>::Factory_fopr::Register("BiCGStab_Cmplx", create_object_with_fopr);
     }

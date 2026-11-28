@@ -1,15 +1,15 @@
 /*!
-        @file    asolver_SAP.h
-        @brief   SAP 求解器
-        @author  KANAMORI Issaku (kanamori)
+    @file    asolver_SAP.h
+    @brief   SAP 求解器
+    @author  KANAMORI Issaku (kanamori)
 */
 
 #ifndef ASOLVER_SAP_H
 #define ASOLVER_SAP_H
 
 /*!
-  结合 MINRES 的乘性 SAP 求解器。
- */
+    结合 MINRES 的乘性 SAP 求解器。
+*/
 
 #include <cstdio>
 #include <cstdlib>
@@ -23,13 +23,13 @@ using std::string;
 #include "solver/asolver_SAP_MINRES.h"
 
 template <typename AFIELD> class ASolver_SAP : public ASolver<AFIELD> {
-  public:
+public:
     typedef typename AFIELD::real_t real_t;
     typedef AIndex_block_lex<real_t, AFIELD::IMPL> block_index_t;
     using ASolver<AFIELD>::m_vl;
     static const std::string class_name;
 
-  protected:
+protected:
     const block_index_t *m_block_index;
     AFopr_dd<AFIELD> *m_fopr; // 由外部传入
     unique_ptr<ASolver_SAP_MINRES<AFIELD>> m_sap_minres;
@@ -50,7 +50,7 @@ template <typename AFIELD> class ASolver_SAP : public ASolver<AFIELD> {
     //! 工作向量。
     AFIELD m_x, m_r, m_p;
 
-  public:
+public:
     //! 构造函数。
     //  ASolver_SAP(AFopr<AFIELD>* fopr, const block_index_t *block_index)
     ASolver_SAP(AFopr_dd<AFIELD> *fopr, const block_index_t *block_index)
@@ -78,7 +78,7 @@ template <typename AFIELD> class ASolver_SAP : public ASolver<AFIELD> {
     //! 返回浮点运算次数。
     double flop_count();
 
-  protected:
+protected:
     void init(void);
 
     void tidyup(void);

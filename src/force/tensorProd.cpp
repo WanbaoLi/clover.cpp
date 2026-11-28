@@ -1,7 +1,7 @@
 /*!
-        @file    tensorProd.cpp
-        @brief   两个费米子场张量积的实现。
-        @author
+    @file    tensorProd.cpp
+    @brief   两个费米子场张量积的实现。
+    @author
 */
 
 #include <cassert>

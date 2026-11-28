@@ -1,27 +1,27 @@
 /*!
-        @file    channel.cpp
+    @file    channel.cpp
 
-        @brief   通道与通道集合的实现
+    @brief   通道与通道集合的实现
 
-        @author  Hideo Matsufuru  (matsufuru)
- */
+    @author  Hideo Matsufuru  (matsufuru)
+*/
 
 #include "runtime/channel.h"
 #include "runtime/layout.h"
 
 /*
-       使用 std::vector 并将分配器模板化的版本
-       本类是与模板无关的部分
-                               [5 May 2022 I.Kanamori]
- */
+    使用 std::vector 并将分配器模板化的版本
+    本类是与模板无关的部分
+                            [5 May 2022 I.Kanamori]
+*/
 
 // 类 Channel_communicator
 
 /**
-   send_init() 方法创建一个通道实例，封装持久通信对象，
-   沿 idir 方向向位于上方或下方（由 ipm 指定）的相邻进程发送数据。
-   count 表示以元素个数（字节）计的缓冲区大小。
- */
+    send_init() 方法创建一个通道实例，封装持久通信对象，
+    沿 idir 方向向位于上方或下方（由 ipm 指定）的相邻进程发送数据。
+    count 表示以元素个数（字节）计的缓冲区大小。
+*/
 int Channel_communicator::send_init(int count, int idir, int ipm, void *buf) {
     LOG;
 
@@ -41,10 +41,10 @@ int Channel_communicator::send_init(int count, int idir, int ipm, void *buf) {
 }
 
 /**
-   recv_init() 方法创建一个通道实例，封装持久通信对象，
-   沿 idir 方向从位于上方或下方（由 ipm 指定）的相邻进程接收数据。
-   count 表示以元素个数（字节）计的缓冲区大小。
- */
+    recv_init() 方法创建一个通道实例，封装持久通信对象，
+    沿 idir 方向从位于上方或下方（由 ipm 指定）的相邻进程接收数据。
+    count 表示以元素个数（字节）计的缓冲区大小。
+*/
 int Channel_communicator::recv_init(int count, int idir, int ipm, void *buf) {
     LOG;
 

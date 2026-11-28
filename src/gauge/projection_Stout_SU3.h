@@ -1,7 +1,7 @@
 /*!
-        @file    projection_Stout_SU3.h
-        @brief   Stout（指数型）投影到 SU(3) 的声明。
-        @author  Hideo Matsufuru (matufuru)
+    @file    projection_Stout_SU3.h
+    @brief   Stout（指数型）投影到 SU(3) 的声明。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef PROJECTION_STOUT_SU3_INCLUDED
@@ -19,16 +19,16 @@ using Bridge::vout;
     [08 Apr 2012 H.Matsufuru]
                                     新增对 Nc 的严格检查，作为 assert 的补充。
     [31 May 2021 Y.Namekawa]
-                                    */
+*/
 
 class Projection_Stout_SU3 : public Projection {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     Bridge::VerboseLevel m_vl;
 
-  public:
+public:
     Projection_Stout_SU3() { init(); }
 
     Projection_Stout_SU3(const Parameters &params) { init(params); }
@@ -48,7 +48,7 @@ class Projection_Stout_SU3 : public Projection {
 
     // void print_stat();
 
-  private:
+private:
     void init();
 
     void init(const Parameters &params);
@@ -64,14 +64,14 @@ class Projection_Stout_SU3 : public Projection {
     double func_xi1(const double w);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static Projection *create_object() { return new Projection_Stout_SU3(); }
 
     static Projection *create_object_with_params(const Parameters &params) {
         return new Projection_Stout_SU3(params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init = true;
         init &= Projection::Factory::Register("Stout_SU3", create_object);

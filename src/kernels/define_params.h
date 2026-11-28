@@ -1,7 +1,7 @@
 /*!
-        @file    define_params.h
-        @brief   QXS 分支的编译期参数与预处理开关
-        @author  Hideo Matsufuru (matufuru)
+    @file    define_params.h
+    @brief   QXS 分支的编译期参数与预处理开关
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef DEFINE_PARAMS_INCLUDED

@@ -1,22 +1,22 @@
 /*!
-        @file    communicator.cpp
+    @file    communicator.cpp
 
-        @brief   Communicator 类的 MPI 实现，委托给 Communicator_impl 类。
+    @brief   Communicator 类的 MPI 实现，委托给 Communicator_impl 类。
 
-        @author  Hideo Matsufuru  (matsufuru)
- */
+    @author  Hideo Matsufuru  (matsufuru)
+*/
 
 #include "runtime/layout.h"
 
 /**
-   Communicator 类的 MPI 实现，
-   委托给 Communicator_impl 类。
+    Communicator 类的 MPI 实现，
+    委托给 Communicator_impl 类。
 
-   移除了 send_init(...) 和 recv_init(...)
-                            [2022 年 5 月 5 日 I.Kanamori]
+    移除了 send_init(...) 和 recv_init(...)
+                             [2022 年 5 月 5 日 I.Kanamori]
 
 
- */
+*/
 int Communicator::init(int *pargc, char ***pargv) { return Communicator_impl::init(pargc, pargv); }
 
 int Communicator::finalize() { return Communicator_impl::finalize(); }

@@ -1,7 +1,7 @@
 /*!
-        @file    force_F_Smeared.cpp
-        @brief   涂抹费米子算符力的实现。
-        @author  Hideo Matsufuru (matufuru)
+    @file    force_F_Smeared.cpp
+    @brief   涂抹费米子算符力的实现。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "force/force_F_Smeared.h"

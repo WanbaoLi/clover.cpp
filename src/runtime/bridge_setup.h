@@ -1,10 +1,10 @@
 /*!
-        @file    bridge_setup.h
+    @file    bridge_setup.h
 
-        @brief   Bridge++ 库的初始化与收尾接口
+    @brief   Bridge++ 库的初始化与收尾接口
 
-        @author  Tatsumi Aoyama  (aoym)
- */
+    @author  Tatsumi Aoyama  (aoym)
+*/
 
 #ifndef BRIDGE_SETUP_INCLUDED
 #define BRIDGE_SETUP_INCLUDED

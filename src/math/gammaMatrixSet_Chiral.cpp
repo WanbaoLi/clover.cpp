@@ -1,10 +1,10 @@
 /*!
-        @file    gammaMatrixSet_Chiral.cpp
+    @file    gammaMatrixSet_Chiral.cpp
 
-        @brief   手征表示的 Gamma 矩阵集合
+    @brief   手征表示的 Gamma 矩阵集合
 
-        @author  Hideo Matsufuru  (matsufuru)
- */
+    @author  Hideo Matsufuru  (matsufuru)
+*/
 
 #include "math/gammaMatrixSet_Chiral.h"
 

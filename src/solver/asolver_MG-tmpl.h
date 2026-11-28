@@ -1,9 +1,9 @@
 /*!
 
-        @file    asolver_MG-tmpl.h
-        @brief   多重网格求解器（模板版本）
-        @author  KANAMORI Issaku (kanamori)
- */
+    @file    asolver_MG-tmpl.h
+    @brief   多重网格求解器（模板版本）
+    @author  KANAMORI Issaku (kanamori)
+*/
 
 #include "solver/asolver_MG.h"
 

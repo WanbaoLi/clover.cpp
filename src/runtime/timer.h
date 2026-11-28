@@ -1,10 +1,10 @@
 /*!
-        @file    timer.h
+    @file    timer.h
 
-        @brief   计时器
+    @brief   计时器
 
-        @author  Tatsumi Aoyama  (aoym)
- */
+    @author  Tatsumi Aoyama  (aoym)
+*/
 
 #ifndef TIMER_INCLUDED
 #define TIMER_INCLUDED
@@ -24,22 +24,22 @@
 using Bridge::vout;
 
 class Timer {
-  public:
+public:
     static const std::string class_name;
 
-  public:
+public:
     Timer(const std::string &id = "", const bool report = false)
         : is_started(false), m_start(0), m_elapsed(0), m_counter(0), m_id(id),
           m_report_on_exit(report) {}
 
     ~Timer();
 
-  private:
+private:
     // 禁止拷贝
     Timer(const Timer &);
     Timer &operator=(const Timer &);
 
-  public:
+public:
     void start();
     void stop();
     void reset();
@@ -52,7 +52,7 @@ class Timer {
 
     void report(const Bridge::VerboseLevel vl = Bridge::GENERAL);
 
-  private:
+private:
     bool is_started;
     double m_start;
 

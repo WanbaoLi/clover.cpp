@@ -1,10 +1,10 @@
 /*!
-        @file    timer.cpp
+    @file    timer.cpp
 
-        @brief   计时器的实现
+    @brief   计时器的实现
 
-        @author  Tatsumi Aoyama  (aoym)
- */
+    @author  Tatsumi Aoyama  (aoym)
+*/
 
 #include "runtime/timer.h"
 

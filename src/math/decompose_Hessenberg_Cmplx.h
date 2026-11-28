@@ -1,10 +1,10 @@
 /*!
-        @file    decompose_Hessenberg_Cmplx.h
+    @file    decompose_Hessenberg_Cmplx.h
 
-        @brief   复数矩阵的 Hessenberg 分解（Householder 变换）
+    @brief   复数矩阵的 Hessenberg 分解（Householder 变换）
 
-        @author  Satoru Ueda  (sueda)
- */
+    @author  Satoru Ueda  (sueda)
+*/
 
 #ifndef DECOMPOSE_HESSENBERG_CMPLX_INCLUDED
 #define DECOMPOSE_HESSENBERG_CMPLX_INCLUDED
@@ -14,15 +14,15 @@
 #include <valarray>
 
 /*
-  基于 Householder 变换的 Hessenberg 分解类
-  A -> H = Q^\dag A Q
-  Householder 变换的记号与 GSL 相同。
-  H = I - tau vv^\dag
-  H^\dag x = - |x| sign(Re(x_1)) e_1
- */
+    基于 Householder 变换的 Hessenberg 分解类
+    A -> H = Q^\dag A Q
+    Householder 变换的记号与 GSL 相同。
+    H = I - tau vv^\dag
+    H^\dag x = - |x| sign(Re(x_1)) e_1
+*/
 
 class Decompose_Hessenberg_Cmplx {
-  public:
+public:
     Decompose_Hessenberg_Cmplx(const size_t &Nin)
         : N(Nin), N2(2 * N), size(N * N2), m_H(size), m_tau(N2) {}
 
@@ -31,7 +31,7 @@ class Decompose_Hessenberg_Cmplx {
     void get_Q(double *mat);
     void mult_Q(double *mat);
 
-  private:
+private:
     size_t N;
     size_t N2;
     size_t size;

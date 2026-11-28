@@ -1,9 +1,9 @@
 /*!
-        @file    randomNumbers_MT19937.h
+    @file    randomNumbers_MT19937.h
 
-        @brief   MT19937 随机数生成器的声明。
+    @brief   MT19937 随机数生成器的声明。
 
-        @author  Satoru Ueda  (maintained by kanamori)
+    @author  Satoru Ueda  (maintained by kanamori)
 */
 
 #ifndef RANDOMNUMBERS_MT19937_INCLUDED
@@ -35,7 +35,7 @@ using Bridge::vout;
 class RandomNumbers_MT19937 : public RandomNumbers {
     static const std::string class_name;
 
-  public:
+public:
     RandomNumbers_MT19937(int s);
     // RandomNumbers_MT19937(unsigned long s = 5489UL);
     RandomNumbers_MT19937(unsigned long s);
@@ -51,7 +51,7 @@ class RandomNumbers_MT19937 : public RandomNumbers {
 
     void reset(unsigned long seed);
 
-  private:
+private:
     void init(unsigned long s);
     void init(unsigned long s, std::vector<unsigned long> &key);
 
@@ -83,7 +83,7 @@ class RandomNumbers_MT19937 : public RandomNumbers {
     mutable unsigned long *m_next;
 
 #ifdef USE_FACTORY
-  private:
+private:
     static RandomNumbers *create_object_with_int(const int &iseed) {
         return new RandomNumbers_MT19937(iseed);
     }
@@ -92,7 +92,7 @@ class RandomNumbers_MT19937 : public RandomNumbers {
         return new RandomNumbers_MT19937(filename);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init1 = RandomNumbers::Factory_int::Register("MT19937", create_object_with_int);
         bool init2 = RandomNumbers::Factory_file::Register("MT19937", create_object_with_file);

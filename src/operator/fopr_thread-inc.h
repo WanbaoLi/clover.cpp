@@ -1,7 +1,7 @@
 /*!
-        @file    fopr_thread-inc.h
-        @brief  费米子算符多线程循环共用的宏与内联定义。
-        @author  Hideo Matsufuru (matufuru)
+    @file    fopr_thread-inc.h
+    @brief  费米子算符多线程循环共用的宏与内联定义。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FOPR_THREAD_INC_INCLUDED

@@ -1,7 +1,7 @@
 /*!
-      @file    afopr_Clover.cpp
-      @brief   Clover 费米子算符的 QXS 实现
-      @author  Hideo Matsufuru (matufuru)
+    @file    afopr_Clover.cpp
+    @brief   Clover 费米子算符的 QXS 实现
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "operator/afopr_Clover.h"

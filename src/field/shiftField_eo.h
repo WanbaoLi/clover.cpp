@@ -1,9 +1,9 @@
 /*!
-        @file    shiftField_eo.h
+    @file    shiftField_eo.h
 
-        @brief   奇偶场移位的声明。
+    @brief   奇偶场移位的声明。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef SHIFTFIELD_EO_INCLUDED
@@ -31,13 +31,13 @@ using Bridge::vout;
     面向 ver.2.0 做了较大修改。
     若构造时提供 Nin，则启用多线程。
     [27 Nov 2021 H.Matsufuru]
-    */
+*/
 
 class ShiftField_eo {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     int m_Nin;
     int m_Nx, m_Ny, m_Nz, m_Nt;
     int m_Nvol;
@@ -58,17 +58,17 @@ class ShiftField_eo {
     Field m_ve, m_vo; //!< 工作场（偶/奇）
     Field m_w1;       //!< 工作场（词典序）
 
-  public:
+public:
     ShiftField_eo(const int Nin) { init(Nin); }
 
     ShiftField_eo() { init(); }
 
-  private:
+private:
     // 不可复制
     ShiftField_eo(const ShiftField_eo &);
     ShiftField_eo &operator=(const ShiftField_eo &);
 
-  public:
+public:
     // 前向移位（mu：方向；ieo = 0：even<-odd，1：odd<-even）
     void forward_h(Field &, const Field &, const int mu, const int ieo);
 
@@ -89,7 +89,7 @@ class ShiftField_eo {
     void forward(Field &, const Field &, const int boundary_condition, const int mu);
     void backward(Field &, const Field &, const int boundary_condition, const int mu);
 
-  private:
+private:
     void init(const int Nin = 0);
 
     void up_xh(Field &, const Field &, const int, const int);

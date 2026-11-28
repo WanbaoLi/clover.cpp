@@ -1,9 +1,9 @@
 /*!
-        @file    staple_lex.cpp
+    @file    staple_lex.cpp
 
-        @brief   词典序规范场的 staple 构造实现。
+    @brief   词典序规范场的 staple 构造实现。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "gauge/staple_lex.h"
@@ -67,7 +67,6 @@ double Staple_lex::plaquette(const Field_G &U) {
         int rank_io = 0;
         vout.init(m_filename_output, rank_io, std::ios::app);
     }
-
 
     if (use_outputfile) {
         vout.unset();

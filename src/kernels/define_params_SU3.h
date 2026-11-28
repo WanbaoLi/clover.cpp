@@ -1,7 +1,7 @@
 /*!
-        @file    define_params_SU3.h
-        @brief   QXS 分支的 SU(3) 色空间参数定义
-        @author  Hideo Matsufuru (matufuru)
+    @file    define_params_SU3.h
+    @brief   QXS 分支的 SU(3) 色空间参数定义
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef QXS_DEFINE_PARAMS_SU3_INCLUDED

@@ -1,9 +1,9 @@
 /*!
-        @file    fopr_Clover.h
+    @file    fopr_Clover.h
 
-        @brief  Clover 费米子算符类 Fopr_Clover 的声明。
+    @brief  Clover 费米子算符类 Fopr_Clover 的声明。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FOPR_CLOVER_INCLUDED
@@ -29,13 +29,13 @@ using Bridge::vout;
                                          [21 Mar 2015 Y.Namekawa]
     为 ver.2.0 做了修改。
                                         [04 Dec 2021 H.Matsufuru]
- */
+*/
 
 class Fopr_Clover : public Fopr {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     double m_kappa;              //!< 跃迁参数
     double m_cSW;                //!< clover 系数
     std::vector<int> m_boundary; //!< 边界条件
@@ -56,7 +56,7 @@ class Fopr_Clover : public Fopr {
 
     bool m_is_initial_step; //!< 避免重复设置
 
-  public:
+public:
     DEPRECATED
     Fopr_Clover() { init("Dirac"); }
 
@@ -104,7 +104,7 @@ class Fopr_Clover : public Fopr {
     //! 返回浮点运算次数。
     double flop_count();
 
-  private:
+private:
     void init(const std::string repr);
 
     void init(const Parameters &params);
@@ -114,7 +114,7 @@ class Fopr_Clover : public Fopr {
     void tidyup();
 
 #ifdef USE_FACTORY
-  private:
+private:
     static Fopr *create_object() { return new Fopr_Clover(); }
 
     static Fopr *create_object_with_arg(const std::string &repr) { return new Fopr_Clover(repr); }
@@ -123,7 +123,7 @@ class Fopr_Clover : public Fopr {
         return new Fopr_Clover(params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init = true;
         init &= Fopr::Factory_noarg::Register("Clover", create_object);

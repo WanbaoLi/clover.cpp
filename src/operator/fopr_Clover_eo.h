@@ -1,9 +1,9 @@
 /*!
-        @file    fopr_Clover_eo.h
+    @file    fopr_Clover_eo.h
 
-        @brief  奇偶预条件 Clover 费米子算符类 Fopr_Clover_eo 的声明。
+    @brief  奇偶预条件 Clover 费米子算符类 Fopr_Clover_eo 的声明。
 
-        @author  Satoru Ueda (maintailed by H. Matsufuru)
+    @author  Satoru Ueda (maintailed by H. Matsufuru)
 */
 
 #ifndef FOPR_CLOVER_EO_INCLUDED
@@ -30,13 +30,13 @@ using Bridge::vout;
                                         [21 Mar 2015 Y.Namekawa]
     为 ver.2.0 做了修改。
                                         [04 Dec 2021 H.Matsufuru]
- */
+*/
 
 class Fopr_Clover_eo : public Fopr_eo {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     // 输入参数
     double m_kappa;              //!< 跃迁参数
     double m_cSW;                //!< clover 系数
@@ -62,7 +62,7 @@ class Fopr_Clover_eo : public Fopr_eo {
     bool m_compact_inverse = false;
     bool m_is_initial_step; //!< 避免重复设置
 
-  public:
+public:
     DEPRECATED
     Fopr_Clover_eo(const std::string repr) { init(repr); }
 
@@ -117,7 +117,7 @@ class Fopr_Clover_eo : public Fopr_eo {
     //! 返回浮点运算次数。
     double flop_count();
 
-  private:
+private:
     void init(const std::string repr);
 
     void init(const Parameters &params);
@@ -128,7 +128,7 @@ class Fopr_Clover_eo : public Fopr_eo {
     void tidyup();
 
 #ifdef USE_FACTORY
-  private:
+private:
     static Fopr *create_object_with_repr(const std::string &repr) {
         return new Fopr_Clover_eo(repr);
     }
@@ -137,7 +137,7 @@ class Fopr_Clover_eo : public Fopr_eo {
         return new Fopr_Clover_eo(params);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init = true;
         init &= Fopr::Factory_string::Register("Clover_eo", create_object_with_repr);

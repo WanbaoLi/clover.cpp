@@ -1,9 +1,9 @@
 /*!
-        @file    field_G_imp.cpp
+    @file    field_G_imp.cpp
 
-        @brief   Field_G 的成员函数实现。
+    @brief   Field_G 的成员函数实现。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #include "field/field_G.h"

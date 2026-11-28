@@ -1,10 +1,10 @@
 /*!
-        @file    gammaMatrixSet.cpp
+    @file    gammaMatrixSet.cpp
 
-        @brief   Gamma 矩阵集合子类的工厂注册
+    @brief   Gamma 矩阵集合子类的工厂注册
 
-        @author  Hideo Matsufuru (matsufuru)
- */
+    @author  Hideo Matsufuru (matsufuru)
+*/
 
 #include "math/gammaMatrixSet.h"
 

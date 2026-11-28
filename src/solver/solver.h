@@ -1,9 +1,9 @@
 /*!
-        @file    solver.h
+    @file    solver.h
 
-        @brief   线性求解器类族的基类
+    @brief   线性求解器类族的基类
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef SOLVER_INCLUDED
@@ -26,19 +26,19 @@
     增加 restart。              [22 Feb 2016 Y.Namekawa]
     增加 flop_count。           [ 8 Aug 2016 Y.Namekawa]
     增加 use_init_guess。       [ 7 Jul 2017 Y.Namekawa]
- */
+*/
 
 class Solver {
-  public:
+public:
     Solver() {}
 
     virtual ~Solver() {}
 
-  private:
+private:
     Solver(const Solver &);
     Solver &operator=(const Solver &);
 
-  public:
+public:
     virtual void set_parameters(const Parameters &params) = 0;
 
     virtual void set_parameters(const int Niter, const int Nrestart, const double Stop_cond) = 0;
@@ -55,7 +55,7 @@ class Solver {
     virtual double flop_count() = 0;
 
 #ifdef USE_FACTORY
-  public:
+public:
     typedef Solver *(*ProductCreator)(Fopr *);
     typedef Solver *(*ProductCreator_params)(Fopr *, const Parameters &);
 

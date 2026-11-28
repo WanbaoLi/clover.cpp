@@ -1,10 +1,10 @@
 /*!
-        @file    mat_SU_N.cpp
+    @file    mat_SU_N.cpp
 
-        @brief   SU(N) 矩阵类的实现
+    @brief   SU(N) 矩阵类的实现
 
-        @author  Hideo Matsufuru (matsufuru)
- */
+    @author  Hideo Matsufuru (matsufuru)
+*/
 
 #include "math/mat_SU_N.h"
 using namespace SU_N;

@@ -1,9 +1,9 @@
 /*!
-        @file    field.cpp
+    @file    field.cpp
 
-        @brief   Field 类的成员函数实现。
+    @brief   Field 类的成员函数实现。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "field/field.h"

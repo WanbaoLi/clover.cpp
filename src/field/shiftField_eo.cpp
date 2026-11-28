@@ -1,9 +1,9 @@
 /*!
-        @file    shiftField_eo.cpp
+    @file    shiftField_eo.cpp
 
-        @brief   ShiftField_eo 的成员函数实现。
+    @brief   ShiftField_eo 的成员函数实现。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "field/shiftField_eo.h"

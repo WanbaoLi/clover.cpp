@@ -1,7 +1,7 @@
 /*!
-        @file    afield.cpp
-        @brief   AField 模板在 QXS 后端下的显式实例化
-        @author  Hideo Matsufuru (matufuru)
+    @file    afield.cpp
+    @brief   AField 模板在 QXS 后端下的显式实例化
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "field/afield.h"

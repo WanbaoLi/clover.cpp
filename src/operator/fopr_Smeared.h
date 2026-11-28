@@ -1,7 +1,7 @@
 /*!
-        @file    fopr_Smeared.h
-        @brief  涂抹费米子算符类 Fopr_Smeared 的声明。
-        @author  Hideo Matsufuru (matufuru)
+    @file    fopr_Smeared.h
+    @brief  涂抹费米子算符类 Fopr_Smeared 的声明。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FOPR_SMEARED_INCLUDED
@@ -25,104 +25,104 @@ using Bridge::vout;
                                   [24 Dec 2011 H.Matsufuru]
     引入 unique_ptr 以避免内存泄漏。
                                   [21 Mar 2015 Y.Namekawa]
- */
+*/
 
 typedef AFopr_Smeared<Field> Fopr_Smeared;
 
 /*
-class Fopr_Smeared : public Fopr
-{
- public:
-  static const std::string class_name;
+    class Fopr_Smeared : public Fopr
+    {
+     public:
+      static const std::string class_name;
 
- private:
-  Bridge::VerboseLevel m_vl;
+     private:
+      Bridge::VerboseLevel m_vl;
 
-  Fopr *m_fopr;
-  Director_Smear *m_dr_smear;
+      Fopr *m_fopr;
+      Director_Smear *m_dr_smear;
 
- public:
-  //! 构造函数需要 Fopr 和 Director_Smear 对象
-  Fopr_Smeared(Fopr *fopr, Director_Smear *dr_smear)
-    : m_vl(CommonParameters::Vlevel()), m_fopr(fopr), m_dr_smear(dr_smear) {}
+     public:
+      //! 构造函数需要 Fopr 和 Director_Smear 对象
+      Fopr_Smeared(Fopr *fopr, Director_Smear *dr_smear)
+        : m_vl(CommonParameters::Vlevel()), m_fopr(fopr), m_dr_smear(dr_smear) {}
 
-  Fopr_Smeared(Fopr *fopr, Director_Smear *dr_smear, const Parameters& params)
-    : m_vl(CommonParameters::Vlevel()), m_fopr(fopr), m_dr_smear(dr_smear)
-  {
-    set_parameters(params);
-  }
+      Fopr_Smeared(Fopr *fopr, Director_Smear *dr_smear, const Parameters& params)
+        : m_vl(CommonParameters::Vlevel()), m_fopr(fopr), m_dr_smear(dr_smear)
+      {
+        set_parameters(params);
+      }
 
-  void set_parameters(const Parameters&);
+      void set_parameters(const Parameters&);
 
-  void get_parameters(Parameters&) const;
+      void get_parameters(Parameters&) const;
 
-  //! 设置指向原始细链接变量的指针
-  void set_config(Field *U);
+      //! 设置指向原始细链接变量的指针
+      void set_config(Field *U);
 
-  //! 乘以涂抹后的费米子算符
-  void mult(Field& v, const Field& f)
-  {
-    m_fopr->mult(v, f);
-  }
+      //! 乘以涂抹后的费米子算符
+      void mult(Field& v, const Field& f)
+      {
+        m_fopr->mult(v, f);
+      }
 
-  //! 乘以涂抹后的费米子算符
-  void mult_dag(Field& v, const Field& f)
-  {
-    m_fopr->mult_dag(v, f);
-  }
+      //! 乘以涂抹后的费米子算符
+      void mult_dag(Field& v, const Field& f)
+      {
+        m_fopr->mult_dag(v, f);
+      }
 
-  //! 设置费米子算符的模式
-  void set_mode(const std::string mode)
-  {
-    m_fopr->set_mode(mode);
-  }
+      //! 设置费米子算符的模式
+      void set_mode(const std::string mode)
+      {
+        m_fopr->set_mode(mode);
+      }
 
-  std::string get_mode() const
-  {
-    return m_fopr->get_mode();
-  }
+      std::string get_mode() const
+      {
+        return m_fopr->get_mode();
+      }
 
-  void mult_up(const int mu, Field& v, const Field& w)
-  {
-    m_fopr->mult_up(mu, v, w);
-  }
+      void mult_up(const int mu, Field& v, const Field& w)
+      {
+        m_fopr->mult_up(mu, v, w);
+      }
 
-  void mult_dn(const int mu, Field& v, const Field& w)
-  {
-    m_fopr->mult_dn(mu, v, w);
-  }
+      void mult_dn(const int mu, Field& v, const Field& w)
+      {
+        m_fopr->mult_dn(mu, v, w);
+      }
 
-  int field_nvol() { return m_fopr->field_nvol(); }
-  int field_nin() { return m_fopr->field_nin(); }
-  int field_nex() { return m_fopr->field_nex(); }
+      int field_nvol() { return m_fopr->field_nvol(); }
+      int field_nin() { return m_fopr->field_nin(); }
+      int field_nex() { return m_fopr->field_nex(); }
 
-  //! 返回浮点运算次数。
-  double flop_count();
+      //! 返回浮点运算次数。
+      double flop_count();
 
-#ifdef USE_FACTORY
- private:
-  static Fopr *create_object(Fopr *fopr, Director *director)
-  {
-    return new Fopr_Smeared(fopr, dynamic_cast<Director_Smear *>(director));
-  }
+    #ifdef USE_FACTORY
+     private:
+      static Fopr *create_object(Fopr *fopr, Director *director)
+      {
+        return new Fopr_Smeared(fopr, dynamic_cast<Director_Smear *>(director));
+      }
 
-  static Fopr *create_object_with_params(Fopr *fopr, Director *director, const Parameters& params)
-  {
-    return new Fopr_Smeared(fopr, dynamic_cast<Director_Smear *>(director), params);
-  }
+      static Fopr *create_object_with_params(Fopr *fopr, Director *director, const Parameters& params)
+      {
+        return new Fopr_Smeared(fopr, dynamic_cast<Director_Smear *>(director), params);
+      }
 
- public:
-  static bool register_factory()
-  {
-    bool init = true;
-    init &= Fopr::Factory_fopr_director::Register("Smeared", create_object);
-    // init &= Fopr::Factory_fopr_director_params::Register("Smeared", create_object_with_params);
-    return init;
-  }
-#endif
+     public:
+      static bool register_factory()
+      {
+        bool init = true;
+        init &= Fopr::Factory_fopr_director::Register("Smeared", create_object);
+        // init &= Fopr::Factory_fopr_director_params::Register("Smeared", create_object_with_params);
+        return init;
+      }
+    #endif
 
 
-};
+    };
 
 */
 #endif

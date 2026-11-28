@@ -1,7 +1,7 @@
 /*!
-      @file    bridgeQXS_Clover_coarse.h
-      @brief   BridgeQXS 粗格点 Clover 内核的接口声明
-      @author  Isaku Kanamori (kanamori)
+    @file    bridgeQXS_Clover_coarse.h
+    @brief   BridgeQXS 粗格点 Clover 内核的接口声明
+    @author  Isaku Kanamori (kanamori)
 */
 
 #ifndef BRIDGEQXS_CLOVER_COARSE_INCLUDED

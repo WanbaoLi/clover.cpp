@@ -1,7 +1,7 @@
 /*!
-        @file    asolver_SAP.cpp
-        @brief   SAP 求解器（QXS 版本）
-        @author  KANAMORI Issaku (kanamori)
+    @file    asolver_SAP.cpp
+    @brief   SAP 求解器（QXS 版本）
+    @author  KANAMORI Issaku (kanamori)
 */
 #include "solver/asolver_SAP.h"
 
@@ -13,9 +13,9 @@
 // #define DEBUG
 
 /*!
-        @file    asolver_SAP.cpp
-        @brief   SAP 求解器（QXS 版本）
-        @author  KANAMORI Issaku (kanamori)
+    @file    asolver_SAP.cpp
+    @brief   SAP 求解器（QXS 版本）
+    @author  KANAMORI Issaku (kanamori)
 */
 
 namespace {

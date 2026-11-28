@@ -1,9 +1,9 @@
 /*!
-        @file    afopr_eo.h
+    @file    afopr_eo.h
 
-        @brief  奇偶预条件费米子算符基类 AFopr_eo 的声明。
+    @brief  奇偶预条件费米子算符基类 AFopr_eo 的声明。
 
-        @author  Satoru Ueda  (sueda)
+    @author  Satoru Ueda  (sueda)
 */
 
 #ifndef AFOPR_EO_INCLUDED
@@ -25,10 +25,10 @@
 */
 
 template <typename AFIELD> class AFopr_eo : public AFopr<AFIELD> {
-  protected:
+protected:
     static const std::string class_name;
 
-  public:
+public:
     virtual ~AFopr_eo() {}
 
     // 奇偶费米子算符相关方法

@@ -1,11 +1,11 @@
 /*!
 
-        @file    MultiGrid_Clover.h
+    @file    MultiGrid_Clover.h
 
-        @brief   Clover 费米子的多重网格操作（模板版本）
+    @brief   Clover 费米子的多重网格操作（模板版本）
 
-        @author  KANAMORI Issaku (kanamori)
- */
+    @author  KANAMORI Issaku (kanamori)
+*/
 
 #ifndef MULTIGRID_CLOVER_H_INCLUDED
 #define MULTIGRID_CLOVER_H_INCLUDED
@@ -14,7 +14,7 @@
 
 template <class AFIELD1, class AFIELD2>
 class MultiGrid_Clover : public MultiGrid<AFIELD1, AFIELD2> {
-  public:
+public:
     typedef AFIELD1 AField_coarse_t;
     typedef AFIELD2 AField_fine_t;
     typedef AIndex_block_lex<typename AFIELD2::real_t, AFIELD2::IMPL> Index_t;
@@ -23,7 +23,7 @@ class MultiGrid_Clover : public MultiGrid<AFIELD1, AFIELD2> {
     typedef void Afopr_coarse_t;
     static const std::string class_name;
 
-  protected:
+protected:
     using MultiGrid<AFIELD1, AFIELD2>::m_vl;
     //  AFopr<AFIELD1> *m_afopr_coarse; // only the fine op. is needed
     AFopr<AFIELD2> *m_afopr_fine = nullptr;
@@ -41,7 +41,7 @@ class MultiGrid_Clover : public MultiGrid<AFIELD1, AFIELD2> {
 
     mutable std::vector<typename AFIELD2::complex_t> m_coarse_array;
 
-  public:
+public:
     MultiGrid_Clover() {}
     MultiGrid_Clover(const std::vector<int> &coarse_lattice, const std::vector<int> &fine_lattice,
                      const int nin, const int nvec) {

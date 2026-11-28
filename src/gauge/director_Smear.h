@@ -1,7 +1,7 @@
 /*!
-        @file    director_Smear.h
-        @brief   涂抹配置管理器的声明。
-        @author  Hideo Matsufuru (matufuru)
+    @file    director_Smear.h
+    @brief   涂抹配置管理器的声明。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef DIRECTOR_SMEAR_INCLUDED
@@ -18,21 +18,21 @@ using Bridge::vout;
 //! 涂抹后规范场组态的管理器。
 
 /*!
-    该 director 类管理涂抹后的规范场组态。
-                             [28 Dec 2011 H.Matsufuru]
-    实现 YAML。
-    [14 Nov 2012 Y.Namekawa]
-                             引入 unique_ptr 以避免内存泄漏。
-    [21 Mar 2015 Y.Namekawa]
- 应用多线程。
- [01 Feb 2026 H.Matsufuru]
- */
+       该 director 类管理涂抹后的规范场组态。
+                                [28 Dec 2011 H.Matsufuru]
+       实现 YAML。
+       [14 Nov 2012 Y.Namekawa]
+                                引入 unique_ptr 以避免内存泄漏。
+       [21 Mar 2015 Y.Namekawa]
+    应用多线程。
+    [01 Feb 2026 H.Matsufuru]
+*/
 
 class Director_Smear : public Director {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     Bridge::VerboseLevel m_vl;
 
     int m_Nsmear;                  //!< 涂抹次数
@@ -41,7 +41,7 @@ class Director_Smear : public Director {
     std::vector<Field_G> m_Usmear; //!< 涂抹后的组态
     int m_status_linkv;            //!< 链接变量更新时置零
 
-  public:
+public:
     //! 构造函数需要 Smear 对象指针
     Director_Smear(Smear *smear) : m_smear(smear) { init(); }
 
@@ -69,7 +69,7 @@ class Director_Smear : public Director {
     //! 组态更新时调用
     void notify_linkv() { m_status_linkv = 0; }
 
-  private:
+private:
     void init(const Parameters &params);
 
     void init();

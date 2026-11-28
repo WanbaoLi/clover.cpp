@@ -1,7 +1,7 @@
 /*!
-      @file    mult_Wilson_parts_qxs_org-inc.h
-      @brief  Wilson 算符 mult 各分量运算的原始 QXS 实现。
-      @author  Hideo Matsufuru (matufuru)
+    @file    mult_Wilson_parts_qxs_org-inc.h
+    @brief  Wilson 算符 mult 各分量运算的原始 QXS 实现。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef MULT_WILSON_PARTS_QXS_H
@@ -10,14 +10,14 @@
 namespace {
 
 /*
-inline void check_setup()
-{
-  if(VLENX * VLENY != VLEN){
-    vout.crucial("VLENX = %d, VLENY = %d, VLEN = %d are inconsistent",
-                 VLENX, VLENY, VLEN);
-    exit(EXIT_FAILURE);
-  }
-}
+    inline void check_setup()
+    {
+      if(VLENX * VLENY != VLEN){
+        vout.crucial("VLENX = %d, VLENY = %d, VLEN = %d are inconsistent",
+                     VLENX, VLENY, VLEN);
+        exit(EXIT_FAILURE);
+      }
+    }
 */
 template <typename REALTYPE> inline void mult_wilson_xp1(REALTYPE *buf, REALTYPE *v1) {
     REALTYPE vt[VLENY * NVCD];

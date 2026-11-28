@@ -1,10 +1,10 @@
 /*!
-        @file    bridgeIO.cpp
+    @file    bridgeIO.cpp
 
-        @brief   BridgeIO 的实现：并行环境下可控制日志级别的输出
+    @brief   BridgeIO 的实现：并行环境下可控制日志级别的输出
 
-        @author  Satoru Ueda (maintained by I.Kanamori)
- */
+    @author  Satoru Ueda (maintained by I.Kanamori)
+*/
 
 #include "io/bridgeIO.h"
 #include "runtime/commonParameters.h"

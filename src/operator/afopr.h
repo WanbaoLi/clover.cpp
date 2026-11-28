@@ -1,9 +1,9 @@
 /*!
-        @file    afopr.h
+    @file    afopr.h
 
-        @brief  费米子算符基类模板 AFopr 的通用接口声明。
+    @brief  费米子算符基类模板 AFopr 的通用接口声明。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef AFOPR_INCLUDED
@@ -37,19 +37,19 @@ class Field;
 */
 
 template <typename AFIELD> class AFopr {
-  protected:
+protected:
     static const std::string class_name;
 
-  public:
+public:
     AFopr() {}
     virtual ~AFopr() {}
 
-  private:
+private:
     //! 禁止拷贝
     AFopr(const AFopr &);
     AFopr &operator=(const AFopr &);
 
-  public:
+public:
     //! 通过 Parameter 对象设置参数：由子类实现。
     virtual void set_parameters(const Parameters &params) {
         vout.crucial("AFopr: set_parameters not implemented.\n");
@@ -161,7 +161,7 @@ template <typename AFIELD> class AFopr {
     }
 
 #ifdef USE_FACTORY
-  public:
+public:
     typedef AFopr *(*ProductCreator_noarg)();
     typedef AFopr *(*ProductCreator_fopr)(AFopr *fopr);
 

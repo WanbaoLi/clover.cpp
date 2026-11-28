@@ -1,7 +1,7 @@
 /*!
-        @file    force_F_Clover_Nf2.h
-        @brief   Nf=2 Clover 夸克作用量力的计算。
-        @author  Hideo Matsufuru (matufuru)
+    @file    force_F_Clover_Nf2.h
+    @brief   Nf=2 Clover 夸克作用量力的计算。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef FORCE_F_CLOVER_NF2_INCLUDED
@@ -17,20 +17,20 @@ using Bridge::vout;
 //! Clover 夸克作用量的力计算。
 
 /*!
-    目前 gamma 矩阵仅支持 Dirac 表示。
-    [28 Dec 2011 H.Matsufuru]
-    （编码历史将从 trac 恢复。）
-    实现 YAML。
-    [14 Nov 2012 Y.Namekawa]
- 应用多线程。
- [03 Jan 2026 H.Matsufuru]
- */
+       目前 gamma 矩阵仅支持 Dirac 表示。
+       [28 Dec 2011 H.Matsufuru]
+       （编码历史将从 trac 恢复。）
+       实现 YAML。
+       [14 Nov 2012 Y.Namekawa]
+    应用多线程。
+    [03 Jan 2026 H.Matsufuru]
+*/
 
 class Force_F_Clover_Nf2 : public Force {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     int m_Ndim;                  //!< 时空维度
     double m_kappa;              //!< 跃迁参数
     double m_cSW;                //!< clover 系数
@@ -51,7 +51,7 @@ class Force_F_Clover_Nf2 : public Force {
     Field_F *m_zeta;
     Field_F *m_eta;
 
-  public:
+public:
     DEPRECATED
     Force_F_Clover_Nf2() { init("Dirac"); /* 默认 gamma 矩阵表示 */ }
 
@@ -82,7 +82,7 @@ class Force_F_Clover_Nf2 : public Force {
     //! 用于涂抹力的递推计算。
     void force_udiv1(Field &force, const Field &zeta, const Field &eta);
 
-  private:
+private:
     //! 已过时的初始化。
     void init(const std::string);
 

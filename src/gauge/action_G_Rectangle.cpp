@@ -1,9 +1,9 @@
 /*!
-        @file    action_G_Rectangle.cpp
+    @file    action_G_Rectangle.cpp
 
-        @brief   矩形规范作用量的实现。
+    @brief   矩形规范作用量的实现。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #include "gauge/action_G_Rectangle.h"

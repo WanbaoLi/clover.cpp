@@ -1,7 +1,7 @@
 /*!
-      @file    mult_Wilson_qxs-inc.h
-      @brief   Wilson 乘法的 QXS 实现
-      @author  Hideo Matsufuru (matufuru)
+    @file    mult_Wilson_qxs-inc.h
+    @brief   Wilson 乘法的 QXS 实现
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef MULT_WILSON_QXS_INCLUDED

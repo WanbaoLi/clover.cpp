@@ -1,7 +1,7 @@
 /*!
-      @file    mult_Clover_qxs-inc.h
-      @brief   Clover 乘法的 QXS 实现
-      @author  Hideo Matsufuru (matufuru)
+    @file    mult_Clover_qxs-inc.h
+    @brief   Clover 乘法的 QXS 实现
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef MULT_CLOVER_QXS_INCLUDED

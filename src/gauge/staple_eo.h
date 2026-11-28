@@ -1,9 +1,9 @@
 /*!
-        @file    staple_eo.h
+    @file    staple_eo.h
 
-        @brief   奇偶规范场的 staple 构造声明。
+    @brief   奇偶规范场的 staple 构造声明。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef STAPLE_EO_INCLUDED
@@ -18,19 +18,19 @@
 //! staple 构造。
 
 /*!
-    奇偶规范场的 staple 构造。
-                                    [28 Dec 2011 H.Matsufuru]
-    引入工厂。
-    [24 Jan 2017 Y.Namekawa]
-                                    应用多线程。
- [02 Dec 2021 H.Matsufuru]
- */
+       奇偶规范场的 staple 构造。
+                                       [28 Dec 2011 H.Matsufuru]
+       引入工厂。
+       [24 Jan 2017 Y.Namekawa]
+                                       应用多线程。
+    [02 Dec 2021 H.Matsufuru]
+*/
 
 class Staple_eo : public Staple {
-  public:
+public:
     static const std::string class_name;
 
-  private:
+private:
     Bridge::VerboseLevel m_vl;
 
     std::string m_filename_output;
@@ -44,14 +44,14 @@ class Staple_eo : public Staple {
     Field_G m_w1, m_w2;
     Field_G m_Umu, m_Unu;
 
-  public:
+public:
     Staple_eo() { init(); }
 
     Staple_eo(const Parameters &params) { init(params); }
 
     ~Staple_eo() { tidyup(); }
 
-  public:
+public:
     void set_parameters(const Parameters &params);
 
     void get_parameters(Parameters &params) const;
@@ -68,7 +68,7 @@ class Staple_eo : public Staple {
 
     void staple(Field_G &, const Field_G &, const int);
 
-  private:
+private:
     // 初始化（已过时）。
     void init();
 
@@ -87,10 +87,10 @@ class Staple_eo : public Staple {
     double plaq_t_impl(const Field_G &);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static Staple *create_object() { return new Staple_eo(); }
 
-  public:
+public:
     static bool register_factory() { return Staple::Factory::Register("EvenOdd", create_object); }
 #endif
 };

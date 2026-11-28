@@ -1,9 +1,9 @@
 /*!
-        @file    force_G_Rectangle.cpp
+    @file    force_G_Rectangle.cpp
 
-        @brief   矩形规范作用量的力实现。
+    @brief   矩形规范作用量的力实现。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #include "force/force_G_Rectangle.h"

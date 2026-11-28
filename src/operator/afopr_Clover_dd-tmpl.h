@@ -1,7 +1,7 @@
 /*!
-      @file    afopr_Clover_dd-tmpl.h
-      @brief  域分解 Clover 费米子算符模板类的实现。
-      @author  Hideo Matsufuru (matufuru)
+    @file    afopr_Clover_dd-tmpl.h
+    @brief  域分解 Clover 费米子算符模板类的实现。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "runtime/threadManager.h"
@@ -991,40 +991,40 @@ void AFopr_Clover_dd<AFIELD>::mult_ddn(AFIELD &v, const AFIELD &w, const int mu)
 }
 
 /*
-template<typename AFIELD>
-void AFopr_Clover_dd<AFIELD>::mult_block_hop(AFIELD &v, const AFIELD &w,
-                                             int mu)
-{
-  real_t *vp = v.ptr(0);
-  real_t *wp = const_cast<AFIELD*>(&w)->ptr(0);
+    template<typename AFIELD>
+    void AFopr_Clover_dd<AFIELD>::mult_block_hop(AFIELD &v, const AFIELD &w,
+                                                 int mu)
+    {
+      real_t *vp = v.ptr(0);
+      real_t *wp = const_cast<AFIELD*>(&w)->ptr(0);
 
-#pragma omp barrier
+    #pragma omp barrier
 
-  clear(vp);
+      clear(vp);
 
-  if(mu == 0){
-    mult_xp(vp, wp, 1);
-    scal_local(vp, real_t(-1.0));
-    mult_xp(vp, wp, 0);
-  }else if(mu == 1){
-    mult_yp(vp, wp, 1);
-    scal_local(vp, real_t(-1.0));
-    mult_yp(vp, wp, 0);
-  }else if(mu == 2){
-    mult_zp(vp, wp, 1);
-    scal_local(vp, real_t(-1.0));
-    mult_zp(vp, wp, 0);
-  }else if(mu == 3){
-    mult_tp(vp, wp, 1);
-    scal_local(vp, real_t(-1.0));
-    mult_tp(vp, wp, 0);
-  }
+      if(mu == 0){
+        mult_xp(vp, wp, 1);
+        scal_local(vp, real_t(-1.0));
+        mult_xp(vp, wp, 0);
+      }else if(mu == 1){
+        mult_yp(vp, wp, 1);
+        scal_local(vp, real_t(-1.0));
+        mult_yp(vp, wp, 0);
+      }else if(mu == 2){
+        mult_zp(vp, wp, 1);
+        scal_local(vp, real_t(-1.0));
+        mult_zp(vp, wp, 0);
+      }else if(mu == 3){
+        mult_tp(vp, wp, 1);
+        scal_local(vp, real_t(-1.0));
+        mult_tp(vp, wp, 0);
+      }
 
-  scal_local(vp, -m_CKs);
+      scal_local(vp, -m_CKs);
 
-#pragma omp barrier
+    #pragma omp barrier
 
-}
+    }
 */
 
 template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::H(AFIELD &v, const AFIELD &w) {
@@ -1654,12 +1654,11 @@ template <typename AFIELD> double AFopr_Clover_dd<AFIELD>::flop_count_sap() {
             2.0 * static_cast<double>(hop_t_site * block_x * block_y * block_z * (block_t - 1));
 
         // clover 项乘法假定已旋转到手征表示。
-        double flop_clover =
-            static_cast<double>(m_Nc * m_Nd *
-                                (2                                 // Dirac -> 手征
-                                 + 2 * (2 * (m_Nc * m_Nd - 1) + 1) // clover 项乘法
-                                 + 2                               // 手征 -> Dirac
-                                 + 2));                            // 加到向量
+        double flop_clover = static_cast<double>(m_Nc * m_Nd *
+                                                 (2                                 // Dirac -> 手征
+                                                  + 2 * (2 * (m_Nc * m_Nd - 1) + 1) // clover 项乘法
+                                                  + 2                               // 手征 -> Dirac
+                                                  + 2));                            // 加到向量
 
         double flop_aypx = static_cast<double>(accum_site);
 

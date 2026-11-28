@@ -1,7 +1,7 @@
 /*!
-        @file    aforce_F.h
-        @brief   费米子力计算的模板基类。
-        @author  Hideo Matsufuru (matufuru)
+    @file    aforce_F.h
+    @brief   费米子力计算的模板基类。
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #ifndef AFORCE_F_INCLUDED
@@ -30,7 +30,7 @@ using Bridge::vout;
 */
 
 template <typename AFIELD> class AForce_F {
-  protected:
+protected:
     // Bridge::VerboseLevel m_vl;
     static const std::string class_name;
 
@@ -42,19 +42,19 @@ template <typename AFIELD> class AForce_F {
     Field_G *m_force_tmp; //!< corelib 实现中使用
                           // Field_G *m_force1;     //!< used for corelib implementation
 
-  public:
+public:
     AForce_F() : m_U(0) { init(); }
 
     virtual ~AForce_F() { tidyup(); }
 
-  private:
+private:
     //! 不可复制
     AForce_F(const AForce_F<AFIELD> &);
 
     //! 不可复制
     AForce_F &operator=(const AForce_F &);
 
-  public:
+public:
     //! 由 Parameter 对象设置参数：在子类中实现。
     virtual void set_parameters(const Parameters &params) {
         vout.crucial("AFopr: set_parameters not implemented.\n");
@@ -72,8 +72,7 @@ template <typename AFIELD> class AForce_F {
     virtual void set_config(Field *) = 0;
 
     //! 在 Force 中，当 H 非厄米时模式设置是可选的。
-    virtual void set_mode(const std::string &mode) { /* 若子类中未定义则不做任何事。 */
-    }
+    virtual void set_mode(const std::string &mode) { /* 若子类中未定义则不做任何事。 */ }
 
     //  virtual void force_core(Field&, const Field&);
     virtual void force_core(AFIELD &, const AFIELD &);
@@ -87,7 +86,7 @@ template <typename AFIELD> class AForce_F {
     //  virtual void force_udiv1(Field&, const Field&, const Field&) {}
     virtual void force_udiv1(AFIELD &, const AFIELD &, const AFIELD &) {}
 
-  private:
+private:
     //! 初始化函数。
     virtual void init();
 
@@ -101,7 +100,7 @@ template <typename AFIELD> class AForce_F {
     virtual void mult_generator(Field_G &);
 
 #ifdef USE_FACTORY
-  public:
+public:
     typedef AForce_F *(*ProductCreator_noarg)();
     typedef AForce_F *(*ProductCreator_string)(const std::string &arg);
     typedef AForce_F *(*ProductCreator_params)(const Parameters &params);
@@ -165,24 +164,24 @@ template <typename AFIELD> class AForce_F {
     }
 
     /*
-    static AForce_F *New(const IdentifierType& subtype, AFopr *fopr)
-    {
-      ProductCreator_fopr p = Factory_fopr::Find(subtype);
-      return p ? (*p)(fopr) : 0;
-    }
+        static AForce_F *New(const IdentifierType& subtype, AFopr *fopr)
+        {
+          ProductCreator_fopr p = Factory_fopr::Find(subtype);
+          return p ? (*p)(fopr) : 0;
+        }
 
-    static AForce_F *New(const IdentifierType& subtype, unique_ptr<AFopr>& fopr)
-    {
-      ProductCreator_fopr p = Factory_fopr::Find(subtype);
-      return p ? (*p)(fopr.get()) : 0;
-    }
+        static AForce_F *New(const IdentifierType& subtype, unique_ptr<AFopr>& fopr)
+        {
+          ProductCreator_fopr p = Factory_fopr::Find(subtype);
+          return p ? (*p)(fopr.get()) : 0;
+        }
 
-    static AForce_F *New(const IdentifierType& subtype, unique_ptr<AFopr>& fopr,
-              unique_ptr<Director>& director)
-    {
-      ProductCreator_fopr_director p = Factory_fopr_director::Find(subtype);
-      return p ? (*p)(fopr.get(), director.get()) : 0;
-    }
+        static AForce_F *New(const IdentifierType& subtype, unique_ptr<AFopr>& fopr,
+                  unique_ptr<Director>& director)
+        {
+          ProductCreator_fopr_director p = Factory_fopr_director::Find(subtype);
+          return p ? (*p)(fopr.get(), director.get()) : 0;
+        }
     */
 
 #ifdef USE_FACTORY_AUTOREGISTER

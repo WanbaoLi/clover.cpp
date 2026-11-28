@@ -1,9 +1,9 @@
 /*!
-        @file    randomNumbers_Mseries.cpp
+    @file    randomNumbers_Mseries.cpp
 
-        @brief   M 序列随机数生成器的实现。
+    @brief   M 序列随机数生成器的实现。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include "runtime/randomNumbers_Mseries.h"

@@ -1,8 +1,8 @@
 /*!
-      @file    asolver_SAP_MINRES-tmpl.h
-      @brief   SAP 求解器内的 MINRES 求解器（模板版本）
-      @author  KANAMORI Issaku (kanamori)
- */
+    @file    asolver_SAP_MINRES-tmpl.h
+    @brief   SAP 求解器内的 MINRES 求解器（模板版本）
+    @author  KANAMORI Issaku (kanamori)
+*/
 
 template <typename AFIELD>
 const std::string ASolver_SAP_MINRES<AFIELD>::class_name = "ASolver_SAP_MINRES";
@@ -164,26 +164,26 @@ template <typename AFIELD> void ASolver_SAP_MINRES<AFIELD>::calc_flop_each() {
 
     /*
 
-    int block_x=m_block_index->fine_lattice_size(0)/m_block_index->coarse_lattice_size(0);
-    int block_y=m_block_index->fine_lattice_size(1)/m_block_index->coarse_lattice_size(1);
-    int block_z=m_block_index->fine_lattice_size(2)/m_block_index->coarse_lattice_size(2);
-    int block_t=m_block_index->fine_lattice_size(3)/m_block_index->coarse_lattice_size(3);
+        int block_x=m_block_index->fine_lattice_size(0)/m_block_index->coarse_lattice_size(0);
+        int block_y=m_block_index->fine_lattice_size(1)/m_block_index->coarse_lattice_size(1);
+        int block_z=m_block_index->fine_lattice_size(2)/m_block_index->coarse_lattice_size(2);
+        int block_t=m_block_index->fine_lattice_size(3)/m_block_index->coarse_lattice_size(3);
 
-    constexpr int clover_site = 4*Nc*Nc*Nd*Nd;
-    constexpr int hop_x_site= Nc*Nd*(4*Nc+2);
-    constexpr int hop_y_site= Nc*Nd*(4*Nc+2);
-    constexpr int hop_z_site= Nc*Nd*(4*Nc+2);
-    constexpr int hop_t_site= Nc*Nd*(4*Nc+1);
-    constexpr int accum_site= 4*Nc*Nd;
+        constexpr int clover_site = 4*Nc*Nc*Nd*Nd;
+        constexpr int hop_x_site= Nc*Nd*(4*Nc+2);
+        constexpr int hop_y_site= Nc*Nd*(4*Nc+2);
+        constexpr int hop_z_site= Nc*Nd*(4*Nc+2);
+        constexpr int hop_t_site= Nc*Nd*(4*Nc+1);
+        constexpr int accum_site= 4*Nc*Nd;
 
-    // 假定使用 Dirac 表示
-    // todo move flop_fopr to the Clover (or Clover_SAP?)
-    double flop_x=2.0*static_cast<double>(hop_x_site)*(block_x-1)*block_y*block_z*block_t*nvol2*NPE;
-    double flop_y=2.0*static_cast<double>(hop_y_site)*block_x*(block_y-1)*block_z*block_t*nvol2*NPE;
-    double flop_z=2.0*static_cast<double>(hop_z_site)*block_x*block_y*(block_z-1)*block_t*nvol2*NPE;
-    double flop_t=2.0*static_cast<double>(hop_t_site)*block_x*block_y*block_z*(block_t-1)*nvol2*NPE;
-    double flop_fopr
-      =flop_x+flop_y+flop_z+flop_t+static_cast<double>(clover_site+accum_site)*nvol2*NPE;
+        // 假定使用 Dirac 表示
+        // todo move flop_fopr to the Clover (or Clover_SAP?)
+        double flop_x=2.0*static_cast<double>(hop_x_site)*(block_x-1)*block_y*block_z*block_t*nvol2*NPE;
+        double flop_y=2.0*static_cast<double>(hop_y_site)*block_x*(block_y-1)*block_z*block_t*nvol2*NPE;
+        double flop_z=2.0*static_cast<double>(hop_z_site)*block_x*block_y*(block_z-1)*block_t*nvol2*NPE;
+        double flop_t=2.0*static_cast<double>(hop_t_site)*block_x*block_y*block_z*(block_t-1)*nvol2*NPE;
+        double flop_fopr
+          =flop_x+flop_y+flop_z+flop_t+static_cast<double>(clover_site+accum_site)*nvol2*NPE;
     */
 
     double flop_fopr = m_fopr->flop_count_sap();

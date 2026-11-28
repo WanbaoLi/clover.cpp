@@ -100,7 +100,7 @@ inline std::string sha256(const void *data, std::size_t size) {
 namespace clover_checkpoint {
 // 这个失败已经过 MPI 归约，所有 rank 对“要一起退出”达成一致。
 class CollectiveError : public std::runtime_error {
-  public:
+public:
     using std::runtime_error::runtime_error;
 };
 

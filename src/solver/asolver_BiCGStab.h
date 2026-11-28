@@ -12,13 +12,13 @@ using std::string;
 #include "operator/afopr.h"
 
 template <typename AFIELD> class ASolver_BiCGStab : public ASolver<AFIELD> {
-  public:
+public:
     typedef typename AFIELD::real_t real_t;
     using ASolver<AFIELD>::m_vl;
     static const std::string class_name;
     using InitialGuess = typename ASolver<AFIELD>::InitialGuess;
 
-  private:
+private:
     AFopr<AFIELD> *m_fopr; //!< 费米子算符。
 
     int m_Niter;        //!< 最大迭代次数。
@@ -32,7 +32,7 @@ template <typename AFIELD> class ASolver_BiCGStab : public ASolver<AFIELD> {
     AFIELD m_x, m_r, m_p, m_s, m_rh, m_v, m_t;
     //  real_t  m_rho_prev, m_alpha_prev, m_omega_prev;
 
-  protected:
+protected:
     //! 记录收敛时的迭代次数，用于计算浮点运算次数。
     int m_nconv;
 
@@ -45,7 +45,7 @@ template <typename AFIELD> class ASolver_BiCGStab : public ASolver<AFIELD> {
     //! 禁止调用不带费米子算符的构造函数。
     ASolver_BiCGStab() {}
 
-  public:
+public:
     //! 构造函数。
     ASolver_BiCGStab(AFopr<AFIELD> *fopr) : m_Niter(0), m_Stop_cond(0.0L) {
         m_fopr = fopr;
@@ -79,7 +79,7 @@ template <typename AFIELD> class ASolver_BiCGStab : public ASolver<AFIELD> {
     //! 返回浮点运算次数。
     double flop_count();
 
-  protected:
+protected:
     void init(void);
 
     void tidyup(void);
@@ -91,12 +91,12 @@ template <typename AFIELD> class ASolver_BiCGStab : public ASolver<AFIELD> {
                     real_t &omega_prev);
 
 #ifdef USE_FACTORY
-  private:
+private:
     static ASolver<AFIELD> *create_object_with_fopr(AFopr<AFIELD> *fopr) {
         return new ASolver_BiCGStab<AFIELD>(fopr);
     }
 
-  public:
+public:
     static bool register_factory() {
         bool init = ASolver<AFIELD>::Factory_fopr::Register("BiCGStab", create_object_with_fopr);
         return init;

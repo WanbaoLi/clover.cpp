@@ -1,9 +1,9 @@
 /*!
-        @file    field_G.h
+    @file    field_G.h
 
-        @brief   SU(N) 规范场的声明。
+    @brief   SU(N) 规范场的声明。
 
-        @author  Hideo Matsufuru (matsufuru)
+    @author  Hideo Matsufuru (matsufuru)
 */
 
 #ifndef FIELD_G_INCLUDED
@@ -27,13 +27,13 @@ using namespace SU_N;
     [26 May 2014 Y.Namekawa]
     引入 unique_ptr 以避免内存泄漏。
     [21 Mar 2015 Y.Namekawa]
-                                     */
+*/
 class Field_G : public Field {
-  private:
+private:
     int m_Nc;  // 色分量数
     int m_Ndf; // 以实值计的分量数
 
-  public:
+public:
     explicit Field_G(const int Nvol = CommonParameters::Nvol(), const int Nex = 1)
         : Field(2 * CommonParameters::Nc() * CommonParameters::Nc(), Nvol, Nex,
                 Element_type::COMPLEX),
@@ -146,7 +146,7 @@ class Field_G : public Field {
 
     void reunit();
 
-  private:
+private:
     //! 检查性能实现所依赖的假设。
     void check();
 };

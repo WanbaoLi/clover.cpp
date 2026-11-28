@@ -1,10 +1,10 @@
 /*!
-        @file    eigen_QR_Cmplx.cpp
+    @file    eigen_QR_Cmplx.cpp
 
-        @brief   复数矩阵的 QR 迭代特征值求解
+    @brief   复数矩阵的 QR 迭代特征值求解
 
-        @author  Satoru Ueda  (sueda)
- */
+    @author  Satoru Ueda  (sueda)
+*/
 
 #include "math/eigen_QR_Cmplx.h"
 
@@ -195,11 +195,11 @@ void Eigen_QR_Cmplx::get_R(double *r) {
     }
 
     /*
-    for (int i = 0; i < N; ++i) {
-      for (int j = i; j < N; ++j) {
-        r[re(i,j)] = m_mat[re(i,j)];
-        r[im(i,j)] = m_mat[im(i,j)];
-      }
-    }
+        for (int i = 0; i < N; ++i) {
+          for (int j = i; j < N; ++j) {
+            r[re(i,j)] = m_mat[re(i,j)];
+            r[im(i,j)] = m_mat[im(i,j)];
+          }
+        }
     */
 }

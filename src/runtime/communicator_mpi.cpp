@@ -1,9 +1,9 @@
 /*!
-        @file    communicator_mpi.cpp
+    @file    communicator_mpi.cpp
 
-        @brief   实现基于 MPI 的通信子类。
+    @brief   实现基于 MPI 的通信子类。
 
-        @author  Hideo Matsufuru (matufuru)
+    @author  Hideo Matsufuru (matufuru)
 */
 
 #include <unistd.h> // 用于 usleep

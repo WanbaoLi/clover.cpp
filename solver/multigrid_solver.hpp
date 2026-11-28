@@ -18,7 +18,7 @@ struct MultigridResult {
 
 // 对外接口只用普通场；精度打包方式和 MG 层级如何存储都藏在实现里。
 class MultigridSolver {
-  public:
+public:
     virtual ~MultigridSolver() = default;
     virtual MultigridResult solve(Field_F &solution, const Field_F &source, bool profile,
                                   int rhs) = 0;
