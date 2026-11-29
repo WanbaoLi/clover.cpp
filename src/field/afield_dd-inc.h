@@ -9,7 +9,7 @@
 
 #include <cstdlib>
 
-#include "complexTraits.h"
+#include <complex>
 #include "runtime/threadManager.h"
 
 #include "kernels/afield_th-inc.h"
@@ -35,7 +35,7 @@ void block_dotc_eo(typename AFIELD::complex_t *out, const AFIELD &v, const AFIEL
                     re += vp[ir] * wp[ir] + vp[ii] * wp[ii];
                     im += vp[ir] * wp[ii] - vp[ii] * wp[ir];
                 });
-            out[block] = cmplx(re, im);
+            out[block] = std::complex<real_t>(re, im);
         });
         return;
     }
@@ -72,7 +72,7 @@ void block_dotc_eo(typename AFIELD::complex_t *out, const AFIELD &v, const AFIEL
     int ieo_skip = 1 - ieo;
     for (int block = is; block < ns; ++block) {
         if (block_index.block_eo(block) == ieo_skip) {
-            out[block] = cmplx(real_t(0.0), real_t(0.0));
+            out[block] = std::complex<real_t>(real_t(0.0), real_t(0.0));
             continue;
         }
 
@@ -128,7 +128,7 @@ void block_dotc_eo(typename AFIELD::complex_t *out, const AFIELD &v, const AFIEL
         real_t atr, ati;
         reduce_vec(pg, atr, ytr);
         reduce_vec(pg, ati, yti);
-        out[block] = cmplx(atr, ati);
+        out[block] = std::complex<real_t>(atr, ati);
     }
 }
 

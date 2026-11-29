@@ -298,16 +298,16 @@ void Solver_BiCGStab_Cmplx::solve_init(const Field &x, const Field &b, double &r
 #pragma omp barrier
 #pragma omp master
     {
-        m_rho_prev = cmplx(1.0, 0.0);
-        m_alpha_prev = cmplx(1.0, 0.0);
-        m_omega_prev = cmplx(1.0, 0.0);
+        m_rho_prev = std::complex<double>(1.0, 0.0);
+        m_alpha_prev = std::complex<double>(1.0, 0.0);
+        m_omega_prev = std::complex<double>(1.0, 0.0);
     }
 #pragma omp barrier
 }
 
 void Solver_BiCGStab_Cmplx::solve_step(Field &x, double &rr) {
-    const dcomplex rho = dotc(m_rh, m_r); // rho = rh * r;
-    const dcomplex beta = rho * m_alpha_prev / (m_rho_prev * m_omega_prev);
+    const std::complex<double> rho = dotc(m_rh, m_r); // rho = rh * r;
+    const std::complex<double> beta = rho * m_alpha_prev / (m_rho_prev * m_omega_prev);
 
     // p = r + beta * (p - m_omega_prev * v);
     axpy(m_p, -m_omega_prev, m_v); // p += - m_omega_prev * v;
@@ -315,18 +315,18 @@ void Solver_BiCGStab_Cmplx::solve_step(Field &x, double &rr) {
 
     m_fopr->mult(m_v, m_p); // v  = m_fopr->mult(p);
 
-    const dcomplex aden = dotc(m_rh, m_v); // aden = rh * v;
-    const dcomplex alpha = rho / aden;
+    const std::complex<double> aden = dotc(m_rh, m_v); // aden = rh * v;
+    const std::complex<double> alpha = rho / aden;
 
     // 此后不再需要 r，用其存储保存 s = r - alpha v。
     axpy(m_r, -alpha, m_v);
 #pragma omp barrier
     m_fopr->mult(m_t, m_r);
 
-    const dcomplex omega_numer = dotc(m_t, m_r); // omega_numer = t * s;
+    const std::complex<double> omega_numer = dotc(m_t, m_r); // omega_numer = t * s;
     const double omega_denom = dot(m_t, m_t);    // omega_denom = t * t;
 
-    dcomplex omega = omega_numer / omega_denom;
+    std::complex<double> omega = omega_numer / omega_denom;
 
     const double s_norm2 = m_r.norm2();
 

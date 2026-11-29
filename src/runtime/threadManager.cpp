@@ -176,7 +176,7 @@ void max_global(REALTYPE *a, const int num, std::vector<REALTYPE> &array_reducti
 
 int ThreadManager::m_Nthread = 0;
 Bridge::VerboseLevel ThreadManager::m_vl = Bridge::CRUCIAL;
-std::vector<dcomplex> ThreadManager::m_darray_reductionDC(0);
+std::vector<std::complex<double>> ThreadManager::m_darray_reductionDC(0);
 std::vector<double> ThreadManager::m_darray_reduction(0);
 std::vector<float> ThreadManager::m_darray_reductionF(0);
 
@@ -240,11 +240,11 @@ void ThreadManager::sync_barrier_all() {
 #pragma omp barrier
 }
 
-void ThreadManager::reduce_sum_global(dcomplex &a, const int ith, const int nth) {
+void ThreadManager::reduce_sum_global(std::complex<double> &a, const int ith, const int nth) {
     ThreadManager_Reduce::sum_global(&a, 1, m_darray_reductionDC, each_buf_sizeDC, ith, nth);
 }
 
-void ThreadManager::reduce_sum_global(dcomplex *a, const int num, const int ith, const int nth) {
+void ThreadManager::reduce_sum_global(std::complex<double> *a, const int num, const int ith, const int nth) {
     ThreadManager_Reduce::sum_global(a, num, m_darray_reductionDC, each_buf_sizeDC, ith, nth);
 }
 

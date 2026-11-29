@@ -50,7 +50,7 @@ private:
     double m_Omega_tolerance;
 
     //- 工作区
-    dcomplex m_rho_prev, m_alpha_prev, m_omega_prev;
+    std::complex<double> m_rho_prev, m_alpha_prev, m_omega_prev;
     Field m_r, m_rh, m_p, m_v, m_t, m_private_x;
 
     int m_Nrestart_count;

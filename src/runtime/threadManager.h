@@ -35,16 +35,16 @@ class ThreadManager {
 private:
     static int m_Nthread;             //!< 线程数。
     static Bridge::VerboseLevel m_vl; //!< 详细级别。
-    static std::vector<dcomplex> m_darray_reductionDC;
+    static std::vector<std::complex<double>> m_darray_reductionDC;
     static std::vector<double> m_darray_reduction;
     static std::vector<float> m_darray_reductionF;
 
     // 全局归约的缓冲区大小
 #ifdef REDUCTION_EACH_BUF_SIZE_DC
     static const int each_buf_size =
-        REDUCTION_EACH_BUF_SIZE_DC; //!<  每个线程的归约缓冲区大小（dcomplex）
+        REDUCTION_EACH_BUF_SIZE_DC; //!<  每个线程的归约缓冲区大小（std::complex<double>）
 #else
-    static const int each_buf_sizeDC = 16; //!<  每个线程的归约缓冲区大小（dcomplex）
+    static const int each_buf_sizeDC = 16; //!<  每个线程的归约缓冲区大小（std::complex<double>）
 #endif
 
 #ifdef REDUCTION_EACH_BUF_SIZE
@@ -93,11 +93,11 @@ public:
     //! 所有线程和节点间的同步。
     static void sync_barrier_all();
 
-    //! 求和全局归约：dcomplex 值假定为线程局域。
-    static void reduce_sum_global(dcomplex &value, const int i_thread, const int Nthread);
+    //! 求和全局归约：std::complex<double> 值假定为线程局域。
+    static void reduce_sum_global(std::complex<double> &value, const int i_thread, const int Nthread);
 
-    //! 对数组求和全局归约：dcomplex 值假定为线程局域。
-    static void reduce_sum_global(dcomplex *value, const int num, const int i_thread,
+    //! 对数组求和全局归约：std::complex<double> 值假定为线程局域。
+    static void reduce_sum_global(std::complex<double> *value, const int num, const int i_thread,
                                   const int Nthread);
 
     //! 求和全局归约：double 值假定为线程局域。

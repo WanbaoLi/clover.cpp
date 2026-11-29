@@ -13,9 +13,9 @@
 
 #include "runtime/commonParameters.h"
 
-#include "bridge_complex.h"
-// typedef std::complex<double> dcomplex;
-// typedef std::complex<int> icomplex;
+#include <complex>
+// typedef std::complex<double> std::complex<double>;
+// typedef std::complex<int> std::complex<int>;
 
 //! Gamma 矩阵类。
 
@@ -41,8 +41,8 @@ public:
 private:
     int m_Nd;
     std::vector<int> m_gmindex;      // b=m_gmindex[a] if \gamma_{ab} \not=0 (SA)
-    std::vector<icomplex> m_gmval_i; // \gamma_{ab} in complex<int> (SA)
-    std::vector<dcomplex> m_gmvalue; // \gamma_{ab} in complex<double> (SA)
+    std::vector<std::complex<int>> m_gmval_i; // \gamma_{ab} in complex<int> (SA)
+    std::vector<std::complex<double>> m_gmvalue; // \gamma_{ab} in complex<double> (SA)
     std::vector<int> m_gmindex_c;    // 若 m_gmval_i[a] 为纯虚数（实部为 0）则为 1，否则为 0  (SA)
     std::vector<double> m_gmvalue_r;
     std::vector<double> m_gmvalue_i;
@@ -61,7 +61,7 @@ public:
         m_gmvalue_i.resize(m_Nd);
     }
 
-    void set(int row, int index, icomplex val_i);
+    void set(int row, int index, std::complex<int> val_i);
 
     void set_values(int row);
 
@@ -75,7 +75,7 @@ public:
 
     int index(int row) const { return m_gmindex[row]; }
 
-    dcomplex value(int row) const { return m_gmvalue[row]; }
+    std::complex<double> value(int row) const { return m_gmvalue[row]; }
 
     int index_c(int row) const { return m_gmindex_c[row]; }
 

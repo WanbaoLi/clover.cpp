@@ -92,30 +92,8 @@ Mat_SU_N &Mat_SU_N::reunit_SU2() {
 }
 
 Mat_SU_N &Mat_SU_N::reunit_general() {
-    assert(m_Nc > 3);
-
-    Decompose_QR_Cmplx qr(m_Nc);
-    qr.set_matrix(&va[0]);
-    qr.get_Qu(&va[0]);
-
-    Eigen_QR_Cmplx eigen_qr(m_Nc);
-    std::valarray<double> v = eigen_qr.solve(&va[0]);
-    double det_arg = 0;
-    for (int i = 0; i < m_Nc; ++i) {
-        det_arg += std::atan2(v[2 * i + 1], v[2 * i]);
-    }
-    det_arg /= m_Nc;
-    double inv_re = std::cos(det_arg);
-    double inv_im = -std::sin(det_arg);
-
-    for (int i = 0; i < m_Nc * m_Nc; ++i) {
-        double re = va[2 * i];
-        double im = va[2 * i + 1];
-
-        va[2 * i] = re * inv_re - im * inv_im;
-        va[2 * i + 1] = re * inv_im + im * inv_re;
-    }
-
+    vout.crucial("Error at Mat_SU_N: reunit_general is disabled in this SU(3)/SU(2) build (Nc = %d).\n", m_Nc);
+    exit(EXIT_FAILURE);
     return *this;
 }
 

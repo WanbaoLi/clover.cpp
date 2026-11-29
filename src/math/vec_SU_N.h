@@ -13,7 +13,7 @@
 #include "runtime/commonParameters.h"
 #include "math/mat_SU_N.h"
 
-#include "bridge_complex.h"
+#include <complex>
 
 namespace SU_N {
 class Vec_SU_N {
@@ -47,8 +47,8 @@ public:
     Vec_SU_N &operator-=(const Vec_SU_N &);
     Vec_SU_N &operator*=(const double &);
     Vec_SU_N &operator/=(const double &);
-    Vec_SU_N &operator*=(const dcomplex &);
-    Vec_SU_N &operator/=(const dcomplex &);
+    Vec_SU_N &operator*=(const std::complex<double> &);
+    Vec_SU_N &operator/=(const std::complex<double> &);
 
     inline int size() const { return va.size(); }
 
@@ -116,7 +116,7 @@ inline Vec_SU_N &Vec_SU_N::operator*=(const double &rhs) {
     return *this;
 }
 
-inline Vec_SU_N &Vec_SU_N::operator*=(const dcomplex &rhs) {
+inline Vec_SU_N &Vec_SU_N::operator*=(const std::complex<double> &rhs) {
     std::valarray<double> tmp = va;
 
     for (unsigned int c = 0; c < va.size() / 2; ++c) {
@@ -132,7 +132,7 @@ inline Vec_SU_N &Vec_SU_N::operator/=(const double &rhs) {
 }
 
 //- 根据 Hiroki Ohata 的报告修正。
-inline Vec_SU_N &Vec_SU_N::operator/=(const dcomplex &rhs) {
+inline Vec_SU_N &Vec_SU_N::operator/=(const std::complex<double> &rhs) {
     std::valarray<double> tmp = va;
 
     for (unsigned int c = 0; c < va.size() / 2; ++c) {

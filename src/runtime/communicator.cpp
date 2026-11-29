@@ -74,8 +74,8 @@ int Communicator::Base::broadcast(size_t size, void *data, int sender) {
     return Communicator_impl::Base::broadcast(size, data, sender);
 }
 
-int Communicator::broadcast(int count, dcomplex *data, int sender) {
-    return Communicator_impl::Base::broadcast(sizeof(dcomplex) * count, (void *)data, sender);
+int Communicator::broadcast(int count, std::complex<double> *data, int sender) {
+    return Communicator_impl::Base::broadcast(sizeof(std::complex<double>) * count, (void *)data, sender);
 }
 
 int Communicator::broadcast(int count, double *data, int sender) {
@@ -99,9 +99,9 @@ int Communicator::Base::exchange(size_t size, void *recv_buf, void *send_buf, in
     return Communicator_impl::Base::exchange(size, recv_buf, send_buf, idir, ipm, itag);
 }
 
-int Communicator::exchange(int count, dcomplex *recv_buf, dcomplex *send_buf, int idir, int ipm,
+int Communicator::exchange(int count, std::complex<double> *recv_buf, std::complex<double> *send_buf, int idir, int ipm,
                            int itag) {
-    return Communicator_impl::Base::exchange(sizeof(dcomplex) * count, (void *)recv_buf,
+    return Communicator_impl::Base::exchange(sizeof(std::complex<double>) * count, (void *)recv_buf,
                                              (void *)send_buf, idir, ipm, itag);
 }
 
@@ -127,9 +127,9 @@ int Communicator::Base::send_1to1(size_t size, void *recv_buf, void *send_buf, i
     return Communicator_impl::Base::send_1to1(size, recv_buf, send_buf, send_to, recv_from, tag);
 }
 
-int Communicator::send_1to1(int count, dcomplex *recv_buf, dcomplex *send_buf, int send_to,
+int Communicator::send_1to1(int count, std::complex<double> *recv_buf, std::complex<double> *send_buf, int send_to,
                             int recv_from, int tag) {
-    return Communicator_impl::Base::send_1to1(sizeof(dcomplex) * count, (void *)recv_buf,
+    return Communicator_impl::Base::send_1to1(sizeof(std::complex<double>) * count, (void *)recv_buf,
                                               (void *)send_buf, send_to, recv_from, tag);
 }
 
@@ -151,7 +151,7 @@ int Communicator::send_1to1(int count, int *recv_buf, int *send_buf, int send_to
                                               (void *)send_buf, send_to, recv_from, tag);
 }
 
-int Communicator::reduce_sum(int count, dcomplex *recv_buf, dcomplex *send_buf, int pattern) {
+int Communicator::reduce_sum(int count, std::complex<double> *recv_buf, std::complex<double> *send_buf, int pattern) {
     return Communicator_impl::Base::reduce(count, (void *)recv_buf, (void *)send_buf,
                                            MPI_DOUBLE_COMPLEX, MPI_SUM, pattern);
 }
@@ -171,7 +171,7 @@ int Communicator::reduce_sum(int count, int *recv_buf, int *send_buf, int patter
                                            MPI_SUM, pattern);
 }
 
-//- 注意：dcomplex 没有 reduce_max
+//- 注意：std::complex<double> 没有 reduce_max
 
 int Communicator::reduce_max(int count, double *recv_buf, double *send_buf, int pattern) {
     return Communicator_impl::Base::reduce(count, (void *)recv_buf, (void *)send_buf, MPI_DOUBLE,
@@ -188,7 +188,7 @@ int Communicator::reduce_max(int count, int *recv_buf, int *send_buf, int patter
                                            MPI_MAX, pattern);
 }
 
-//- 注意：dcomplex 没有 reduce_min
+//- 注意：std::complex<double> 没有 reduce_min
 
 int Communicator::reduce_min(int count, double *recv_buf, double *send_buf, int pattern) {
     return Communicator_impl::Base::reduce(count, (void *)recv_buf, (void *)send_buf, MPI_DOUBLE,
@@ -205,16 +205,16 @@ int Communicator::reduce_min(int count, int *recv_buf, int *send_buf, int patter
                                            MPI_MIN, pattern);
 }
 
-dcomplex Communicator::reduce_sum(dcomplex a) {
-    dcomplex ar = dcomplex();
+std::complex<double> Communicator::reduce_sum(std::complex<double> a) {
+    std::complex<double> ar = std::complex<double>();
 
     reduce_sum(1, &ar, &a, 0);
     return ar;
 }
 
-//- 注意：dcomplex 没有 reduce_{max,min}
-// dcomplex Communicator::reduce_max(dcomplex v);
-// dcomplex Communicator::reduce_min(dcomplex v);
+//- 注意：std::complex<double> 没有 reduce_{max,min}
+// std::complex<double> Communicator::reduce_max(std::complex<double> v);
+// std::complex<double> Communicator::reduce_min(std::complex<double> v);
 
 double Communicator::reduce_sum(double a) {
     double ar = double();

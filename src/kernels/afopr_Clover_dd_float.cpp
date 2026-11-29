@@ -29,7 +29,7 @@ typedef float real_t;
 #include "field/afield_Gauge-inc.h"
 
 #include "operator/mult_common_th-inc.h"
-#include "operator/mult_Wilson_parts_qxs_org-inc.h"
+#include "kernels/mult_Wilson_parts_qxs_org-inc.h"
 
 #include "kernels/bridgeQXS_Wilson.h"
 #include "kernels/bridgeQXS_Clover.h"

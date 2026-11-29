@@ -7,7 +7,7 @@
 #include "operator/afopr_Clover_coarse.h"
 
 #include "runtime/threadManager.h"
-#include "complexTraits.h"
+#include <complex>
 
 #include "define_vlen.h"
 #include "kernels/define_params.h"
@@ -17,7 +17,7 @@
 #define VLENY VLENYS
 
 typedef float real_t;
-typedef typename ComplexTraits<float>::complex_t complex_t;
+typedef std::complex<float> complex_t;
 
 #include "vsimd_float-inc.h"
 #include "vsimd_common_float-inc.h"

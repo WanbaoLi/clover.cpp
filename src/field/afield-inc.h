@@ -9,7 +9,7 @@
 
 #include <cstdlib>
 
-#include "complexTraits.h"
+#include <complex>
 #include "runtime/threadManager.h"
 #include "define_vlen.h"
 #include "kernels/afield_th-inc.h"

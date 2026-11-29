@@ -27,35 +27,35 @@ const std::string GammaMatrixSet_Chiral::class_name = "GammaMatrixSet_Chiral";
 void GammaMatrixSet_Chiral::init_GM() {
     vout.general(m_vl, "Gamma matrix: chiral representation.\n");
 
-    m_gm[UNITY].set(0, 0, icomplex(1, 0));
-    m_gm[UNITY].set(1, 1, icomplex(1, 0));
-    m_gm[UNITY].set(2, 2, icomplex(1, 0));
-    m_gm[UNITY].set(3, 3, icomplex(1, 0));
+    m_gm[UNITY].set(0, 0, std::complex<int>(1, 0));
+    m_gm[UNITY].set(1, 1, std::complex<int>(1, 0));
+    m_gm[UNITY].set(2, 2, std::complex<int>(1, 0));
+    m_gm[UNITY].set(3, 3, std::complex<int>(1, 0));
 
-    m_gm[GAMMA1].set(0, 3, icomplex(0, -1));
-    m_gm[GAMMA1].set(1, 2, icomplex(0, -1));
-    m_gm[GAMMA1].set(2, 1, icomplex(0, 1));
-    m_gm[GAMMA1].set(3, 0, icomplex(0, 1));
+    m_gm[GAMMA1].set(0, 3, std::complex<int>(0, -1));
+    m_gm[GAMMA1].set(1, 2, std::complex<int>(0, -1));
+    m_gm[GAMMA1].set(2, 1, std::complex<int>(0, 1));
+    m_gm[GAMMA1].set(3, 0, std::complex<int>(0, 1));
 
-    m_gm[GAMMA2].set(0, 3, icomplex(-1, 0));
-    m_gm[GAMMA2].set(1, 2, icomplex(1, 0));
-    m_gm[GAMMA2].set(2, 1, icomplex(1, 0));
-    m_gm[GAMMA2].set(3, 0, icomplex(-1, 0));
+    m_gm[GAMMA2].set(0, 3, std::complex<int>(-1, 0));
+    m_gm[GAMMA2].set(1, 2, std::complex<int>(1, 0));
+    m_gm[GAMMA2].set(2, 1, std::complex<int>(1, 0));
+    m_gm[GAMMA2].set(3, 0, std::complex<int>(-1, 0));
 
-    m_gm[GAMMA3].set(0, 2, icomplex(0, -1));
-    m_gm[GAMMA3].set(1, 3, icomplex(0, 1));
-    m_gm[GAMMA3].set(2, 0, icomplex(0, 1));
-    m_gm[GAMMA3].set(3, 1, icomplex(0, -1));
+    m_gm[GAMMA3].set(0, 2, std::complex<int>(0, -1));
+    m_gm[GAMMA3].set(1, 3, std::complex<int>(0, 1));
+    m_gm[GAMMA3].set(2, 0, std::complex<int>(0, 1));
+    m_gm[GAMMA3].set(3, 1, std::complex<int>(0, -1));
 
-    m_gm[GAMMA4].set(0, 2, icomplex(-1, 0));
-    m_gm[GAMMA4].set(1, 3, icomplex(-1, 0));
-    m_gm[GAMMA4].set(2, 0, icomplex(-1, 0));
-    m_gm[GAMMA4].set(3, 1, icomplex(-1, 0));
+    m_gm[GAMMA4].set(0, 2, std::complex<int>(-1, 0));
+    m_gm[GAMMA4].set(1, 3, std::complex<int>(-1, 0));
+    m_gm[GAMMA4].set(2, 0, std::complex<int>(-1, 0));
+    m_gm[GAMMA4].set(3, 1, std::complex<int>(-1, 0));
 
-    m_gm[GAMMA5].set(0, 0, icomplex(1, 0));
-    m_gm[GAMMA5].set(1, 1, icomplex(1, 0));
-    m_gm[GAMMA5].set(2, 2, icomplex(-1, 0));
-    m_gm[GAMMA5].set(3, 3, icomplex(-1, 0));
+    m_gm[GAMMA5].set(0, 0, std::complex<int>(1, 0));
+    m_gm[GAMMA5].set(1, 1, std::complex<int>(1, 0));
+    m_gm[GAMMA5].set(2, 2, std::complex<int>(-1, 0));
+    m_gm[GAMMA5].set(3, 3, std::complex<int>(-1, 0));
 
     m_gm[GAMMA51] = m_gm[GAMMA5].mult(m_gm[GAMMA1]);
     m_gm[GAMMA52] = m_gm[GAMMA5].mult(m_gm[GAMMA2]);

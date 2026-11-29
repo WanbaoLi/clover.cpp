@@ -44,7 +44,7 @@ void Field::setc(const double a) {
     if (m_element_type == Element_type::REAL) {
         set(a);
     } else if (m_element_type == Element_type::COMPLEX) {
-        dcomplex c = cmplx(a, 0.0);
+        std::complex<double> c = std::complex<double>(a, 0.0);
         setc(c);
     } else {
         vout.crucial("Error at %s: unsupported arg types.\n", __func__);
@@ -52,7 +52,7 @@ void Field::setc(const double a) {
     }
 }
 
-void Field::setc(const dcomplex a) {
+void Field::setc(const std::complex<double> a) {
     if (imag(a) == 0.0) {
         return set(real(a));
     } else if (m_element_type == Element_type::COMPLEX) {
@@ -260,7 +260,7 @@ void scal(Field &x, const int exx, const double a) {
     }
 }
 
-void scal(Field &x, const dcomplex a) {
+void scal(Field &x, const std::complex<double> a) {
     if (imag(a) == 0.0) {
         return scal(x, real(a));
     } else if (x.field_element_type() == Element_type::COMPLEX) {
@@ -295,7 +295,7 @@ void scal(Field &x, const dcomplex a) {
     }
 }
 
-void scal(Field &x, const int exx, const dcomplex a) {
+void scal(Field &x, const int exx, const std::complex<double> a) {
     if (imag(a) == 0.0) {
         return scal(x, exx, real(a));
     } else if (x.field_element_type() == Element_type::COMPLEX) {
@@ -371,7 +371,7 @@ void axpy(Field &y, const int exy, const double a, const Field &x, const int exx
     }
 }
 
-void axpy(Field &y, const dcomplex a, const Field &x) {
+void axpy(Field &y, const std::complex<double> a, const Field &x) {
     if (imag(a) == 0.0) {
         return axpy(y, real(a), x);
     } else if ((y.field_element_type() == Element_type::COMPLEX) &&
@@ -408,7 +408,7 @@ void axpy(Field &y, const dcomplex a, const Field &x) {
     }
 }
 
-void axpy(Field &y, const int exy, const dcomplex a, const Field &x, const int exx) {
+void axpy(Field &y, const int exy, const std::complex<double> a, const Field &x, const int exx) {
     if (imag(a) == 0.0) {
         return axpy(y, exy, real(a), x, exx);
     } else if ((y.field_element_type() == Element_type::COMPLEX) &&
@@ -465,7 +465,7 @@ void aypx(const double a, Field &y, const Field &x) {
     }
 }
 
-void aypx(const dcomplex a, Field &y, const Field &x) {
+void aypx(const std::complex<double> a, Field &y, const Field &x) {
     if (imag(a) == 0.0) {
         return aypx(real(a), y, x);
     } else if ((y.field_element_type() == Element_type::COMPLEX) &&
@@ -626,7 +626,7 @@ void dot_and_norm2(double &yx, double &y2, double &x2, const Field &y, const Fie
     x2 = prd[2];
 }
 
-dcomplex dotc(const Field &y, const Field &x) {
+std::complex<double> dotc(const Field &y, const Field &x) {
     int Nin = y.nin();
     int Nvol = y.nvol();
     int Nex = y.nex();
@@ -659,19 +659,19 @@ dcomplex dotc(const Field &y, const Field &x) {
         double prd[2] = {prdr, prdi};
         ThreadManager::reduce_sum_global(prd, 2, ith, nth);
 
-        return cmplx(prd[0], prd[1]);
+        return std::complex<double>(prd[0], prd[1]);
     } else if ((y.field_element_type() == Element_type::REAL) &&
                (y.field_element_type() == Element_type::REAL)) {
-        return cmplx(dot(y, x), 0.0);
+        return std::complex<double>(dot(y, x), 0.0);
     } else {
         vout.crucial("Error at %s: unsupported arg types\n", __func__);
         exit(EXIT_FAILURE);
 
-        return cmplx(0.0, 0.0); // 不会到达。
+        return std::complex<double>(0.0, 0.0); // 不会到达。
     }
 }
 
-dcomplex dotc(const Field &y, const int exy, const Field &x, const int exx) {
+std::complex<double> dotc(const Field &y, const int exy, const Field &x, const int exx) {
     int Nin = y.nin();
     int Nvol = y.nvol();
     assert(x.nin() == Nin);
@@ -702,19 +702,19 @@ dcomplex dotc(const Field &y, const int exy, const Field &x, const int exx) {
         double prd[2] = {prdr, prdi};
         ThreadManager::reduce_sum_global(prd, 2, ith, nth);
 
-        return cmplx(prd[0], prd[1]);
+        return std::complex<double>(prd[0], prd[1]);
     } else if ((y.field_element_type() == Element_type::REAL) &&
                (y.field_element_type() == Element_type::REAL)) {
-        return cmplx(dot(y, exy, x, exx), 0.0);
+        return std::complex<double>(dot(y, exy, x, exx), 0.0);
     } else {
         vout.crucial("Error at %s: unsupported arg types\n", __func__);
         exit(EXIT_FAILURE);
 
-        return cmplx(0.0, 0.0); // 不会到达。
+        return std::complex<double>(0.0, 0.0); // 不会到达。
     }
 }
 
-void dotc_and_norm2(dcomplex &yx, double &y2, double &x2, const Field &y, const Field &x) {
+void dotc_and_norm2(std::complex<double> &yx, double &y2, double &x2, const Field &y, const Field &x) {
     int Nin = y.nin();
     int Nvol = y.nvol();
     int Nex = y.nex();
@@ -751,21 +751,21 @@ void dotc_and_norm2(dcomplex &yx, double &y2, double &x2, const Field &y, const 
         double prd[4] = {prd_r, prd_i, prd_x2, prd_y2};
         ThreadManager::reduce_sum_global(prd, 4, ith, nth);
 
-        yx = cmplx(prd[0], prd[1]);
+        yx = std::complex<double>(prd[0], prd[1]);
         y2 = prd[2];
         x2 = prd[3];
     } else if ((y.field_element_type() == Element_type::REAL) &&
                (y.field_element_type() == Element_type::REAL)) {
         double yx_re = 0.0;
         dot_and_norm2(yx_re, y2, x2, y, x);
-        yx = cmplx(yx_re, 0.0);
+        yx = std::complex<double>(yx_re, 0.0);
     } else {
         vout.crucial("Error at %s: unsupported arg types.\n", __func__);
         exit(EXIT_FAILURE);
     }
 }
 
-void dotc_and_norm2(dcomplex &yx, double &y2, double &x2, const Field &y, const int exy,
+void dotc_and_norm2(std::complex<double> &yx, double &y2, double &x2, const Field &y, const int exy,
                     const Field &x, const int exx) {
     int Nin = y.nin();
     int Nvol = y.nvol();
@@ -801,14 +801,14 @@ void dotc_and_norm2(dcomplex &yx, double &y2, double &x2, const Field &y, const 
         double prd[4] = {prd_r, prd_i, prd_x2, prd_y2};
         ThreadManager::reduce_sum_global(prd, 4, ith, nth);
 
-        yx = cmplx(prd[0], prd[1]);
+        yx = std::complex<double>(prd[0], prd[1]);
         y2 = prd[2];
         x2 = prd[3];
     } else if ((y.field_element_type() == Element_type::REAL) &&
                (y.field_element_type() == Element_type::REAL)) {
         double yx_re = 0.0;
         dot_and_norm2(yx_re, y2, x2, y, exy, x, exx);
-        yx = cmplx(yx_re, 0.0);
+        yx = std::complex<double>(yx_re, 0.0);
     } else {
         vout.crucial("Error at %s: unsupported arg types.\n", __func__);
         exit(EXIT_FAILURE);

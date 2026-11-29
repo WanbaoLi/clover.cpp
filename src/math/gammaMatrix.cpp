@@ -17,7 +17,7 @@ using Bridge::vout;
 
 const std::string GammaMatrix::class_name = "GammaMatrix";
 
-void GammaMatrix::set(int row, int index, icomplex val) {
+void GammaMatrix::set(int row, int index, std::complex<int> val) {
     assert(row < m_Nd);
     assert(index < m_Nd);
 
@@ -50,7 +50,7 @@ GammaMatrix GammaMatrix::mult_i(GammaMatrix gm1) const {
 
     for (int row = 0; row < m_Nd; ++row) {
         gm2.m_gmindex[row] = gm1.m_gmindex[m_gmindex[row]];
-        gm2.m_gmval_i[row] = icomplex(0, 1) * m_gmval_i[row] * gm1.m_gmval_i[m_gmindex[row]];
+        gm2.m_gmval_i[row] = std::complex<int>(0, 1) * m_gmval_i[row] * gm1.m_gmval_i[m_gmindex[row]];
         gm2.set_values(row);
     }
 
@@ -78,7 +78,7 @@ void GammaMatrix::print() {
 }
 
 void GammaMatrix::set_values(int row) {
-    m_gmvalue[row] = cmplx((double)real(m_gmval_i[row]), (double)imag(m_gmval_i[row]));
+    m_gmvalue[row] = std::complex<double>((double)real(m_gmval_i[row]), (double)imag(m_gmval_i[row]));
     // m_gmvalue[a] = \gamma_{ab}，以 complex<double> 表示 (SA)
 
     if (real(m_gmval_i[row]) != 0) { // 若 \gamma_{ab} 为实数 (SA)
@@ -102,7 +102,7 @@ GammaMatrix GammaMatrix::mult(int n) const {
 
     for (int row = 0; row < m_Nd; ++row) {
         gm2.m_gmindex[row] = m_gmindex[row];
-        gm2.m_gmval_i[row] = m_gmval_i[row] * icomplex(n, 0);
+        gm2.m_gmval_i[row] = m_gmval_i[row] * std::complex<int>(n, 0);
         gm2.set_values(row);
     }
 

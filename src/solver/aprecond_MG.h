@@ -22,7 +22,6 @@ using Bridge::vout;
 #include "runtime/timer.h"
 #include "operator/afopr.h"
 
-#include "solver/asolver_BiCGStab.h"
 #include "solver/asolver_BiCGStab_Cmplx.h"
 #include "solver/MultiGrid.h"
 #include "solver/aprecond.h"

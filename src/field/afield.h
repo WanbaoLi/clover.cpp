@@ -15,8 +15,7 @@
 #include "field/afield_base.h" // 主模板
 
 #include "bridge_defs.h"
-#include "bridge_complex.h"
-#include "complexTraits.h"
+#include <complex>
 
 #include "runtime/commonParameters.h"
 #include "runtime/communicator.h"
@@ -31,7 +30,7 @@ using Bridge::vout;
 template <typename REALTYPE> class AField<REALTYPE, QXS> {
 public:
     typedef REALTYPE real_t;
-    typedef typename ComplexTraits<REALTYPE>::complex_t complex_t;
+    typedef std::complex<REALTYPE> complex_t;
     typedef Element_type::type element_type; // 见 bridge_defs.h
     static const Impl IMPL = QXS;
     template <typename T>

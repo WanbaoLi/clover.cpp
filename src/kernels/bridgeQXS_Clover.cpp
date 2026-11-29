@@ -18,7 +18,6 @@
 #include "kernels/mult_common_parts_qxs-inc.h"
 #include "kernels/mult_Wilson_parts_qxs-inc.h"
 #include "kernels/mult_Wilson_parts_qxs2-inc.h"
-#include "kernels/mult_Wilson_eo_parts_qxs-inc.h"
 #include "kernels/mult_Clover_parts_qxs-inc.h"
 
 #include "kernels/mult_Clover_qxs-inc.h"

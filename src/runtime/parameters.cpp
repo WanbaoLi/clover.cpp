@@ -8,7 +8,7 @@
 
 #include "runtime/parameters.h"
 
-#include "runtime/evalexpr.h"
+#include <cstdlib>
 #include <regex.h>
 
 const std::string Parameters::class_name = "Parameters";
@@ -51,7 +51,15 @@ void Parameters::set_VerboseLevel(const Bridge::VerboseLevel value) { m_vlevel =
 //   参见 Tools/evalexpr.h
 //
 
-double Parameters::convert_to_double(const string &value) const { return EvalExpr(value).parse(); }
+double Parameters::convert_to_double(const string &value) const {
+    char *end = nullptr;
+    const double result = std::strtod(value.c_str(), &end);
+    if (end == value.c_str() || *end != '\0') {
+        vout.crucial("Error at Parameters: invalid numeric value '%s'.\n", value.c_str());
+        exit(EXIT_FAILURE);
+    }
+    return result;
+}
 
 vector<double> Parameters::convert_to_double(const vector<string> &value) const {
     vector<double> v;

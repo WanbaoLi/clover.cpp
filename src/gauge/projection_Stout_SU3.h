@@ -58,7 +58,7 @@ private:
 
     void set_uw(double &u, double &w, const Mat_SU_N &iQ2, const Mat_SU_N &iQ3);
 
-    void set_fj(dcomplex &f0, dcomplex &f1, dcomplex &f2, const double &u, const double &w);
+    void set_fj(std::complex<double> &f0, std::complex<double> &f1, std::complex<double> &f2, const double &u, const double &w);
 
     double func_xi0(const double w);
     double func_xi1(const double w);

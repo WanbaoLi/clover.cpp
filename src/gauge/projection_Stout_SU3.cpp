@@ -132,13 +132,13 @@ void Projection_Stout_SU3::project(Field_G &U, const double alpha, const Field_G
                 double u, w;
                 set_uw(u, w, iQ2, iQ3);
 
-                dcomplex f0, f1, f2;
+                std::complex<double> f0, f1, f2;
                 set_fj(f0, f1, f2, u, w);
 
                 for (int cc = 0; cc < NC * NC; ++cc) {
-                    dcomplex qt = f0 * cmplx(iQ0.r(cc), iQ0.i(cc)) +
-                                  f1 * cmplx(iQ1.i(cc), -iQ1.r(cc)) -
-                                  f2 * cmplx(iQ2.r(cc), iQ2.i(cc));
+                    std::complex<double> qt = f0 * std::complex<double>(iQ0.r(cc), iQ0.i(cc)) +
+                                  f1 * std::complex<double>(iQ1.i(cc), -iQ1.r(cc)) -
+                                  f2 * std::complex<double>(iQ2.r(cc), iQ2.i(cc));
                     e_iQ.set_r(cc, real(qt));
                     e_iQ.set_i(cc, imag(qt));
                 }
@@ -184,13 +184,13 @@ void Projection_Stout_SU3::exp_iQ(Field_G &e_iQ, const Field_G &iQ) {
                 double u, w;
                 set_uw(u, w, iQ2, iQ3);
 
-                dcomplex f0, f1, f2;
+                std::complex<double> f0, f1, f2;
                 set_fj(f0, f1, f2, u, w);
 
                 for (int cc = 0; cc < NC * NC; ++cc) {
-                    dcomplex qt = f0 * cmplx(iQ0.r(cc), iQ0.i(cc)) +
-                                  f1 * cmplx(iQ1.i(cc), -iQ1.r(cc)) -
-                                  f2 * cmplx(iQ2.r(cc), iQ2.i(cc));
+                    std::complex<double> qt = f0 * std::complex<double>(iQ0.r(cc), iQ0.i(cc)) +
+                                  f1 * std::complex<double>(iQ1.i(cc), -iQ1.r(cc)) -
+                                  f2 * std::complex<double>(iQ2.r(cc), iQ2.i(cc));
                     e_iQ.set_ri(cc, site, mu, real(qt), imag(qt));
                 }
             } else {
@@ -272,13 +272,13 @@ void Projection_Stout_SU3::force_recursive(Field_G &Xi, Field_G &iTheta, const d
                 double u, w;
                 set_uw(u, w, iQ2, iQ3);
 
-                dcomplex f0, f1, f2;
+                std::complex<double> f0, f1, f2;
                 set_fj(f0, f1, f2, u, w);
 
                 for (int cc = 0; cc < NC * NC; ++cc) {
-                    dcomplex qt = f0 * cmplx(iQ0.r(cc), iQ0.i(cc)) +
-                                  f1 * cmplx(iQ1.i(cc), -iQ1.r(cc)) -
-                                  f2 * cmplx(iQ2.r(cc), iQ2.i(cc));
+                    std::complex<double> qt = f0 * std::complex<double>(iQ0.r(cc), iQ0.i(cc)) +
+                                  f1 * std::complex<double>(iQ1.i(cc), -iQ1.r(cc)) -
+                                  f2 * std::complex<double>(iQ2.r(cc), iQ2.i(cc));
                     e_iQ.set(cc, real(qt), imag(qt));
                 }
 
@@ -288,58 +288,58 @@ void Projection_Stout_SU3::force_recursive(Field_G &Xi, Field_G &iTheta, const d
                 double w2 = w * w;
                 double cos_w = cos(w);
 
-                dcomplex emiu = cmplx(cos(u), -sin(u));
-                dcomplex e2iu = cmplx(cos(2.0 * u), sin(2.0 * u));
+                std::complex<double> emiu = std::complex<double>(cos(u), -sin(u));
+                std::complex<double> e2iu = std::complex<double>(cos(2.0 * u), sin(2.0 * u));
 
-                dcomplex r01 = cmplx(2.0 * u, 2.0 * (u2 - w2)) * e2iu +
-                               emiu * cmplx(16.0 * u * cos_w + 2.0 * u * (3.0 * u2 + w2) * xi0,
+                std::complex<double> r01 = std::complex<double>(2.0 * u, 2.0 * (u2 - w2)) * e2iu +
+                               emiu * std::complex<double>(16.0 * u * cos_w + 2.0 * u * (3.0 * u2 + w2) * xi0,
                                             -8.0 * u2 * cos_w + 2.0 * (9.0 * u2 + w2) * xi0);
 
-                dcomplex r11 =
-                    cmplx(2.0, 4.0 * u) * e2iu + emiu * cmplx(-2.0 * cos_w + (3.0 * u2 - w2) * xi0,
+                std::complex<double> r11 =
+                    std::complex<double>(2.0, 4.0 * u) * e2iu + emiu * std::complex<double>(-2.0 * cos_w + (3.0 * u2 - w2) * xi0,
                                                               2.0 * u * cos_w + 6.0 * u * xi0);
 
-                dcomplex r21 =
-                    cmplx(0.0, 2.0) * e2iu + emiu * cmplx(-3.0 * u * xi0, cos_w - 3.0 * xi0);
+                std::complex<double> r21 =
+                    std::complex<double>(0.0, 2.0) * e2iu + emiu * std::complex<double>(-3.0 * u * xi0, cos_w - 3.0 * xi0);
 
-                dcomplex r02 =
-                    cmplx(-2.0, 0.0) * e2iu +
-                    emiu * cmplx(-8.0 * u2 * xi0, 2.0 * u * (cos_w + xi0 + 3.0 * u2 * xi1));
+                std::complex<double> r02 =
+                    std::complex<double>(-2.0, 0.0) * e2iu +
+                    emiu * std::complex<double>(-8.0 * u2 * xi0, 2.0 * u * (cos_w + xi0 + 3.0 * u2 * xi1));
 
-                dcomplex r12 = emiu * cmplx(2.0 * u * xi0, -cos_w - xi0 + 3.0 * u2 * xi1);
+                std::complex<double> r12 = emiu * std::complex<double>(2.0 * u * xi0, -cos_w - xi0 + 3.0 * u2 * xi1);
 
-                dcomplex r22 = emiu * cmplx(xi0, -3.0 * u * xi1);
+                std::complex<double> r22 = emiu * std::complex<double>(xi0, -3.0 * u * xi1);
 
                 double fden = 1.0 / (2 * (9.0 * u2 - w2) * (9.0 * u2 - w2));
 
-                dcomplex b10 = cmplx(2.0 * u, 0.0) * r01 + cmplx(3.0 * u2 - w2, 0.0) * r02 -
-                               cmplx(30.0 * u2 + 2.0 * w2, 0.0) * f0;
-                dcomplex b11 = cmplx(2.0 * u, 0.0) * r11 + cmplx(3.0 * u2 - w2, 0.0) * r12 -
-                               cmplx(30.0 * u2 + 2.0 * w2, 0.0) * f1;
-                dcomplex b12 = cmplx(2.0 * u, 0.0) * r21 + cmplx(3.0 * u2 - w2, 0.0) * r22 -
-                               cmplx(30.0 * u2 + 2.0 * w2, 0.0) * f2;
+                std::complex<double> b10 = std::complex<double>(2.0 * u, 0.0) * r01 + std::complex<double>(3.0 * u2 - w2, 0.0) * r02 -
+                               std::complex<double>(30.0 * u2 + 2.0 * w2, 0.0) * f0;
+                std::complex<double> b11 = std::complex<double>(2.0 * u, 0.0) * r11 + std::complex<double>(3.0 * u2 - w2, 0.0) * r12 -
+                               std::complex<double>(30.0 * u2 + 2.0 * w2, 0.0) * f1;
+                std::complex<double> b12 = std::complex<double>(2.0 * u, 0.0) * r21 + std::complex<double>(3.0 * u2 - w2, 0.0) * r22 -
+                               std::complex<double>(30.0 * u2 + 2.0 * w2, 0.0) * f2;
 
-                dcomplex b20 = r01 - cmplx(3.0 * u, 0.0) * r02 - cmplx(24.0 * u, 0.0) * f0;
-                dcomplex b21 = r11 - cmplx(3.0 * u, 0.0) * r12 - cmplx(24.0 * u, 0.0) * f1;
-                dcomplex b22 = r21 - cmplx(3.0 * u, 0.0) * r22 - cmplx(24.0 * u, 0.0) * f2;
+                std::complex<double> b20 = r01 - std::complex<double>(3.0 * u, 0.0) * r02 - std::complex<double>(24.0 * u, 0.0) * f0;
+                std::complex<double> b21 = r11 - std::complex<double>(3.0 * u, 0.0) * r12 - std::complex<double>(24.0 * u, 0.0) * f1;
+                std::complex<double> b22 = r21 - std::complex<double>(3.0 * u, 0.0) * r22 - std::complex<double>(24.0 * u, 0.0) * f2;
 
-                b10 *= cmplx(fden, 0.0);
-                b11 *= cmplx(fden, 0.0);
-                b12 *= cmplx(fden, 0.0);
-                b20 *= cmplx(fden, 0.0);
-                b21 *= cmplx(fden, 0.0);
-                b22 *= cmplx(fden, 0.0);
+                b10 *= std::complex<double>(fden, 0.0);
+                b11 *= std::complex<double>(fden, 0.0);
+                b12 *= std::complex<double>(fden, 0.0);
+                b20 *= std::complex<double>(fden, 0.0);
+                b21 *= std::complex<double>(fden, 0.0);
+                b22 *= std::complex<double>(fden, 0.0);
 
                 Mat_SU_N B1(NC), B2(NC);
                 for (int cc = 0; cc < NC * NC; ++cc) {
-                    dcomplex qt1 = b10 * cmplx(iQ0.r(cc), iQ0.i(cc)) +
-                                   b11 * cmplx(iQ1.i(cc), -iQ1.r(cc)) -
-                                   b12 * cmplx(iQ2.r(cc), iQ2.i(cc));
+                    std::complex<double> qt1 = b10 * std::complex<double>(iQ0.r(cc), iQ0.i(cc)) +
+                                   b11 * std::complex<double>(iQ1.i(cc), -iQ1.r(cc)) -
+                                   b12 * std::complex<double>(iQ2.r(cc), iQ2.i(cc));
                     B1.set(cc, real(qt1), imag(qt1));
 
-                    dcomplex qt2 = b20 * cmplx(iQ0.r(cc), iQ0.i(cc)) +
-                                   b21 * cmplx(iQ1.i(cc), -iQ1.r(cc)) -
-                                   b22 * cmplx(iQ2.r(cc), iQ2.i(cc));
+                    std::complex<double> qt2 = b20 * std::complex<double>(iQ0.r(cc), iQ0.i(cc)) +
+                                   b21 * std::complex<double>(iQ1.i(cc), -iQ1.r(cc)) -
+                                   b22 * std::complex<double>(iQ2.r(cc), iQ2.i(cc));
                     B2.set(cc, real(qt2), imag(qt2));
                 }
 
@@ -352,10 +352,10 @@ void Projection_Stout_SU3::force_recursive(Field_G &Xi, Field_G &iTheta, const d
                 Mat_SU_N tmp2(NC);
                 tmp2.mult_nn(USigmap, B2);
 
-                dcomplex tr1 =
-                    cmplx(tmp1.r(0) + tmp1.r(4) + tmp1.r(8), tmp1.i(0) + tmp1.i(4) + tmp1.i(8));
-                dcomplex tr2 =
-                    cmplx(tmp2.r(0) + tmp2.r(4) + tmp2.r(8), tmp2.i(0) + tmp2.i(4) + tmp2.i(8));
+                std::complex<double> tr1 =
+                    std::complex<double>(tmp1.r(0) + tmp1.r(4) + tmp1.r(8), tmp1.i(0) + tmp1.i(4) + tmp1.i(8));
+                std::complex<double> tr2 =
+                    std::complex<double>(tmp2.r(0) + tmp2.r(4) + tmp2.r(8), tmp2.i(0) + tmp2.i(4) + tmp2.i(8));
 
                 Mat_SU_N iQUS(NC);
                 iQUS.mult_nn(iQ1, USigmap);
@@ -364,10 +364,10 @@ void Projection_Stout_SU3::force_recursive(Field_G &Xi, Field_G &iTheta, const d
                 iUSQ.mult_nn(USigmap, iQ1);
 
                 for (int cc = 0; cc < NC * NC; ++cc) {
-                    dcomplex qt =
-                        tr1 * cmplx(iQ1.i(cc), -iQ1.r(cc)) - tr2 * cmplx(iQ2.r(cc), iQ2.i(cc)) +
-                        f1 * cmplx(USigmap.r(cc), USigmap.i(cc)) +
-                        f2 * cmplx(iQUS.i(cc), -iQUS.r(cc)) + f2 * cmplx(iUSQ.i(cc), -iUSQ.r(cc));
+                    std::complex<double> qt =
+                        tr1 * std::complex<double>(iQ1.i(cc), -iQ1.r(cc)) - tr2 * std::complex<double>(iQ2.r(cc), iQ2.i(cc)) +
+                        f1 * std::complex<double>(USigmap.r(cc), USigmap.i(cc)) +
+                        f2 * std::complex<double>(iQUS.i(cc), -iQUS.r(cc)) + f2 * std::complex<double>(iUSQ.i(cc), -iUSQ.r(cc));
                     iGamma.set(cc, -imag(qt), real(qt));
                 }
             } else {
@@ -401,7 +401,7 @@ void Projection_Stout_SU3::force_recursive(Field_G &Xi, Field_G &iTheta, const d
     // vout.detailed(m_vl, "  Elapsed time = %14.6f sec\n", elapsed_time);
 }
 
-void Projection_Stout_SU3::set_fj(dcomplex &f0, dcomplex &f1, dcomplex &f2, const double &u,
+void Projection_Stout_SU3::set_fj(std::complex<double> &f0, std::complex<double> &f1, std::complex<double> &f2, const double &u,
                                   const double &w) {
     const double xi0 = func_xi0(w);
     const double u2 = u * u;
@@ -411,14 +411,14 @@ void Projection_Stout_SU3::set_fj(dcomplex &f0, dcomplex &f1, dcomplex &f2, cons
     const double cos_u = cos(u);
     const double sin_u = sin(u);
 
-    const dcomplex emiu = cmplx(cos_u, -sin_u);
-    const dcomplex e2iu = cmplx(cos_u * cos_u - sin_u * sin_u, 2.0 * sin_u * cos_u);
+    const std::complex<double> emiu = std::complex<double>(cos_u, -sin_u);
+    const std::complex<double> e2iu = std::complex<double>(cos_u * cos_u - sin_u * sin_u, 2.0 * sin_u * cos_u);
 
-    const dcomplex h0 = e2iu * cmplx(u2 - w2, 0.0) +
-                        emiu * cmplx(8.0 * u2 * cos_w, 2.0 * u * (3.0 * u2 + w2) * xi0);
-    const dcomplex h1 =
-        e2iu * cmplx(2 * u, 0.0) - emiu * cmplx(2.0 * u * cos_w, -(3.0 * u2 - w2) * xi0);
-    const dcomplex h2 = e2iu - emiu * cmplx(cos_w, 3.0 * u * xi0);
+    const std::complex<double> h0 = e2iu * std::complex<double>(u2 - w2, 0.0) +
+                        emiu * std::complex<double>(8.0 * u2 * cos_w, 2.0 * u * (3.0 * u2 + w2) * xi0);
+    const std::complex<double> h1 =
+        e2iu * std::complex<double>(2 * u, 0.0) - emiu * std::complex<double>(2.0 * u * cos_w, -(3.0 * u2 - w2) * xi0);
+    const std::complex<double> h2 = e2iu - emiu * std::complex<double>(cos_w, 3.0 * u * xi0);
 
     const double fden = 1.0 / (9.0 * u2 - w2);
 

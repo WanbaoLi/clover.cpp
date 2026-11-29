@@ -12,8 +12,6 @@
 #include <cassert>
 #include <valarray>
 
-#include "math/decompose_QR_Cmplx.h"
-#include "math/eigen_QR_Cmplx.h"
 
 #include "runtime/randomNumbers.h"
 
@@ -102,15 +100,15 @@ public:
     int size() const { return va.size(); }
     double r(int c) const { return va[2 * c]; }
     double i(int c) const { return va[2 * c + 1]; }
-    dcomplex c(int c) const { return cmplx(va[2 * c], va[2 * c + 1]); }
+    std::complex<double> c(int c) const { return std::complex<double>(va[2 * c], va[2 * c + 1]); }
 
     double r(int c1, int c2) const { return r(m_Nc * c1 + c2); }
     double i(int c1, int c2) const { return i(m_Nc * c1 + c2); }
-    dcomplex c(int c1, int c2) const { return c(m_Nc * c1 + c2); }
+    std::complex<double> c(int c1, int c2) const { return c(m_Nc * c1 + c2); }
 
     void set_r(int c, const double &re) { va[2 * c] = re; }
     void set_i(int c, const double &im) { va[2 * c + 1] = im; }
-    void set_c(int c, const dcomplex &z) {
+    void set_c(int c, const std::complex<double> &z) {
         va[2 * c] = real(z);
         va[2 * c + 1] = imag(z);
     }
@@ -126,12 +124,12 @@ public:
 
     void set(int c1, int c2, const double &re, const double &im) { set(m_Nc * c1 + c2, re, im); }
 
-    void set(int c, const dcomplex &z) {
+    void set(int c, const std::complex<double> &z) {
         va[2 * c] = real(z);
         va[2 * c + 1] = imag(z);
     }
 
-    void set(int c1, int c2, const dcomplex &z) { set(m_Nc * c1 + c2, z); }
+    void set(int c1, int c2, const std::complex<double> &z) { set(m_Nc * c1 + c2, z); }
 
     void add(int c, const double &re, const double &im) {
         va[2 * c] += re;
@@ -140,12 +138,12 @@ public:
 
     void add(int c1, int c2, const double &re, const double &im) { add(m_Nc * c1 + c2, re, im); }
 
-    void add(int c, const dcomplex &z) {
+    void add(int c, const std::complex<double> &z) {
         va[2 * c] += real(z);
         va[2 * c + 1] += imag(z);
     }
 
-    void add(int c1, int c2, const dcomplex &z) { add(m_Nc * c1 + c2, z); }
+    void add(int c1, int c2, const std::complex<double> &z) { add(m_Nc * c1 + c2, z); }
 
     double norm2() // H.Matsufuru 添加 [15 Mar 2012]
     {
@@ -260,7 +258,7 @@ public:
         }
     }
 
-    void zcopy(dcomplex z, const Mat_SU_N &v) {
+    void zcopy(std::complex<double> z, const Mat_SU_N &v) {
         const double re = real(z);
         const double im = imag(z);
         for (int cc = 0; cc < m_Nc * m_Nc; ++cc) {
@@ -276,7 +274,7 @@ public:
         }
     }
 
-    void zaxpy(dcomplex z, const Mat_SU_N &v) {
+    void zaxpy(std::complex<double> z, const Mat_SU_N &v) {
         const double re = real(z);
         const double im = imag(z);
         for (int cc = 0; cc < m_Nc * m_Nc; ++cc) {
@@ -482,7 +480,7 @@ inline double ImTr(const Mat_SU_N &m) {
     return tr;
 }
 
-inline dcomplex Tr(const Mat_SU_N &m) {
+inline std::complex<double> Tr(const Mat_SU_N &m) {
     int Nc = m.nc();
     double tr_r = 0.0;
     double tr_i = 0.0;
@@ -491,7 +489,7 @@ inline dcomplex Tr(const Mat_SU_N &m) {
         tr_r += m.r(c, c);
         tr_i += m.i(c, c);
     }
-    return cmplx(tr_r, tr_i);
+    return std::complex<double>(tr_r, tr_i);
 }
 
 inline Mat_SU_N dag(const Mat_SU_N &u) {

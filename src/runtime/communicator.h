@@ -10,7 +10,7 @@
 #define COMMUNICATOR_INCLUDED
 
 #include "configure.h"
-#include "bridge_complex.h"
+#include <complex>
 #include "bridge_defs.h"
 
 #include <cstdio>
@@ -123,8 +123,8 @@ public:
 #endif
 
     // 数据传输
-    static int broadcast(int count, dcomplex *data,
-                         int sender); //!< 从 sender 广播 dcomplex 数组。
+    static int broadcast(int count, std::complex<double> *data,
+                         int sender); //!< 从 sender 广播 std::complex<double> 数组。
     static int broadcast(int count, double *data,
                          int sender); //!< 从 sender 广播 double 数组。
     static int broadcast(int count, float *data,
@@ -134,9 +134,9 @@ public:
     static int broadcast(int count, string &data,
                          int sender); //!< 从 sender 广播字符串。count 无意义。
 
-    static int exchange(int count, dcomplex *recv_buf, dcomplex *send_buf, int idir, int ipm,
+    static int exchange(int count, std::complex<double> *recv_buf, std::complex<double> *send_buf, int idir, int ipm,
                         int tag); //!< 从由 idir 和
-                                  //!< ipm 指定的上游接收 dcomplex 数组，并向下游发送数组。
+                                  //!< ipm 指定的上游接收 std::complex<double> 数组，并向下游发送数组。
     static int exchange(int count, double *recv_buf, double *send_buf, int idir, int ipm,
                         int tag); //!< 从由 idir 和
                                   //!< ipm 指定的上游接收 double 数组，并向下游发送数组。
@@ -147,8 +147,8 @@ public:
                         int tag); //!< 从由 idir 和 ipm 指定的上游接收 int 数组，
                                   //!< 并向下游发送数组。
 
-    static int send_1to1(int count, dcomplex *recv_buf, dcomplex *send_buf, int p_to, int p_from,
-                         int tag); //!< 把 dcomplex 数组从 rank p_from 发送到 p_to。
+    static int send_1to1(int count, std::complex<double> *recv_buf, std::complex<double> *send_buf, int p_to, int p_from,
+                         int tag); //!< 把 std::complex<double> 数组从 rank p_from 发送到 p_to。
                                    //!< 通信由 tag 标签区分。
     static int send_1to1(int count, double *recv_buf, double *send_buf, int p_to, int p_from,
                          int tag); //!< 把 double 数组从 rank p_from 发送到 p_to。
@@ -160,8 +160,8 @@ public:
                          int tag); //!< 把 int 数组从 rank p_from 发送到 p_to。
                                    //!< 通信由 tag 标签区分。
 
-    static int reduce_sum(int count, dcomplex *recv_buf, dcomplex *send_buf,
-                          int pattern = 0); //!< 在通信子上对 dcomplex 数组做全局求和。
+    static int reduce_sum(int count, std::complex<double> *recv_buf, std::complex<double> *send_buf,
+                          int pattern = 0); //!< 在通信子上对 std::complex<double> 数组做全局求和。
                                             //!< pattern 指定要归约的维度。
     static int reduce_sum(int count, double *recv_buf, double *send_buf,
                           int pattern = 0); //!< 在通信子上对 double 数组做全局求和。
@@ -193,11 +193,11 @@ public:
                           int pattern = 0); //!< 在通信子上对 int 数组求全局最小值。
                                             //!< pattern 指定要归约的维度。
 
-    static dcomplex reduce_sum(dcomplex); //!< reduce_sum() 的替代接口。返回
-                                          //!< 整个通信子上 dcomplex 的全局和。
-    //- 注意：dcomplex 没有 reduce_{max,min}
-    // static dcomplex reduce_max(dcomplex);
-    // static dcomplex reduce_min(dcomplex);
+    static std::complex<double> reduce_sum(std::complex<double>); //!< reduce_sum() 的替代接口。返回
+                                          //!< 整个通信子上 std::complex<double> 的全局和。
+    //- 注意：std::complex<double> 没有 reduce_{max,min}
+    // static std::complex<double> reduce_max(std::complex<double>);
+    // static std::complex<double> reduce_min(std::complex<double>);
 
     static double reduce_sum(double); //!< reduce_sum() 的替代接口。返回
                                       //!< 整个通信子上 double 的全局和。

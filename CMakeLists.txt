@@ -56,9 +56,9 @@ endforeach()
 list(REMOVE_ITEM bridge_sources ${qxs_precision_sources})
 
 add_library(bridge_config INTERFACE)
-target_include_directories(bridge_config INTERFACE "${generated}" src "src/kernels/${kernel_headers}")
+target_include_directories(bridge_config INTERFACE "${generated}" src src/core "src/kernels/${kernel_headers}")
 target_compile_definitions(bridge_config INTERFACE PC_GNU USE_MPI USE_GROUP_SU3
-  USE_OPENMP USE_STD_COMPLEX LIB_CPP11 USE_FACTORY USE_ALT_CODE USE_ALT_QXS
+  USE_OPENMP LIB_CPP11 USE_FACTORY USE_ALT_CODE USE_ALT_QXS
   OMPI_SKIP_MPICXX)
 target_link_libraries(bridge_config INTERFACE MPI::MPI_CXX OpenMP::OpenMP_CXX m)
 

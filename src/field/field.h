@@ -17,7 +17,7 @@
 #include "runtime/commonParameters.h"
 #include "runtime/communicator.h"
 
-#include "bridge_complex.h"
+#include <complex>
 #include "bridge_defs.h"
 
 //! Field 类型对象的容器。
@@ -146,7 +146,7 @@ public:
 
     void setc(double a);
 
-    void setc(dcomplex a);
+    void setc(std::complex<double> a);
 
     void add(const int jin, const int site, const int jex, double v) {
         field[myindex(jin, site, jex)] += v;
@@ -190,9 +190,9 @@ public:
     friend void dot_and_norm2(double &yx, double &y2, double &x2, const Field &y, const int exy,
                               const Field &x, const int exx);
 
-    friend dcomplex dotc(const Field &y, const Field &x);
+    friend std::complex<double> dotc(const Field &y, const Field &x);
 
-    friend dcomplex dotc(const Field &y, const int exy, const Field &x, const int exx);
+    friend std::complex<double> dotc(const Field &y, const int exy, const Field &x, const int exx);
 
     //! 同时计算 <y|x>、<y|y> 和 <x|x>
     friend void dotc_and_norm2(double &yx, double &y2, double &x2, const Field &y, const Field &x);
@@ -204,17 +204,17 @@ public:
 
     friend void axpy(Field &y, const int exy, const double a, const Field &x, const int exx);
 
-    friend void axpy(Field &y, const dcomplex a, const Field &x);
+    friend void axpy(Field &y, const std::complex<double> a, const Field &x);
 
-    friend void axpy(Field &y, const int exy, const dcomplex a, const Field &x, const int exx);
+    friend void axpy(Field &y, const int exy, const std::complex<double> a, const Field &x, const int exx);
 
     friend void scal(Field &x, const double a);
 
     friend void scal(Field &x, const int exx, const double a);
 
-    friend void scal(Field &x, const dcomplex a);
+    friend void scal(Field &x, const std::complex<double> a);
 
-    friend void scal(Field &x, const int exx, const dcomplex a);
+    friend void scal(Field &x, const int exx, const std::complex<double> a);
 
     friend void copy(Field &y, const Field &x);
 
@@ -222,7 +222,7 @@ public:
 
     friend void aypx(const double a, Field &y, const Field &x);
 
-    friend void aypx(const dcomplex a, Field &y, const Field &x);
+    friend void aypx(const std::complex<double> a, Field &y, const Field &x);
 
     //! \brief 计算场的统计量。
     //! 在全局格点上求平均值、最大值和偏差。
@@ -242,10 +242,10 @@ double dot(const Field &y, const int exy, const Field &x, const int exx);
 
 //! dotc(y, x) := y^dag x
 //! x、y 可为实向量或复向量（元素类型必须相同）。
-dcomplex dotc(const Field &y, const Field &x);
+std::complex<double> dotc(const Field &y, const Field &x);
 
 //! dotc(y, j, x, k) := y[j]^dag x[k]
-dcomplex dotc(const Field &y, const int exy, const Field &x, const int nexx);
+std::complex<double> dotc(const Field &y, const int exy, const Field &x, const int nexx);
 
 //! axpy(y, a, x):  y := a * x + y
 void axpy(Field &y, const double a, const Field &x);
@@ -255,10 +255,10 @@ void axpy(Field &y, const int exy, const double a, const Field &x, const int exx
 
 //! axpy(y, a, x):  y := a * x + y
 //! 若 x 或 y 为实向量则失败
-void axpy(Field &y, const dcomplex a, const Field &x);
+void axpy(Field &y, const std::complex<double> a, const Field &x);
 
 //! axpy(y, j, a, x, k):  y[j] := a * x[k] + y[j]
-void axpy(Field &y, const int exy, const dcomplex a, const Field &x, const int exx);
+void axpy(Field &y, const int exy, const std::complex<double> a, const Field &x, const int exx);
 
 //! scal(x, a): x = a * x
 void scal(Field &x, const double a);
@@ -268,10 +268,10 @@ void scal(Field &x, const int exx, const double a);
 
 //! scal(x, a): x = a * x
 //! 若 x 为实向量则失败
-void scal(Field &x, const dcomplex a);
+void scal(Field &x, const std::complex<double> a);
 
 //! scal(x, k, a): x[k] = a * x[k]
-void scal(Field &x, const int exx, const dcomplex a);
+void scal(Field &x, const int exx, const std::complex<double> a);
 
 //! copy(y, x): y = x
 void copy(Field &y, const Field &x);
@@ -284,6 +284,6 @@ void aypx(const double a, Field &y, const Field &x);
 
 //! aypx(y, a, x):  y := a * y + x
 //! 若 x 或 y 为实向量则失败
-void aypx(const dcomplex a, Field &y, const Field &x);
+void aypx(const std::complex<double> a, Field &y, const Field &x);
 
 #endif
