@@ -64,7 +64,7 @@ protected:
     int m_nvec;   //!< 测试向量数
     int m_nsetup; //!< setup 迭代次数
 
-    static constexpr int m_min_res_iter = 6;
+    static constexpr int m_min_res_iter = 4;
     int m_smoother_niter;
     int m_smoother_stop_cond;
 

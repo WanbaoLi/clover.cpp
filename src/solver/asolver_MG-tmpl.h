@@ -342,19 +342,31 @@ void ASolver_MG<FineField>::run_setup_iterative(int niter, std::vector<SetupFiel
     {
         assert(testvec_work.size() == m_nvec);
         unique_ptr<Timer> timer_setup;
+        static unique_ptr<SetupField> setup_tmp_ptr;
 #pragma omp master
         {
             timer_setup.reset(new Timer("each setup"));
+            setup_tmp_ptr.reset(new SetupField(m_afopr_fineF->field_nin(),
+                                               m_afopr_fineF->field_nvol(),
+                                               m_afopr_fineF->field_nex()));
         }
+#pragma omp barrier
+        SetupField &setup_tmp = *setup_tmp_ptr;
         for (int n = 0; n < niter; ++n) {
 #pragma omp master
             {
                 timer_setup->reset();
                 timer_setup->start();
             }
+            // 每轮 coarse_op 重建前对每个测试向量连续执行 2 步 V-cycle 反幂迭代（借鉴 multigrid.cpp），
+            // 使用独立临时场避免原地覆盖 m_multigrid 的基向量。
             for (int i = 0; i < m_nvec; ++i) {
-                // #pragma omp barrier
-                m_prec_mg->mult_as_setup(testvec_work[i], (*m_multigrid->get_testvectors())[i]);
+                m_prec_mg->mult_as_setup(setup_tmp, (*m_multigrid->get_testvectors())[i]);
+                const float vn2 = norm2(setup_tmp);
+                if (vn2 > 0.0f) {
+                    scal(setup_tmp, 1.0f / std::sqrt(vn2));
+                }
+                m_prec_mg->mult_as_setup(testvec_work[i], setup_tmp);
             } // i
 
 #pragma omp barrier
@@ -386,6 +398,12 @@ void ASolver_MG<FineField>::run_setup_iterative(int niter, std::vector<SetupFiel
                 timer_setup->report();
             }
         } // n
+#pragma omp barrier
+#pragma omp master
+        {
+            setup_tmp_ptr.reset();
+        }
+#pragma omp barrier
     } // OpenMP 并行区
 }
 

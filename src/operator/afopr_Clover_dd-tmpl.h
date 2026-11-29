@@ -114,6 +114,7 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::init(const Parameters &
 
 #ifdef CHIRAL_ROTATION
     m_T.reset(NDF * Ndm2, m_Nst, 1); // 待办：将大小减半
+    m_Tinv.reset(NDF * Ndm2, m_Nst, 1); // 待办：将大小减半
 #else
     m_T.reset(NDF * Ndm2, m_Nst, 1);
 #endif
@@ -516,6 +517,82 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::set_csw_chrot() {
     real_t kappaR = 1.0 / m_CKs;
     scal(m_T, kappaR);
 
+#pragma omp barrier
+
+    // 预计算每个格点上下两个 6x6 手征 Clover 对角块 A = I - 2*kappa*M 的逆矩阵，
+    // 并按与 m_T 相同的布局存入 Minv = 0.5 * (A^{-1} - I)，供 EO-Schur SAP 块求解器直接复用。
+    for (int site = is; site < ns; ++site) {
+        for (int blk = 0; blk < 2; ++blk) {
+            const int off = 36 * blk;
+            std::complex<double> A[6][6];
+            std::complex<double> Inv[6][6];
+            for (int i = 0; i < 6; ++i) {
+                for (int j = 0; j < 6; ++j) {
+                    Inv[i][j] = (i == j) ? std::complex<double>(1.0, 0.0)
+                                         : std::complex<double>(0.0, 0.0);
+                    if (i <= j) {
+                        const int ij = 6 * i + j;
+                        const int in_r = idx[2 * ij];
+                        const int in_i = idx[2 * ij + 1];
+                        const double mr = static_cast<double>(
+                            m_T.cmp(index.idx(off + in_r, Nin, site, 0)));
+                        const double mi = (in_i >= 0) ? static_cast<double>(m_T.cmp(
+                                                            index.idx(off + in_i, Nin, site, 0)))
+                                                      : 0.0;
+                        const double scale = -2.0 * static_cast<double>(m_CKs);
+                        A[i][j] = std::complex<double>((i == j ? 1.0 : 0.0) + scale * mr,
+                                                       scale * mi);
+                    } else {
+                        A[i][j] = std::conj(A[j][i]);
+                    }
+                }
+            }
+            for (int col = 0; col < 6; ++col) {
+                int piv = col;
+                double max_abs = std::norm(A[col][col]);
+                for (int row = col + 1; row < 6; ++row) {
+                    const double v = std::norm(A[row][col]);
+                    if (v > max_abs) {
+                        max_abs = v;
+                        piv = row;
+                    }
+                }
+                if (piv != col) {
+                    for (int k = 0; k < 6; ++k) {
+                        std::swap(A[col][k], A[piv][k]);
+                        std::swap(Inv[col][k], Inv[piv][k]);
+                    }
+                }
+                const std::complex<double> inv_diag = std::complex<double>(1.0, 0.0) / A[col][col];
+                for (int k = 0; k < 6; ++k) {
+                    A[col][k] *= inv_diag;
+                    Inv[col][k] *= inv_diag;
+                }
+                for (int row = 0; row < 6; ++row) {
+                    if (row == col)
+                        continue;
+                    const std::complex<double> f = A[row][col];
+                    for (int k = 0; k < 6; ++k) {
+                        A[row][k] -= f * A[col][k];
+                        Inv[row][k] -= f * Inv[col][k];
+                    }
+                }
+            }
+            for (int i = 0; i < 6; ++i) {
+                for (int j = i; j < 6; ++j) {
+                    const int ij = 6 * i + j;
+                    const int in_r = idx[2 * ij];
+                    const int in_i = idx[2 * ij + 1];
+                    const double diag_sub = (i == j) ? 1.0 : 0.0;
+                    const real_t mr = static_cast<real_t>(0.5 * (Inv[i][j].real() - diag_sub));
+                    const real_t mi = static_cast<real_t>(0.5 * Inv[i][j].imag());
+                    m_Tinv.set(index.idx(off + in_r, Nin, site, 0), mr);
+                    if (in_i >= 0)
+                        m_Tinv.set(index.idx(off + in_i, Nin, site, 0), mi);
+                }
+            }
+        }
+    }
 #pragma omp barrier
 }
 
@@ -966,13 +1043,14 @@ bool AFopr_Clover_dd<AFIELD>::solve_sap_minres(AFIELD &x, const AFIELD &b, AFIEL
     const real_t *bp = const_cast<AFIELD &>(b).ptr(0);
     real_t *up = m_Ublock.ptr(0);
     real_t *ct = m_T.ptr(0);
+    real_t *ct_inv = m_Tinv.ptr(0);
     const int jeo = (ieo + m_Ieo) % 2;
 
 #pragma omp barrier
 
 #ifdef CHIRAL_ROTATION
-    BridgeQXS::sap_minres_dd_dirac_chrot(xp, rp, pp, bp, up, ct, m_CKs, &m_boundary[0], m_Nsize,
-                                         m_block_sizev, jeo, niter);
+    BridgeQXS::sap_minres_dd_dirac_chrot(xp, rp, pp, bp, up, ct, ct_inv, m_CKs, &m_boundary[0],
+                                         m_Nsize, m_block_sizev, jeo, niter);
 #else
     BridgeQXS::sap_minres_dd_dirac(xp, rp, pp, bp, up, ct, m_CKs, &m_boundary[0], m_Nsize,
                                    m_block_sizev, jeo, niter);

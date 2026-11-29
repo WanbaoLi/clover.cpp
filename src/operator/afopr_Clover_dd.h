@@ -68,7 +68,8 @@ protected:
 
     AFIELD m_v2;
 
-    AFIELD m_T; //!< clover 项
+    AFIELD m_T;
+    AFIELD m_Tinv; //!< clover 项
 
     Field_F m_w1, m_w2;
 

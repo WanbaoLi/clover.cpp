@@ -87,7 +87,7 @@ template <class FineField> class PackedMultigridSolver : public MultigridSolver 
         settings.set_int("setup_number_of_step", options.setup_steps);
         settings.set_int("maximum_number_of_iteration", 200);
         settings.set_int("maximum_number_of_restart", 1);
-        settings.set_double("convergence_criterion_squared", 2e-2);
+        settings.set_double("convergence_criterion_squared", 2.5e-3);
         settings.set_int("smoother_number_of_iteration", options.smooth_steps);
         settings.set_double("smoother_convergence_criterion_squared", 1e-3);
         settings.set_string("verbose_level", "Crucial");

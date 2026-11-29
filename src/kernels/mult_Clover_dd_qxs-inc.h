@@ -428,6 +428,469 @@ inline void sap_minres_dd_impl(real_t *x, real_t *r, real_t *p, const real_t *b,
     }
 }
 
+
+// 仅计算单个 SAP 块内的 Wilson 跳跃项 H * v1（严格偶<->奇二分图映射，无 Clover 项）。
+inline void mult_wilson_dd_one_block(real_t *v2, real_t *up, real_t *v1, int Nxv, int Nyv, int Nz,
+                                     int Nst, int Bxv, int Byv, int Bz, int Bt, int ibx, int iby,
+                                     int ibz, int ibt, svbool_t pg1_xp, svbool_t pg2_xp,
+                                     svbool_t pg1_xm, svbool_t pg2_xm, svbool_t pg1_yp,
+                                     svbool_t pg2_yp, svbool_t pg1_ym, svbool_t pg2_ym) {
+    real_t *ux = &up[NDF * Nst * 0];
+    real_t *uy = &up[NDF * Nst * 1];
+    real_t *uz = &up[NDF * Nst * 2];
+    real_t *ut = &up[NDF * Nst * 3];
+    const int ix0 = Bxv * ibx, iy0 = Byv * iby, iz0 = Bz * ibz, it0 = Bt * ibt;
+
+    for (int kt = 0; kt < Bt; ++kt) {
+        const int it = kt + it0;
+        for (int kz = 0; kz < Bz; ++kz) {
+            const int iz = kz + iz0;
+            for (int ky = 0; ky < Byv; ++ky) {
+                const int iy = ky + iy0;
+                const int site_base = ix0 + Nxv * (iy + Nyv * (iz + Nz * it));
+                for (int kx = 0; kx < Bxv; ++kx) {
+                    const int site = site_base + kx;
+                    Vsimd_t v2v[NVCD];
+                    clear_vec(v2v, NVCD);
+
+                    mult_wilson_xpb(pg1_xp, pg2_xp, v2v, &ux[VLEN * NDF * site],
+                                    &v1[VLEN * NVCD * site],
+                                    &v1[VLEN * NVCD * ((kx < Bxv - 1) ? (site + 1) : site)]);
+                    mult_wilson_xmb(
+                        pg1_xm, pg2_xm, v2v, &ux[VLEN * NDF * site],
+                        &ux[VLEN * NDF * ((kx > 0) ? (site - 1) : (site + Bxv - 1))],
+                        &v1[VLEN * NVCD * site],
+                        &v1[VLEN * NVCD * ((kx > 0) ? (site - 1) : (site + Bxv - 1))]);
+                    mult_wilson_ypb(pg1_yp, pg2_yp, v2v, &uy[VLEN * NDF * site],
+                                    &v1[VLEN * NVCD * site],
+                                    &v1[VLEN * NVCD * ((ky < Byv - 1) ? (site + Nxv) : site)]);
+                    mult_wilson_ymb(
+                        pg1_ym, pg2_ym, v2v, &uy[VLEN * NDF * site],
+                        &uy[VLEN * NDF * ((ky > 0) ? (site - Nxv) : (site + Nxv * (Byv - 1)))],
+                        &v1[VLEN * NVCD * site],
+                        &v1[VLEN * NVCD * ((ky > 0) ? (site - Nxv) : (site + Nxv * (Byv - 1)))]);
+                    if (kz < Bz - 1)
+                        mult_wilson_zpb(v2v, &uz[VLEN * NDF * site],
+                                        &v1[VLEN * NVCD * (site + Nxv * Nyv)]);
+                    if (kz > 0)
+                        mult_wilson_zmb(v2v, &uz[VLEN * NDF * (site - Nxv * Nyv)],
+                                        &v1[VLEN * NVCD * (site - Nxv * Nyv)]);
+                    if (kt < Bt - 1)
+                        mult_wilson_tpb_dirac(v2v, &ut[VLEN * NDF * site],
+                                              &v1[VLEN * NVCD * (site + Nxv * Nyv * Nz)]);
+                    if (kt > 0)
+                        mult_wilson_tmb_dirac(v2v, &ut[VLEN * NDF * (site - Nxv * Nyv * Nz)],
+                                              &v1[VLEN * NVCD * (site - Nxv * Nyv * Nz)]);
+
+                    save_vec(&v2[VLEN * NVCD * site], v2v, NVCD);
+                }
+            }
+        }
+    }
+}
+
+// 构造单个 SIMD 向量内对应格点奇偶性 parity (0=偶, 1=奇) 的掩码（固定于 iz+it 奇偶性）
+inline svbool_t make_site_parity_mask(int parity) {
+    svbool_t pg = set_predicate_false();
+    for (int ky = 0; ky < VLENY; ++ky) {
+        for (int kx = 0; kx < VLENX; ++kx) {
+            if (((kx + ky) & 1) == parity) {
+                pg.v[kx + VLENX * ky] = -1;
+            }
+        }
+    }
+    return pg;
+}
+
+// 单块 L2 缓存常驻的奇偶 Schur 补 SAP MINRES（借鉴 DDalphaAMG / openQCD / multigrid.cpp）：
+//   1. 构造偶部 Schur 右端项：b_tilde_e = b_e + kappa * H_eo * (T_o^{-1} b_o)
+//   2. 仅在偶部格点上对 Schur 补算符 S_e = T_e - kappa^2 * H_eo * T_o^{-1} * H_oe 执行 niter 步 MINRES
+//   3. 奇部精确回代：x_o = T_o^{-1} (b_o + kappa * H_oe * x_e)
+inline void sap_minres_dd_eo_chrot_impl(real_t *x, real_t *r, real_t *p, const real_t *b,
+                                        real_t *up, real_t *ct, real_t *ct_inv, real_t kappa,
+                                        int *Nsize, int *block_size, int ieo, int niter) {
+    const int Nxv = Nsize[0], Nyv = Nsize[1], Nz = Nsize[2], Nt = Nsize[3];
+    const int Nst = Nxv * Nyv * Nz * Nt * VLEN;
+    const int Bxv = block_size[0], Byv = block_size[1], Bz = block_size[2], Bt = block_size[3];
+    const int NBx = Nxv / Bxv, NBy = Nyv / Byv, NBz = Nz / Bz, NBt = Nt / Bt;
+    const int Nblock = NBx * NBy * NBz * NBt;
+
+    svbool_t pg = set_predicate();
+    svbool_t pg_par0 = make_site_parity_mask(0); // (kx+ky)%2 == 0
+    svbool_t pg_par1 = make_site_parity_mask(1); // (kx+ky)%2 == 1
+    svbool_t pg1_xp, pg2_xp, pg1_xm, pg2_xm;
+    svbool_t pg1_yp, pg2_yp, pg1_ym, pg2_ym;
+    set_predicate_xp(pg1_xp, pg2_xp);
+    set_predicate_xm(pg1_xm, pg2_xm);
+    set_predicate_yp(pg1_yp, pg2_yp);
+    set_predicate_ym(pg1_ym, pg2_ym);
+
+    Vsimd_t zero_v[NVCD];
+    clear_vec(zero_v, NVCD);
+    const int Bsize = Bxv * Byv * Bz * Bt;
+    static thread_local std::vector<real_t> pe_buf;
+    const size_t pe_need = static_cast<size_t>(Bsize) * VLEN * NVCD;
+    if (pe_buf.size() < pe_need)
+        pe_buf.resize(pe_need);
+
+    int ith, nth, is, ns;
+    set_threadtask(ith, nth, is, ns, Nblock);
+
+    for (int block = is; block < ns; ++block) {
+        const int ibx = block % NBx;
+        const int iby = (block / NBx) % NBy;
+        const int ibz = (block / (NBx * NBy)) % NBz;
+        const int ibt = block / (NBx * NBy * NBz);
+        const int ix0 = Bxv * ibx, iy0 = Byv * iby, iz0 = Bz * ibz, it0 = Bt * ibt;
+
+        if ((ieo > -1) && ((ieo + ibx + iby + ibz + ibt) % 2 == 1)) {
+            svreal_t z;
+            set_vec(pg, z, 0.0);
+            for (int kt = 0; kt < Bt; ++kt) {
+                const int it = kt + it0;
+                for (int kz = 0; kz < Bz; ++kz) {
+                    const int iz = kz + iz0;
+                    for (int ky = 0; ky < Byv; ++ky) {
+                        const int iy = ky + iy0;
+                        const int site_base = ix0 + Nxv * (iy + Nyv * (iz + Nz * it));
+                        for (int kx = 0; kx < Bxv; ++kx) {
+                            real_t *xs = &x[VLEN * NVCD * (site_base + kx)];
+                            for (int in = 0; in < NVCD; ++in)
+                                save_vec(pg, &xs[VLEN * in], z);
+                        }
+                    }
+                }
+            }
+            continue;
+        }
+
+        // Step 1: p = T_o^{-1} * b_o (偶部为 0，奇部为 T_o^{-1} b_o)
+        for (int kt = 0; kt < Bt; ++kt) {
+            const int it = kt + it0;
+            for (int kz = 0; kz < Bz; ++kz) {
+                const int iz = kz + iz0;
+                const svbool_t pg_o = (((iz + it) & 1) == 0) ? pg_par1 : pg_par0;
+                for (int ky = 0; ky < Byv; ++ky) {
+                    const int iy = ky + iy0;
+                    const int site_base = ix0 + Nxv * (iy + Nyv * (iz + Nz * it));
+                    for (int kx = 0; kx < Bxv; ++kx) {
+                        const int site = site_base + kx;
+                        real_t bo[VLEN * NVCD];
+                        for (int in = 0; in < NVCD; ++in) {
+                            svreal_t bv;
+                            load_vec(pg_o, bv, &b[VLEN * (in + NVCD * site)]);
+                            save_vec(pg, &bo[VLEN * in], bv);
+                        }
+                        clear_vec(zero_v, NVCD);
+                        mult_clover_csw_aypx_chrot(&p[VLEN * NVCD * site], real_t(1.0),
+                                                   &zero_v[0].v[0],
+                                                   &ct_inv[VLEN * NDF * 2 * ND * site], bo);
+                    }
+                }
+            }
+        }
+
+        // r = H_eo * p（自动在奇部为 0），然后 r_e = b_e + kappa * r
+        mult_wilson_dd_one_block(r, up, p, Nxv, Nyv, Nz, Nst, Bxv, Byv, Bz, Bt, ibx, iby, ibz, ibt,
+                                 pg1_xp, pg2_xp, pg1_xm, pg2_xm, pg1_yp, pg2_yp, pg1_ym, pg2_ym);
+        for (int kt = 0; kt < Bt; ++kt) {
+            const int it = kt + it0;
+            for (int kz = 0; kz < Bz; ++kz) {
+                const int iz = kz + iz0;
+                const svbool_t pg_e = (((iz + it) & 1) == 0) ? pg_par0 : pg_par1;
+                for (int ky = 0; ky < Byv; ++ky) {
+                    const int iy = ky + iy0;
+                    const int site_base = ix0 + Nxv * (iy + Nyv * (iz + Nz * it));
+                    for (int kx = 0; kx < Bxv; ++kx) {
+                        const int off = VLEN * NVCD * (site_base + kx);
+                        real_t *rs = &r[off];
+                        const real_t *bs = &b[off];
+                        for (int in = 0; in < NVCD; ++in) {
+                            svreal_t hv, bv;
+                            load_vec(pg_e, hv, &rs[VLEN * in]);
+                            load_vec(pg_e, bv, &bs[VLEN * in]);
+                            axpy_vec(pg, bv, kappa, hv);
+                            save_vec(pg, &rs[VLEN * in], bv);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Step 2: 仅在偶部格点上执行 niter 轮 Schur 补 MINRES
+        bool zero_x = true;
+        for (int iter = 0; iter < niter; ++iter) {
+            // 2a+2b 融合：逐格点计算 v2v = H_oe * r_e 并立即施加 T_o^{-1} 写入 p（省去一整遍块读写与 memcpy）
+            real_t *ux = &up[NDF * Nst * 0];
+            real_t *uy = &up[NDF * Nst * 1];
+            real_t *uz = &up[NDF * Nst * 2];
+            real_t *ut = &up[NDF * Nst * 3];
+            for (int kt = 0; kt < Bt; ++kt) {
+                const int it = kt + it0;
+                for (int kz = 0; kz < Bz; ++kz) {
+                    const int iz = kz + iz0;
+                    for (int ky = 0; ky < Byv; ++ky) {
+                        const int iy = ky + iy0;
+                        const int site_base = ix0 + Nxv * (iy + Nyv * (iz + Nz * it));
+                        for (int kx = 0; kx < Bxv; ++kx) {
+                            const int site = site_base + kx;
+                            Vsimd_t v2v[NVCD];
+                            clear_vec(v2v, NVCD);
+                            mult_wilson_xpb(
+                                pg1_xp, pg2_xp, v2v, &ux[VLEN * NDF * site],
+                                &r[VLEN * NVCD * site],
+                                &r[VLEN * NVCD * ((kx < Bxv - 1) ? (site + 1) : site)]);
+                            mult_wilson_xmb(
+                                pg1_xm, pg2_xm, v2v, &ux[VLEN * NDF * site],
+                                &ux[VLEN * NDF * ((kx > 0) ? (site - 1) : (site + Bxv - 1))],
+                                &r[VLEN * NVCD * site],
+                                &r[VLEN * NVCD * ((kx > 0) ? (site - 1) : (site + Bxv - 1))]);
+                            mult_wilson_ypb(
+                                pg1_yp, pg2_yp, v2v, &uy[VLEN * NDF * site],
+                                &r[VLEN * NVCD * site],
+                                &r[VLEN * NVCD * ((ky < Byv - 1) ? (site + Nxv) : site)]);
+                            mult_wilson_ymb(
+                                pg1_ym, pg2_ym, v2v, &uy[VLEN * NDF * site],
+                                &uy[VLEN * NDF *
+                                    ((ky > 0) ? (site - Nxv) : (site + Nxv * (Byv - 1)))],
+                                &r[VLEN * NVCD * site],
+                                &r[VLEN * NVCD *
+                                   ((ky > 0) ? (site - Nxv) : (site + Nxv * (Byv - 1)))]);
+                            if (kz < Bz - 1)
+                                mult_wilson_zpb(v2v, &uz[VLEN * NDF * site],
+                                                &r[VLEN * NVCD * (site + Nxv * Nyv)]);
+                            if (kz > 0)
+                                mult_wilson_zmb(v2v, &uz[VLEN * NDF * (site - Nxv * Nyv)],
+                                                &r[VLEN * NVCD * (site - Nxv * Nyv)]);
+                            if (kt < Bt - 1)
+                                mult_wilson_tpb_dirac(v2v, &ut[VLEN * NDF * site],
+                                                      &r[VLEN * NVCD * (site + Nxv * Nyv * Nz)]);
+                            if (kt > 0)
+                                mult_wilson_tmb_dirac(v2v, &ut[VLEN * NDF * (site - Nxv * Nyv * Nz)],
+                                                      &r[VLEN * NVCD * (site - Nxv * Nyv * Nz)]);
+
+                            clear_vec(zero_v, NVCD);
+                            mult_clover_csw_aypx_chrot(&p[VLEN * NVCD * site], real_t(1.0),
+                                                       &zero_v[0].v[0],
+                                                       &ct_inv[VLEN * NDF * 2 * ND * site],
+                                                       &v2v[0].v[0]);
+                        }
+                    }
+                }
+            }
+
+            // 2c. 用 p（仅奇部非零）计算偶部 Schur 算符作用：p_e = T_e * r_e - kappa^2 * H_eo * p_o
+            // 使用块内 L1 常驻缓冲 pe_buf 避免在遍历邻域时原地覆盖 p[]。
+
+            svreal_t p2v, dotr, doti;
+            set_vec(pg, p2v, 0.0);
+            set_vec(pg, dotr, 0.0);
+            set_vec(pg, doti, 0.0);
+
+            int bsite_idx = 0;
+            for (int kt = 0; kt < Bt; ++kt) {
+                const int it = kt + it0;
+                for (int kz = 0; kz < Bz; ++kz) {
+                    const int iz = kz + iz0;
+                    const svbool_t pg_e = (((iz + it) & 1) == 0) ? pg_par0 : pg_par1;
+                    for (int ky = 0; ky < Byv; ++ky) {
+                        const int iy = ky + iy0;
+                        const int site_base = ix0 + Nxv * (iy + Nyv * (iz + Nz * it));
+                        for (int kx = 0; kx < Bxv; ++kx, ++bsite_idx) {
+                            const int site = site_base + kx;
+                            Vsimd_t v2v[NVCD];
+                            clear_vec(v2v, NVCD);
+
+                            mult_wilson_xpb(
+                                pg1_xp, pg2_xp, v2v, &ux[VLEN * NDF * site],
+                                &p[VLEN * NVCD * site],
+                                &p[VLEN * NVCD * ((kx < Bxv - 1) ? (site + 1) : site)]);
+                            mult_wilson_xmb(
+                                pg1_xm, pg2_xm, v2v, &ux[VLEN * NDF * site],
+                                &ux[VLEN * NDF * ((kx > 0) ? (site - 1) : (site + Bxv - 1))],
+                                &p[VLEN * NVCD * site],
+                                &p[VLEN * NVCD * ((kx > 0) ? (site - 1) : (site + Bxv - 1))]);
+                            mult_wilson_ypb(
+                                pg1_yp, pg2_yp, v2v, &uy[VLEN * NDF * site],
+                                &p[VLEN * NVCD * site],
+                                &p[VLEN * NVCD * ((ky < Byv - 1) ? (site + Nxv) : site)]);
+                            mult_wilson_ymb(
+                                pg1_ym, pg2_ym, v2v, &uy[VLEN * NDF * site],
+                                &uy[VLEN * NDF *
+                                    ((ky > 0) ? (site - Nxv) : (site + Nxv * (Byv - 1)))],
+                                &p[VLEN * NVCD * site],
+                                &p[VLEN * NVCD *
+                                   ((ky > 0) ? (site - Nxv) : (site + Nxv * (Byv - 1)))]);
+                            if (kz < Bz - 1)
+                                mult_wilson_zpb(v2v, &uz[VLEN * NDF * site],
+                                                &p[VLEN * NVCD * (site + Nxv * Nyv)]);
+                            if (kz > 0)
+                                mult_wilson_zmb(v2v, &uz[VLEN * NDF * (site - Nxv * Nyv)],
+                                                &p[VLEN * NVCD * (site - Nxv * Nyv)]);
+                            if (kt < Bt - 1)
+                                mult_wilson_tpb_dirac(v2v, &ut[VLEN * NDF * site],
+                                                      &p[VLEN * NVCD * (site + Nxv * Nyv * Nz)]);
+                            if (kt > 0)
+                                mult_wilson_tmb_dirac(v2v, &ut[VLEN * NDF * (site - Nxv * Nyv * Nz)],
+                                                      &p[VLEN * NVCD * (site - Nxv * Nyv * Nz)]);
+
+                            // v2v = kappa * H_eo * p_o（偶部非零），进而：
+                            // mult_clover_csw_aypx_chrot(..., -kappa, v2v, ct, r_e) = T_e r_e - kappa^2 H_eo p_o
+                            scal_vec(v2v, kappa, NVCD);
+                            real_t pe_site[VLEN * NVCD];
+                            mult_clover_csw_aypx_chrot(pe_site, -kappa, &v2v[0].v[0],
+                                                       &ct[VLEN * NDF * 2 * ND * site],
+                                                       &r[VLEN * NVCD * site]);
+
+                            // 仅保留偶部写入块缓冲 pe_buf（不覆盖 p[]）
+                            real_t *ps = &pe_buf[static_cast<size_t>(bsite_idx) * VLEN * NVCD];
+                            const real_t *rs = &r[VLEN * NVCD * site];
+                            for (int in2 = 0; in2 < NVCD / 2; ++in2) {
+                                const int o_r = VLEN * (2 * in2);
+                                const int o_i = o_r + VLEN;
+                                svreal_t ptr, pti, rtr, rti;
+                                load_vec(pg_e, ptr, &pe_site[o_r]);
+                                load_vec(pg_e, pti, &pe_site[o_i]);
+                                save_vec(pg, &ps[o_r], ptr);
+                                save_vec(pg, &ps[o_i], pti);
+                                load_vec(pg_e, rtr, &rs[o_r]);
+                                load_vec(pg_e, rti, &rs[o_i]);
+                                add_dot_vec(pg, p2v, ptr, ptr);
+                                add_dot_vec(pg, p2v, pti, pti);
+                                add_dot_vec(pg, dotr, ptr, rtr);
+                                add_dot_vec(pg, dotr, pti, rti);
+                                add_dot_vec(pg, doti, ptr, rti);
+                                sub_dot_vec(pg, doti, pti, rtr);
+                            }
+                        }
+                    }
+                }
+            }
+
+            real_t p2 = 0.0, dr = 0.0, di = 0.0;
+            reduce_vec(pg, p2, p2v);
+            reduce_vec(pg, dr, dotr);
+            reduce_vec(pg, di, doti);
+
+            if (!(p2 > real_t(0.0)))
+                break;
+
+            const real_t inv_p2 = real_t(1.0) / p2;
+            const real_t atr = dr * inv_p2;
+            const real_t ati = di * inv_p2;
+            const bool first_iter = zero_x;
+            zero_x = false;
+            const bool update_r = (iter + 1 < niter);
+
+            int bsite_u = 0;
+            for (int kt = 0; kt < Bt; ++kt) {
+                const int it = kt + it0;
+                for (int kz = 0; kz < Bz; ++kz) {
+                    const int iz = kz + iz0;
+                    for (int ky = 0; ky < Byv; ++ky) {
+                        const int iy = ky + iy0;
+                        const int site_base = ix0 + Nxv * (iy + Nyv * (iz + Nz * it));
+                        for (int kx = 0; kx < Bxv; ++kx, ++bsite_u) {
+                            const int off = VLEN * NVCD * (site_base + kx);
+                            real_t *xs = &x[off];
+                            real_t *rs = &r[off];
+                            const real_t *ps = &pe_buf[static_cast<size_t>(bsite_u) * VLEN * NVCD];
+                            for (int in2 = 0; in2 < NVCD / 2; ++in2) {
+                                const int o_r = VLEN * (2 * in2);
+                                const int o_i = o_r + VLEN;
+                                svreal_t rtr, rti, xtr, xti;
+                                load_vec(pg, rtr, &rs[o_r]);
+                                load_vec(pg, rti, &rs[o_i]);
+                                if (first_iter) {
+                                    set_vec(pg, xtr, 0.0);
+                                    set_vec(pg, xti, 0.0);
+                                } else {
+                                    load_vec(pg, xtr, &xs[o_r]);
+                                    load_vec(pg, xti, &xs[o_i]);
+                                }
+                                axpy_vec(pg, xtr, atr, rtr);
+                                axpy_vec(pg, xtr, -ati, rti);
+                                axpy_vec(pg, xti, atr, rti);
+                                axpy_vec(pg, xti, ati, rtr);
+                                save_vec(pg, &xs[o_r], xtr);
+                                save_vec(pg, &xs[o_i], xti);
+
+                                if (update_r) {
+                                    svreal_t ptr, pti;
+                                    load_vec(pg, ptr, &ps[o_r]);
+                                    load_vec(pg, pti, &ps[o_i]);
+                                    axpy_vec(pg, rtr, -atr, ptr);
+                                    axpy_vec(pg, rtr, ati, pti);
+                                    axpy_vec(pg, rti, -atr, pti);
+                                    axpy_vec(pg, rti, -ati, ptr);
+                                    save_vec(pg, &rs[o_r], rtr);
+                                    save_vec(pg, &rs[o_i], rti);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (zero_x) {
+            svreal_t z;
+            set_vec(pg, z, 0.0);
+            for (int kt = 0; kt < Bt; ++kt) {
+                const int it = kt + it0;
+                for (int kz = 0; kz < Bz; ++kz) {
+                    const int iz = kz + iz0;
+                    for (int ky = 0; ky < Byv; ++ky) {
+                        const int iy = ky + iy0;
+                        const int site_base = ix0 + Nxv * (iy + Nyv * (iz + Nz * it));
+                        for (int kx = 0; kx < Bxv; ++kx) {
+                            real_t *xs = &x[VLEN * NVCD * (site_base + kx)];
+                            for (int in = 0; in < NVCD; ++in)
+                                save_vec(pg, &xs[VLEN * in], z);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Step 3: 奇部精确回代 x_o = T_o^{-1} * (b_o + kappa * H_oe * x_e)
+        mult_wilson_dd_one_block(p, up, x, Nxv, Nyv, Nz, Nst, Bxv, Byv, Bz, Bt, ibx, iby, ibz, ibt,
+                                 pg1_xp, pg2_xp, pg1_xm, pg2_xm, pg1_yp, pg2_yp, pg1_ym, pg2_ym);
+        for (int kt = 0; kt < Bt; ++kt) {
+            const int it = kt + it0;
+            for (int kz = 0; kz < Bz; ++kz) {
+                const int iz = kz + iz0;
+                const svbool_t pg_o = (((iz + it) & 1) == 0) ? pg_par1 : pg_par0;
+                for (int ky = 0; ky < Byv; ++ky) {
+                    const int iy = ky + iy0;
+                    const int site_base = ix0 + Nxv * (iy + Nyv * (iz + Nz * it));
+                    for (int kx = 0; kx < Bxv; ++kx) {
+                        const int site = site_base + kx;
+                        const int off = VLEN * NVCD * site;
+                        real_t rhso[VLEN * NVCD];
+                        real_t xo[VLEN * NVCD];
+                        for (int in = 0; in < NVCD; ++in) {
+                            svreal_t bv, hv;
+                            load_vec(pg_o, bv, &b[off + VLEN * in]);
+                            load_vec(pg_o, hv, &p[off + VLEN * in]);
+                            axpy_vec(pg, bv, kappa, hv);
+                            save_vec(pg, &rhso[VLEN * in], bv);
+                        }
+                        clear_vec(zero_v, NVCD);
+                        mult_clover_csw_aypx_chrot(xo, real_t(1.0), &zero_v[0].v[0],
+                                                   &ct_inv[VLEN * NDF * 2 * ND * site], rhso);
+                        for (int in = 0; in < NVCD; ++in) {
+                            svreal_t xv;
+                            load_vec(pg_o, xv, &xo[VLEN * in]);
+                            save_vec(pg_o, &x[off + VLEN * in], xv);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 } // 匿名命名空间
 
 void BridgeQXS::mult_clover_dd_dirac(real_t *v2, real_t *up, real_t *ct, real_t *v1, real_t kappa,
@@ -451,10 +914,11 @@ void BridgeQXS::sap_minres_dd_dirac(real_t *x, real_t *r, real_t *p, const real_
 }
 
 void BridgeQXS::sap_minres_dd_dirac_chrot(real_t *x, real_t *r, real_t *p, const real_t *b,
-                                          real_t *up, real_t *ct, real_t kappa, int *bc, int *Nsize,
-                                          int *block_size, int ieo, int niter) {
+                                          real_t *up, real_t *ct, real_t *ct_inv, real_t kappa,
+                                          int *bc, int *Nsize, int *block_size, int ieo,
+                                          int niter) {
     (void)bc;
-    sap_minres_dd_impl<true>(x, r, p, b, up, ct, kappa, Nsize, block_size, ieo, niter);
+    sap_minres_dd_eo_chrot_impl(x, r, p, b, up, ct, ct_inv, kappa, Nsize, block_size, ieo, niter);
 }
 
 #endif

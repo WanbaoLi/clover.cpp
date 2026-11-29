@@ -47,15 +47,15 @@ void sap_minres_dd_dirac(double *x, double *r, double *p, const double *b, doubl
                          double kappa, int *bc, int *Nsize, int *block_size, int ieo, int niter);
 
 void sap_minres_dd_dirac_chrot(double *x, double *r, double *p, const double *b, double *up,
-                               double *ct, double kappa, int *bc, int *Nsize, int *block_size,
-                               int ieo, int niter);
+                               double *ct, double *ct_inv, double kappa, int *bc, int *Nsize,
+                               int *block_size, int ieo, int niter);
 
 void sap_minres_dd_dirac(float *x, float *r, float *p, const float *b, float *up, float *ct,
                          float kappa, int *bc, int *Nsize, int *block_size, int ieo, int niter);
 
 void sap_minres_dd_dirac_chrot(float *x, float *r, float *p, const float *b, float *up, float *ct,
-                               float kappa, int *bc, int *Nsize, int *block_size, int ieo,
-                               int niter);
+                               float *ct_inv, float kappa, int *bc, int *Nsize, int *block_size,
+                               int ieo, int niter);
 
 void mult_clover_bulk_eo_dirac(double *v2, double *up, double *ct, double *v1, double kappa,
                                int *bc, int *Nsize, int *do_comm, int *block_size, int jeo_out);

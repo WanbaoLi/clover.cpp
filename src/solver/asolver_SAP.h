@@ -38,7 +38,7 @@ protected:
     real_t m_Stop_cond; //!< 停止判据（平方）。
     int m_Nconv;        //!< 用于计算浮点运算次数的迭代数
 
-    const int m_min_res_iter = 6;
+    const int m_min_res_iter = 4;
     // const int m_min_res_iter = 20;
 
     //! 记录收敛时的迭代次数，用于计算浮点运算次数。

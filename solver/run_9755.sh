@@ -20,7 +20,7 @@ args=("$@")
 declare -A given=()
 for ((i=0; i<$#; ++i)); do
   case ${args[i]} in
-    --lattice|--method|--precision|--threads|--grid|--sap-block|--nvec|--tol|--accept)
+    --lattice|--method|--precision|--threads|--grid|--sap-block|--nvec|--setup-steps|--gcr-restart|--tol|--accept)
       given["${args[i]}"]=${args[i+1]:-}
       ;;
   esac
@@ -39,7 +39,9 @@ if [[ $shape == 24,24,24,64 && ( $method == mg || $method == auto ) ]]; then
   if [[ ! ${given[--grid]+set} && ! ${given[--sap-block]+set} ]]; then
     defaults+=(--grid 1,1,2,4 --sap-block 4,4,4,4)
   fi
-  if [[ ! ${given[--nvec]+set} ]]; then defaults+=(--nvec 16); fi
+  if [[ ! ${given[--nvec]+set} ]]; then defaults+=(--nvec 24); fi
+  if [[ ! ${given[--setup-steps]+set} ]]; then defaults+=(--setup-steps 2); fi
+  if [[ ! ${given[--gcr-restart]+set} ]]; then defaults+=(--gcr-restart 32); fi
 fi
 if [[ ! ${given[--tol]+set} && ! ${given[--accept]+set} ]]; then
   tol=1e-9
