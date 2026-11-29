@@ -132,6 +132,9 @@ public:
     void mult_dn(int mu, AFIELD &, const AFIELD &);
 
     void mult_sap(AFIELD &, const AFIELD &, const int ieo);
+    void mult_eo_blocks(AFIELD &v, const AFIELD &w, const int eo_out) override;
+    bool solve_sap_minres(AFIELD &x, const AFIELD &b, AFIELD &r, AFIELD &p, const int ieo,
+                          const int niter);
     void mult_dd(AFIELD &, const AFIELD &);
     void mult_dup(AFIELD &, const AFIELD &, const int mu);
     void mult_ddn(AFIELD &, const AFIELD &, const int mu);

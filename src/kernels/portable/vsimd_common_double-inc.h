@@ -10,77 +10,62 @@
 namespace {
 inline svbool_t set_predicate() {
     svbool_t pg;
-    for (int i = 0; i < VLEN; ++i) {
-        pg.v[i] = true;
-    }
+    pg.vec = vmask_t(vmask_t{} - 1);
     return pg;
 }
 
 inline svbool_t set_predicate_false() {
     svbool_t pg;
-    for (int i = 0; i < VLEN; ++i) {
-        pg.v[i] = false;
-    }
+    pg.vec = vmask_t{};
     return pg;
 }
 
 inline svbool_t set_predicate_not(const svbool_t pg1) {
     svbool_t pg2;
-    for (int i = 0; i < VLEN; ++i) {
-        if (pg1.v[i] == true) {
-            pg2.v[i] = false;
-        } else {
-            pg2.v[i] = true;
-        }
-    }
+    pg2.vec = ~pg1.vec;
     return pg2;
 }
 
 inline svbool_t sveor_z(svbool_t pg, svbool_t pg1, svbool_t pg2) {
+    (void)pg;
     svbool_t pg3;
-    for (int i = 0; i < VLEN; ++i) {
-        pg3.v[i] = pg1.v[i] ^ pg2.v[i];
-    }
+    pg3.vec = pg1.vec ^ pg2.vec;
     return pg3;
 }
 
 inline void set_predicate_xp(svbool_t &pg1, svbool_t &pg2) {
-    for (int k = 0; k < VLEN; ++k) {
-        pg1.v[k] = true;
-        pg2.v[k] = false;
-    }
+    pg1.vec = vmask_t(vmask_t{} - 1);
+    pg2.vec = vmask_t{};
     for (int iy = 0; iy < VLENY; ++iy) {
-        pg1.v[VLENX - 1 + VLENX * iy] = false;
-        pg2.v[VLENX - 1 + VLENX * iy] = true;
+        pg1.v[VLENX - 1 + VLENX * iy] = 0;
+        pg2.v[VLENX - 1 + VLENX * iy] = -1;
     }
 }
 
 inline void set_predicate_xm(svbool_t &pg1, svbool_t &pg2) {
-    for (int k = 0; k < VLEN; ++k) {
-        pg1.v[k] = true;
-        pg2.v[k] = false;
-    }
+    pg1.vec = vmask_t(vmask_t{} - 1);
+    pg2.vec = vmask_t{};
     for (int iy = 0; iy < VLENY; ++iy) {
-        pg1.v[VLENX * iy] = false;
-        pg2.v[VLENX * iy] = true;
+        pg1.v[VLENX * iy] = 0;
+        pg2.v[VLENX * iy] = -1;
     }
 }
 
 inline void set_predicate_xp_eo(svbool_t &pg1, svbool_t &pg2, svbool_t &pg3, int ieo) {
     for (int k = 0; k < VLEN; ++k) {
-        pg1.v[k] = false;
-        pg2.v[k] = false;
-        pg3.v[k] = false;
+        pg1.v[k] = 0;
+        pg2.v[k] = 0;
+        pg3.v[k] = 0;
     }
     for (int iy = 0; iy < VLENY; ++iy) {
         if (iy % 2 != ieo) {
             for (int ix = 0; ix < VLENX - 1; ++ix) {
-                pg1.v[ix + VLENX * iy] = true;
+                pg1.v[ix + VLENX * iy] = -1;
             }
-            pg2.v[VLENX - 1 + VLENX * iy] = true;
+            pg2.v[VLENX - 1 + VLENX * iy] = -1;
         } else {
             for (int ix = 0; ix < VLENX; ++ix) {
-                pg3.v[ix + VLENX * iy] = true;
+                pg3.v[ix + VLENX * iy] = -1;
             }
         }
     }
@@ -88,43 +73,39 @@ inline void set_predicate_xp_eo(svbool_t &pg1, svbool_t &pg2, svbool_t &pg3, int
 
 inline void set_predicate_xm_eo(svbool_t &pg1, svbool_t &pg2, svbool_t &pg3, int ieo) {
     for (int k = 0; k < VLEN; ++k) {
-        pg1.v[k] = false;
-        pg2.v[k] = false;
-        pg3.v[k] = false;
+        pg1.v[k] = 0;
+        pg2.v[k] = 0;
+        pg3.v[k] = 0;
     }
     for (int iy = 0; iy < VLENY; ++iy) {
         if (iy % 2 != ieo) {
             for (int ix = 0; ix < VLENX; ++ix) {
-                pg3.v[ix + VLENX * iy] = true;
+                pg3.v[ix + VLENX * iy] = -1;
             }
         } else {
             for (int ix = 1; ix < VLENX; ++ix) {
-                pg1.v[ix + VLENX * iy] = true;
+                pg1.v[ix + VLENX * iy] = -1;
             }
-            pg2.v[0 + VLENX * iy] = true;
+            pg2.v[0 + VLENX * iy] = -1;
         }
     }
 }
 
 inline void set_predicate_yp(svbool_t &pg1, svbool_t &pg2) {
-    for (int k = 0; k < VLEN; ++k) {
-        pg1.v[k] = true;
-        pg2.v[k] = false;
-    }
+    pg1.vec = vmask_t(vmask_t{} - 1);
+    pg2.vec = vmask_t{};
     for (int ix = 0; ix < VLENX; ++ix) {
-        pg1.v[ix + VLENX * (VLENY - 1)] = false;
-        pg2.v[ix + VLENX * (VLENY - 1)] = true;
+        pg1.v[ix + VLENX * (VLENY - 1)] = 0;
+        pg2.v[ix + VLENX * (VLENY - 1)] = -1;
     }
 }
 
 inline void set_predicate_ym(svbool_t &pg1, svbool_t &pg2) {
-    for (int k = 0; k < VLEN; ++k) {
-        pg1.v[k] = true;
-        pg2.v[k] = false;
-    }
+    pg1.vec = vmask_t(vmask_t{} - 1);
+    pg2.vec = vmask_t{};
     for (int ix = 0; ix < VLENX; ++ix) {
-        pg1.v[ix] = false;
-        pg2.v[ix] = true;
+        pg1.v[ix] = 0;
+        pg2.v[ix] = -1;
     }
 }
 
@@ -201,6 +182,12 @@ inline void set_index_ym(svint_t &svindex_ym) {
 }
 
 // 待删除
+inline void load_vec(Vsimd_t *vt, const real_t *vp, int Nin) {
+    for (int in = 0; in < Nin; ++in) {
+        std::memcpy(&vt[in].vec, &vp[VLEN * in], sizeof(vreal_t));
+    }
+}
+
 template <typename REALTYPE> inline void load_vec(Vsimd_t *vt, REALTYPE *vp, int Nin) {
     for (int in = 0; in < Nin; ++in) {
         for (int k = 0; k < VLEN; ++k) {
@@ -209,13 +196,16 @@ template <typename REALTYPE> inline void load_vec(Vsimd_t *vt, REALTYPE *vp, int
     }
 }
 
+inline void load_vec(svbool_t pg, Vsimd_t &vt, const real_t *vp) {
+    vreal_t raw;
+    std::memcpy(&raw, vp, sizeof(vreal_t));
+    const vreal_t zero = {};
+    vt.vec = pg.vec ? raw : zero;
+}
+
 template <typename REALTYPE> inline void load_vec(svbool_t pg, Vsimd_t &vt, REALTYPE *vp) {
     for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k]) {
-            vt.v[k] = vp[k];
-        } else {
-            vt.v[k] = 0.0;
-        }
+        vt.v[k] = pg.v[k] ? static_cast<real_t>(vp[k]) : real_t(0.0);
     }
 }
 
@@ -274,10 +264,30 @@ template <typename REALTYPE> inline void load_vec1_y(REALTYPE *vt, REALTYPE *v, 
     }
 }
 
+inline void save_vec(real_t *x, const Vsimd_t *vt, int Nin) {
+    for (int in = 0; in < Nin; ++in) {
+        std::memcpy(&x[VLEN * in], &vt[in].vec, sizeof(vreal_t));
+    }
+}
+
 template <typename REALTYPE> inline void save_vec(REALTYPE *x, Vsimd_t *vt, int Nin) {
     for (int in = 0; in < Nin; ++in) {
         for (int k = 0; k < VLEN; ++k) {
             x[k + VLEN * in] = vt[in].v[k];
+        }
+    }
+}
+
+inline void save_vec(svbool_t pg, real_t *x, Vsimd_t &vt) {
+    long long all_on = -1;
+    for (int k = 0; k < VLEN; ++k)
+        all_on &= pg.v[k];
+    if (all_on != 0) {
+        std::memcpy(x, &vt.vec, sizeof(vreal_t));
+    } else {
+        for (int k = 0; k < VLEN; ++k) {
+            if (pg.v[k])
+                x[k] = vt.v[k];
         }
     }
 }
@@ -414,52 +424,33 @@ template <typename REALTYPE> inline void add_vec(REALTYPE *x, Vsimd_t *vt, int N
 // 待删除
 inline void add_vec(Vsimd_t *x, Vsimd_t *y, int Nin) {
     for (int in = 0; in < Nin; ++in) {
-        for (int k = 0; k < VLEN; ++k) {
-            x[in].v[k] += y[in].v[k];
-        }
+        x[in].vec += y[in].vec;
     }
 }
 
 inline void add_vec(svbool_t pg, Vsimd_t &x, Vsimd_t &y) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            x.v[k] += y.v[k];
-    }
+    x.vec = pg.vec ? (x.vec + y.vec) : x.vec;
 }
 
 inline void add_vec(svbool_t pg, Vsimd_t &z, Vsimd_t &x, Vsimd_t &y) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            z.v[k] = x.v[k] + y.v[k];
-    }
+    z.vec = pg.vec ? (x.vec + y.vec) : z.vec;
 }
 
 inline void sub_vec(svbool_t pg, Vsimd_t &x, Vsimd_t &y) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            x.v[k] -= y.v[k];
-    }
+    x.vec = pg.vec ? (x.vec - y.vec) : x.vec;
 }
 
 inline void sub_vec(svbool_t pg, Vsimd_t &z, Vsimd_t &x, Vsimd_t &y) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            z.v[k] = x.v[k] - y.v[k];
-    }
+    z.vec = pg.vec ? (x.vec - y.vec) : z.vec;
 }
 
 inline void mul_vec(svbool_t pg, Vsimd_t &w, Vsimd_t &x, Vsimd_t &y) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            w.v[k] = x.v[k] * y.v[k];
-    }
+    w.vec = pg.vec ? (x.vec * y.vec) : w.vec;
 }
 
 inline void copy_vec(Vsimd_t *x, Vsimd_t *y, int Nin) {
     for (int in = 0; in < Nin; ++in) {
-        for (int k = 0; k < VLEN; ++k) {
-            x[in].v[k] = y[in].v[k];
-        }
+        x[in].vec = y[in].vec;
     }
 }
 
@@ -473,78 +464,59 @@ template <typename REALTYPE> inline void set_vec(Vsimd_t *x, REALTYPE a, Vsimd_t
 }
 
 template <typename REALTYPE> inline void set_vec(svbool_t pg, Vsimd_t &x, REALTYPE a) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            x.v[k] = a;
-    }
+    const real_t fa = static_cast<real_t>(a);
+    const vreal_t av = vreal_t{} + fa;
+    x.vec = pg.vec ? av : x.vec;
 }
 
 // 待删除
 template <typename REALTYPE> inline void axpy_vec(Vsimd_t *y, REALTYPE a, Vsimd_t *x, int Nin) {
+    const real_t fa = static_cast<real_t>(a);
     for (int in = 0; in < Nin; ++in) {
-        for (int k = 0; k < VLEN; ++k) {
-            y[in].v[k] += a * x[in].v[k];
-        }
+        y[in].vec += fa * x[in].vec;
     }
 }
 
 template <typename REALTYPE> inline void axpy_vec(svbool_t pg, Vsimd_t &y, REALTYPE a, Vsimd_t &x) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            y.v[k] += a * x.v[k];
-    }
+    const real_t fa = static_cast<real_t>(a);
+    y.vec = pg.vec ? (y.vec + fa * x.vec) : y.vec;
 }
 
 inline void axpy_vec(svbool_t pg, Vsimd_t &y, Vsimd_t &a, Vsimd_t &x) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            y.v[k] += a.v[k] * x.v[k];
-    }
+    y.vec = pg.vec ? (y.vec + a.vec * x.vec) : y.vec;
 }
 
 inline void ymax_vec(svbool_t pg, Vsimd_t &y, Vsimd_t &a, Vsimd_t &x) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            y.v[k] -= a.v[k] * x.v[k];
-    }
+    y.vec = pg.vec ? (y.vec - a.vec * x.vec) : y.vec;
 }
 
 // 待删除
 template <typename REALTYPE> inline void aypx_vec(REALTYPE a, Vsimd_t *x, Vsimd_t *y, int Nin) {
+    const real_t fa = static_cast<real_t>(a);
     for (int in = 0; in < Nin; ++in) {
-        for (int k = 0; k < VLEN; ++k) {
-            x[in].v[k] = a * x[in].v[k] + y[in].v[k];
-        }
+        x[in].vec = fa * x[in].vec + y[in].vec;
     }
 }
 
 template <typename REALTYPE> inline void aypx_vec(svbool_t pg, REALTYPE a, Vsimd_t &x, Vsimd_t &y) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            x.v[k] = a * x.v[k] + y.v[k];
-    }
+    const real_t fa = static_cast<real_t>(a);
+    x.vec = pg.vec ? (fa * x.vec + y.vec) : x.vec;
 }
 
 template <typename REALTYPE> inline void scal_vec(svbool_t pg, Vsimd_t &x, REALTYPE a) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            x.v[k] *= a;
-    }
+    const real_t fa = static_cast<real_t>(a);
+    x.vec = pg.vec ? (fa * x.vec) : x.vec;
 }
 
 inline void scal_vec(svbool_t pg, Vsimd_t &x, Vsimd_t &a) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            x.v[k] *= a.v[k];
-    }
+    x.vec = pg.vec ? (a.vec * x.vec) : x.vec;
 }
 
 // 待删除
 template <typename REALTYPE> inline void scal_vec(Vsimd_t *x, REALTYPE a, int Nin) {
+    const real_t fa = static_cast<real_t>(a);
     for (int in = 0; in < Nin; ++in) {
-        for (int k = 0; k < VLEN; ++k) {
-            x[in].v[k] *= a;
-        }
+        x[in].vec *= fa;
     }
 }
 
@@ -594,10 +566,7 @@ inline void add_norm2_vec(Vsimd_t *y, Vsimd_t *x, int Nin) {
 }
 
 inline void add_norm2_vec(svbool_t pg, Vsimd_t &y, Vsimd_t &x) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            y.v[k] += x.v[k] * x.v[k];
-    }
+    y.vec = pg.vec ? (y.vec + x.vec * x.vec) : y.vec;
 }
 
 // 待删除
@@ -610,10 +579,7 @@ inline void add_dot_vec(Vsimd_t *y, Vsimd_t *x, Vsimd_t *w, int Nin) {
 }
 
 inline void add_dot_vec(svbool_t pg, Vsimd_t &y, Vsimd_t &x, Vsimd_t &w) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            y.v[k] += x.v[k] * w.v[k];
-    }
+    y.vec = pg.vec ? (y.vec + x.vec * w.vec) : y.vec;
 }
 
 // 待删除
@@ -626,10 +592,7 @@ inline void sub_dot_vec(Vsimd_t *y, Vsimd_t *x, Vsimd_t *w, int Nin) {
 }
 
 inline void sub_dot_vec(svbool_t pg, Vsimd_t &y, Vsimd_t &x, Vsimd_t &w) {
-    for (int k = 0; k < VLEN; ++k) {
-        if (pg.v[k])
-            y.v[k] -= x.v[k] * w.v[k];
-    }
+    y.vec = pg.vec ? (y.vec - x.vec * w.vec) : y.vec;
 }
 
 template <typename REALTYPE> inline void shift_vec0_xbw(REALTYPE *v, REALTYPE *w, int Nin) {
@@ -944,19 +907,19 @@ inline svreal_t compact_vec(svbool_t pg, svreal_t &yt) {
 inline svbool_t set_predicate_whilelt(int n) {
     svbool_t pg;
     for (int k = 0; k < n; ++k) {
-        pg.v[k] = true;
+        pg.v[k] = -1;
     }
     for (int k = n; k < VLEN; ++k) {
-        pg.v[k] = false;
+        pg.v[k] = 0;
     }
     return pg;
 }
 
 inline void set1_at(const int i, svbool_t &pg) {
     if (pg.v[i] == true) {
-        pg.v[i] = false;
+        pg.v[i] = 0;
     } else {
-        pg.v[i] = true;
+        pg.v[i] = -1;
     }
 }
 

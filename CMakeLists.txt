@@ -19,7 +19,7 @@ static_assert(__ARM_FEATURE_SVE_BITS == 512, "Expected 512-bit SVE");
 int main() { return 0; }
 ]=])
 elseif(CLOVER_QXS STREQUAL "avx512")
-  set(kernel_flags -mavx512f -mprefer-vector-width=512)
+  set(kernel_flags -mavx512f -mavx512vl -mavx512dq -mfma -mprefer-vector-width=512)
   set(kernel_probe [=[
 #include <immintrin.h>
 #ifndef __AVX512F__

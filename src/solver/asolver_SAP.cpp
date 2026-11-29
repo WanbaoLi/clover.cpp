@@ -128,7 +128,7 @@ void ASolver_SAP<AFIELD>::solve(AFIELD &x, const AFIELD &b, int &Nconv, real_t &
         }
 #endif
         sub(x, m_p);
-        m_fopr->mult(m_p, x);
+        m_fopr->mult_eo_blocks(m_p, x, 1);
         sub(m_p, b); // |p> =  -|r> = D|x> - |b>
 
         eo = 1;
@@ -146,7 +146,7 @@ void ASolver_SAP<AFIELD>::solve(AFIELD &x, const AFIELD &b, int &Nconv, real_t &
         if (iter + 1 == m_Niter)
             break;
 #endif
-        m_fopr->mult(m_r, x);
+        m_fopr->mult_eo_blocks(m_r, x, 0);
         sub(m_r, b);
 
 #ifdef DEBUG

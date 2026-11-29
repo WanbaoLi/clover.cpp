@@ -63,12 +63,11 @@ inline void mult_uv(Vsimd_t *x, Vsimd_t *u, Vsimd_t *w, int Nc) {
 inline void mult_uv(svbool_t pg, svreal_t &yr, svreal_t &yi, svreal_t u0, svreal_t u1, svreal_t u2,
                     svreal_t u3, svreal_t u4, svreal_t u5, svreal_t v0, svreal_t v1, svreal_t v2,
                     svreal_t v3, svreal_t v4, svreal_t v5) {
-    for (int k = 0; k < VLEN; ++k) {
-        yr.v[k] = u0.v[k] * v0.v[k] - u1.v[k] * v1.v[k] + u2.v[k] * v2.v[k] - u3.v[k] * v3.v[k] +
-                  u4.v[k] * v4.v[k] - u5.v[k] * v5.v[k];
-        yi.v[k] = u0.v[k] * v1.v[k] + u1.v[k] * v0.v[k] + u2.v[k] * v3.v[k] + u3.v[k] * v2.v[k] +
-                  u4.v[k] * v5.v[k] + u5.v[k] * v4.v[k];
-    }
+    (void)pg;
+    yr.vec = u0.vec * v0.vec - u1.vec * v1.vec + u2.vec * v2.vec - u3.vec * v3.vec +
+             u4.vec * v4.vec - u5.vec * v5.vec;
+    yi.vec = u0.vec * v1.vec + u1.vec * v0.vec + u2.vec * v3.vec + u3.vec * v2.vec +
+             u4.vec * v5.vec + u5.vec * v4.vec;
 }
 
 // 待删除
@@ -84,12 +83,11 @@ inline void mult_udagv(Vsimd_t *x, Vsimd_t *u, Vsimd_t *w, int Nc) {
 inline void mult_udv(svbool_t pg, svreal_t &yr, svreal_t &yi, svreal_t u0, svreal_t u1, svreal_t u2,
                      svreal_t u3, svreal_t u4, svreal_t u5, svreal_t v0, svreal_t v1, svreal_t v2,
                      svreal_t v3, svreal_t v4, svreal_t v5) {
-    for (int k = 0; k < VLEN; ++k) {
-        yr.v[k] = u0.v[k] * v0.v[k] + u1.v[k] * v1.v[k] + u2.v[k] * v2.v[k] + u3.v[k] * v3.v[k] +
-                  u4.v[k] * v4.v[k] + u5.v[k] * v5.v[k];
-        yi.v[k] = u0.v[k] * v1.v[k] - u1.v[k] * v0.v[k] + u2.v[k] * v3.v[k] - u3.v[k] * v2.v[k] +
-                  u4.v[k] * v5.v[k] - u5.v[k] * v4.v[k];
-    }
+    (void)pg;
+    yr.vec = u0.vec * v0.vec + u1.vec * v1.vec + u2.vec * v2.vec + u3.vec * v3.vec +
+             u4.vec * v4.vec + u5.vec * v5.vec;
+    yi.vec = u0.vec * v1.vec - u1.vec * v0.vec + u2.vec * v3.vec - u3.vec * v2.vec +
+             u4.vec * v5.vec - u5.vec * v4.vec;
 }
 
 inline void mult_ctv(Vsimd_t *x, Vsimd_t *u, Vsimd_t *w, int Nc) {

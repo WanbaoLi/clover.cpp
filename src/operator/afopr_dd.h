@@ -24,6 +24,9 @@ public:
 
     //! SAP 算符
     virtual void mult_sap(AFIELD &, const AFIELD &, const int eo) = 0;
+    virtual void mult_eo_blocks(AFIELD &v, const AFIELD &w, const int) { this->mult(v, w); }
+    virtual bool solve_sap_minres(AFIELD &, const AFIELD &, AFIELD &, AFIELD &,
+                                  const int, const int) { return false; }
 
     //! 仅在域内做 mult
     virtual void mult_dd(AFIELD &, const AFIELD &) = 0;

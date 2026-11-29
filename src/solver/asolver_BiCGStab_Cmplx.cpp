@@ -295,18 +295,8 @@ void ASolver_BiCGStab_Cmplx<AFIELD>::solve_init_RHS(const AFIELD &b, real_t &rr,
     copy(m_x, b);
     copy(m_r, b);
 
-    {
-        real_t temp = norm2(m_x);
-        vout.detailed(m_vl, "  |m_x|^2 = %23.16e [init_RHS]\n", temp);
-    }
-
     m_fopr->mult(m_v, m_x);
     axpy(m_r, real_t(-1.0), m_v);
-
-    {
-        real_t temp = norm2(m_v);
-        vout.detailed(m_vl, "  |m_v|^2 = %23.16e [init_RHS]\n", temp);
-    }
 
     copy(m_rh, m_r);
     rr = norm2(m_r);

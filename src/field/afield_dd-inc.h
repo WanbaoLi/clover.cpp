@@ -565,4 +565,171 @@ void block_axpy_eo(AFIELD &v, const typename AFIELD::complex_t *a, const AFIELD 
     }
 }
 
+
+// 融合 SAP MINRES 单步块更新：单次扫描计算 (||p||^2, <p, r>)，随即在缓存热态下同时更新 x += alpha * r 与 r -= alpha * p。
+template <typename INDEX, typename AFIELD>
+void block_minres_update_eo(AFIELD &x, AFIELD &r, const AFIELD &p, const int ieo,
+                            const bool first_iter, const INDEX &block_index) {
+    typedef typename AFIELD::real_t real_t;
+    typedef typename AFIELD::complex_t complex_t;
+
+    if (partial_xy_block(block_index)) {
+        const int Nblock = block_index.coarse_nvol();
+        std::vector<real_t> p2_block(Nblock, real_t(0.0));
+        std::vector<complex_t> alpha_block(Nblock, complex_t(0.0, 0.0));
+        block_norm2_eo(p2_block.data(), p, ieo, block_index);
+        block_dotc_eo(alpha_block.data(), p, r, ieo, block_index);
+        int ith, nth, is, ns;
+        set_threadtask(ith, nth, is, ns, Nblock);
+        for (int i = is; i < ns; ++i) {
+            if (p2_block[i] > real_t(0.0))
+                alpha_block[i] /= p2_block[i];
+            else
+                alpha_block[i] = complex_t(0.0, 0.0);
+        }
+        block_axpy_eo(x, alpha_block.data(), r, ieo, real_t(1.0), block_index);
+        block_axpy_eo(r, alpha_block.data(), p, ieo, real_t(-1.0), block_index);
+        return;
+    }
+
+    real_t *xp = x.ptr(0);
+    real_t *rp = r.ptr(0);
+    const real_t *pp = const_cast<AFIELD *>(&p)->ptr(0);
+
+    const int Nin = r.nin();
+    const int Nex = r.nex();
+    const int Nstv = r.nvol() / VLEN;
+
+    const int Nxv = block_index.fine_lattice_size(0) / VLENX;
+    const int Nyv = block_index.fine_lattice_size(1) / VLENY;
+    const int Nz = block_index.fine_lattice_size(2);
+
+    const int Nblock = block_index.coarse_nvol();
+    const int NBx = block_index.coarse_lattice_size(0);
+    const int NBy = block_index.coarse_lattice_size(1);
+    const int NBz = block_index.coarse_lattice_size(2);
+
+    const int Bsize = block_index.block_nvol() / VLEN;
+    const int Bxv = block_index.block_size(0) / VLENX;
+    const int Byv = block_index.block_size(1) / VLENY;
+    const int Bz = block_index.block_size(2);
+    const int Bt = block_index.block_size(3);
+
+    svbool_t pg = set_predicate();
+
+    int ith, nth, is, ns;
+    set_threadtask(ith, nth, is, ns, Nblock);
+    const int ieo_skip = 1 - ieo;
+
+    for (int block = is; block < ns; ++block) {
+        if (block_index.block_eo(block) == ieo_skip)
+            continue;
+
+        const int ibx = block % NBx;
+        const int iby = (block / NBx) % NBy;
+        const int ibz = (block / (NBx * NBy)) % NBz;
+        const int ibt = block / (NBx * NBy * NBz);
+        const int ix0 = Bxv * ibx;
+        const int iy0 = Byv * iby;
+        const int iz0 = Bz * ibz;
+        const int it0 = Bt * ibt;
+
+        // 第 1 遍：同时累加 p2 = ||p||^2 与 dot = <p, r>
+        svreal_t p2v, dotr, doti;
+        set_vec(pg, p2v, 0.0);
+        set_vec(pg, dotr, 0.0);
+        set_vec(pg, doti, 0.0);
+
+        for (int kt = 0; kt < Bt; ++kt) {
+            const int it = kt + it0;
+            for (int kz = 0; kz < Bz; ++kz) {
+                const int iz = kz + iz0;
+                for (int ky = 0; ky < Byv; ++ky) {
+                    const int iy = ky + iy0;
+                    const int site_base = ix0 + Nxv * (iy + Nyv * (iz + Nz * it));
+                    for (int kx = 0; kx < Bxv; ++kx) {
+                        const int site = site_base + kx;
+                        for (int ex = 0; ex < Nex; ++ex) {
+                            const int off0 = VLEN * (Nin * (site + Nstv * ex));
+                            for (int in2 = 0; in2 < Nin / 2; ++in2) {
+                                const int off_r = off0 + VLEN * (2 * in2);
+                                const int off_i = off_r + VLEN;
+                                svreal_t ptr, pti, rtr, rti;
+                                load_vec(pg, ptr, &pp[off_r]);
+                                load_vec(pg, pti, &pp[off_i]);
+                                load_vec(pg, rtr, &rp[off_r]);
+                                load_vec(pg, rti, &rp[off_i]);
+                                add_dot_vec(pg, p2v, ptr, ptr);
+                                add_dot_vec(pg, p2v, pti, pti);
+                                add_dot_vec(pg, dotr, ptr, rtr);
+                                add_dot_vec(pg, dotr, pti, rti);
+                                add_dot_vec(pg, doti, ptr, rti);
+                                sub_dot_vec(pg, doti, pti, rtr);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        real_t p2 = 0.0, dr = 0.0, di = 0.0;
+        reduce_vec(pg, p2, p2v);
+        reduce_vec(pg, dr, dotr);
+        reduce_vec(pg, di, doti);
+        if (!(p2 > real_t(0.0)))
+            continue;
+
+        const real_t inv_p2 = real_t(1.0) / p2;
+        const real_t atr = dr * inv_p2;
+        const real_t ati = di * inv_p2;
+
+        // 第 2 遍（p 与 r 仍在缓存中）：同时更新 x += alpha * r 与 r -= alpha * p
+        for (int kt = 0; kt < Bt; ++kt) {
+            const int it = kt + it0;
+            for (int kz = 0; kz < Bz; ++kz) {
+                const int iz = kz + iz0;
+                for (int ky = 0; ky < Byv; ++ky) {
+                    const int iy = ky + iy0;
+                    const int site_base = ix0 + Nxv * (iy + Nyv * (iz + Nz * it));
+                    for (int kx = 0; kx < Bxv; ++kx) {
+                        const int site = site_base + kx;
+                        for (int ex = 0; ex < Nex; ++ex) {
+                            const int off0 = VLEN * (Nin * (site + Nstv * ex));
+                            for (int in2 = 0; in2 < Nin / 2; ++in2) {
+                                const int off_r = off0 + VLEN * (2 * in2);
+                                const int off_i = off_r + VLEN;
+                                svreal_t ptr, pti, rtr, rti, xtr, xti;
+                                load_vec(pg, rtr, &rp[off_r]);
+                                load_vec(pg, rti, &rp[off_i]);
+                                load_vec(pg, ptr, &pp[off_r]);
+                                load_vec(pg, pti, &pp[off_i]);
+                                if (first_iter) {
+                                    set_vec(pg, xtr, 0.0);
+                                    set_vec(pg, xti, 0.0);
+                                } else {
+                                    load_vec(pg, xtr, &xp[off_r]);
+                                    load_vec(pg, xti, &xp[off_i]);
+                                }
+                                axpy_vec(pg, xtr, atr, rtr);
+                                axpy_vec(pg, xtr, -ati, rti);
+                                axpy_vec(pg, xti, atr, rti);
+                                axpy_vec(pg, xti, ati, rtr);
+                                save_vec(pg, &xp[off_r], xtr);
+                                save_vec(pg, &xp[off_i], xti);
+
+                                axpy_vec(pg, rtr, -atr, ptr);
+                                axpy_vec(pg, rtr, ati, pti);
+                                axpy_vec(pg, rti, -atr, pti);
+                                axpy_vec(pg, rti, -ati, ptr);
+                                save_vec(pg, &rp[off_r], rtr);
+                                save_vec(pg, &rp[off_i], rti);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 #endif

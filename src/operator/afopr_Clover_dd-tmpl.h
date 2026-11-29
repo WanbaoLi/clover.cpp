@@ -12,8 +12,8 @@ const std::string AFopr_Clover_dd<AFIELD>::class_name = "AFopr_Clover_dd";
 template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::init(const Parameters &params) {
     ThreadManager::assert_single_thread(class_name);
 
-    int req_comm = 1; // 若任何时候都强制通信，则设为 1
-    // int req_comm = 0;  // set 0 if communication called in necessary
+    // int req_comm = 1; // 若任何时候都强制通信，则设为 1
+    int req_comm = 0; // 仅在跨进程方向启用通信
 
     std::string vlevel;
     if (!params.fetch_string("verbose_level", vlevel)) {
@@ -798,9 +798,6 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::mult_D(AFIELD &v, const
             chset_send.start();
     }
 
-    v.set(real_t(0.0));
-#pragma omp barrier
-
 #ifdef CHIRAL_ROTATION
     BridgeQXS::mult_clover_bulk_dirac_chrot(v2, up, ct, v1, m_CKs, &m_boundary[0], m_Nsize,
                                             do_comm);
@@ -827,6 +824,76 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::mult_D(AFIELD &v, const
                                        buf2_zm, buf2_tp, buf2_tm, m_CKs, &m_boundary[0], m_Nsize,
                                        do_comm);
 
+        if (ith == 0)
+            chset_send.wait();
+    }
+
+#pragma omp barrier
+}
+
+template <typename AFIELD>
+void AFopr_Clover_dd<AFIELD>::mult_eo_blocks(AFIELD &v, const AFIELD &w, const int eo_out) {
+    if ((m_block_size[0] % VLENX) || (m_block_size[1] % VLENY)) {
+        mult(v, w);
+        return;
+    }
+    const int nblock = (m_Nsize[0] / m_block_sizev[0]) * (m_Nsize[1] / m_block_sizev[1]) *
+                       (m_Nsize[2] / m_block_sizev[2]) * (m_Nsize[3] / m_block_sizev[3]);
+    if (nblock / 2 < ThreadManager::get_num_threads()) {
+        mult(v, w);
+        return;
+    }
+
+    real_t *v2 = v.ptr(0);
+    real_t *v1 = const_cast<AFIELD *>(&w)->ptr(0);
+    real_t *up = m_U.ptr(0);
+    real_t *ct = m_T.ptr(0);
+    const int ith = ThreadManager::get_thread_id();
+    const int jeo_out = (eo_out + m_Ieo) % 2;
+
+#pragma omp barrier
+
+    if (do_comm_any > 0) {
+        if (ith == 0)
+            chset_recv.start();
+        real_t *buf1_xp = (real_t *)chsend_dn[0].ptr();
+        real_t *buf1_xm = (real_t *)chsend_up[0].ptr();
+        real_t *buf1_yp = (real_t *)chsend_dn[1].ptr();
+        real_t *buf1_ym = (real_t *)chsend_up[1].ptr();
+        real_t *buf1_zp = (real_t *)chsend_dn[2].ptr();
+        real_t *buf1_zm = (real_t *)chsend_up[2].ptr();
+        real_t *buf1_tp = (real_t *)chsend_dn[3].ptr();
+        real_t *buf1_tm = (real_t *)chsend_up[3].ptr();
+        BridgeQXS::mult_wilson_1_dirac(buf1_xp, buf1_xm, buf1_yp, buf1_ym, buf1_zp, buf1_zm,
+                                       buf1_tp, buf1_tm, up, v1, &m_boundary[0], m_Nsize, do_comm);
+#pragma omp barrier
+        if (ith == 0)
+            chset_send.start();
+    }
+
+#ifdef CHIRAL_ROTATION
+    BridgeQXS::mult_clover_bulk_eo_dirac_chrot(v2, up, ct, v1, m_CKs, &m_boundary[0], m_Nsize,
+                                               do_comm, m_block_sizev, jeo_out);
+#else
+    BridgeQXS::mult_clover_bulk_eo_dirac(v2, up, ct, v1, m_CKs, &m_boundary[0], m_Nsize, do_comm,
+                                         m_block_sizev, jeo_out);
+#endif
+
+    if (do_comm_any > 0) {
+        if (ith == 0)
+            chset_recv.wait();
+#pragma omp barrier
+        real_t *buf2_xp = (real_t *)chrecv_up[0].ptr();
+        real_t *buf2_xm = (real_t *)chrecv_dn[0].ptr();
+        real_t *buf2_yp = (real_t *)chrecv_up[1].ptr();
+        real_t *buf2_ym = (real_t *)chrecv_dn[1].ptr();
+        real_t *buf2_zp = (real_t *)chrecv_up[2].ptr();
+        real_t *buf2_zm = (real_t *)chrecv_dn[2].ptr();
+        real_t *buf2_tp = (real_t *)chrecv_up[3].ptr();
+        real_t *buf2_tm = (real_t *)chrecv_dn[3].ptr();
+        BridgeQXS::mult_wilson_2_dirac(v2, up, v1, buf2_xp, buf2_xm, buf2_yp, buf2_ym, buf2_zp,
+                                       buf2_zm, buf2_tp, buf2_tm, m_CKs, &m_boundary[0], m_Nsize,
+                                       do_comm);
         if (ith == 0)
             chset_send.wait();
     }
@@ -877,6 +944,42 @@ void AFopr_Clover_dd<AFIELD>::mult_sap(AFIELD &v, const AFIELD &w, const int ieo
 #endif
 
 #pragma omp barrier
+}
+
+template <typename AFIELD>
+bool AFopr_Clover_dd<AFIELD>::solve_sap_minres(AFIELD &x, const AFIELD &b, AFIELD &r, AFIELD &p,
+                                               const int ieo, const int niter) {
+    if ((m_block_size[0] % VLENX) || (m_block_size[1] % VLENY))
+        return false;
+    if (x.nex() != 1 || x.nin() != NVCD)
+        return false;
+
+    const int nblock = (m_Nsize[0] / m_block_sizev[0]) * (m_Nsize[1] / m_block_sizev[1]) *
+                       (m_Nsize[2] / m_block_sizev[2]) * (m_Nsize[3] / m_block_sizev[3]);
+    const int nactive = (ieo > -1) ? (nblock / 2) : nblock;
+    if (nactive < ThreadManager::get_num_threads())
+        return false;
+
+    real_t *xp = x.ptr(0);
+    real_t *rp = r.ptr(0);
+    real_t *pp = p.ptr(0);
+    const real_t *bp = const_cast<AFIELD &>(b).ptr(0);
+    real_t *up = m_Ublock.ptr(0);
+    real_t *ct = m_T.ptr(0);
+    const int jeo = (ieo + m_Ieo) % 2;
+
+#pragma omp barrier
+
+#ifdef CHIRAL_ROTATION
+    BridgeQXS::sap_minres_dd_dirac_chrot(xp, rp, pp, bp, up, ct, m_CKs, &m_boundary[0], m_Nsize,
+                                         m_block_sizev, jeo, niter);
+#else
+    BridgeQXS::sap_minres_dd_dirac(xp, rp, pp, bp, up, ct, m_CKs, &m_boundary[0], m_Nsize,
+                                   m_block_sizev, jeo, niter);
+#endif
+
+#pragma omp barrier
+    return true;
 }
 
 template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::mult_dd(AFIELD &v, const AFIELD &w) {

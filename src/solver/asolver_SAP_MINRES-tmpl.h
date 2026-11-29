@@ -79,6 +79,15 @@ void ASolver_SAP_MINRES<AFIELD>::solve(AFIELD &x, const AFIELD &b, int &Nconv, r
     assert(m_block_index);
     assert(m_fopr);
 
+#ifndef DEBUG_MINRES
+    if (m_fopr->solve_sap_minres(x, b, m_r, m_p, eo, m_Niter)) {
+        Nconv = m_Niter;
+        diff = real_t(-1.0);
+        m_nconv = Nconv;
+        return;
+    }
+#endif
+
     int ith, nth, is, ns;
     set_threadtask(ith, nth, is, ns, m_block_index->coarse_nvol());
 
@@ -98,24 +107,7 @@ void ASolver_SAP_MINRES<AFIELD>::solve(AFIELD &x, const AFIELD &b, int &Nconv, r
     // 迭代步
     for (int iter = 0; iter < m_Niter; ++iter) {
         m_fopr->mult_sap(m_p, m_r, eo);
-
-        block_norm2_eo(&(m_p2_block[0]), m_p, eo, *m_block_index);
-        block_dotc_eo(&(m_alpha_block[0]), m_p, m_r, eo, *m_block_index);
-
-        for (int i = is; i < ns; ++i) {
-            if (m_p2_block[i] > 0.0) {
-                m_alpha_block[i] /= m_p2_block[i];
-            } else {
-                // 若探测向量 m_p 为空，则停止更新
-                // m_p 为空时 m_alpha 自动为零。
-                // m_alpha_block[i]=0.0;
-            }
-        }
-        block_axpy_eo(x, &(m_alpha_block[0]), m_r, eo, real_t(1.0),
-                      *m_block_index); // 使用 +m_alpha_block
-
-        block_axpy_eo(m_r, &(m_alpha_block[0]), m_p, eo, real_t(-1.0),
-                      *m_block_index); // 使用 -m_alpha_block
+        block_minres_update_eo(x, m_r, m_p, eo, iter == 0, *m_block_index);
 
 #ifdef DEBUG_MINRES
         block_norm2_eo(&(m_r2_block[0]), m_r, eo, *m_block_index);

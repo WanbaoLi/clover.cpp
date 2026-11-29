@@ -682,8 +682,8 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::init() {
 
     m_repr = "Dirac"; // 目前仅支持 Dirac 表示。
 
-    int req_comm = 1; // 若任何时候都强制通信，则设为 1
-    // int req_comm = 0;  // set 0 if communication called in necessary
+    // int req_comm = 1; // 若任何时候都强制通信，则设为 1
+    int req_comm = 0; // 仅在跨进程方向启用通信
 
     int Ndim = CommonParameters::Ndim();
 
