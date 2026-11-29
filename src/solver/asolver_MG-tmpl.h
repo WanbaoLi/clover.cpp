@@ -165,8 +165,13 @@ template <typename FineField> void ASolver_MG<FineField>::init_coarse_grid() {
 
     vout.detailed(m_vl, "afopr_coarse version is created\n");
 
-    // 初始化粗格点求解器
-    CoarseSolver_t *asolver_coarse = new CoarseSolver_t(m_afopr_coarse.get());
+    // 初始化粗格点求解器（若粗格点各维为偶数，启用 QUDA 风格奇偶 Schur 补预处理）
+    AFopr<SetupField> *coarse_solve_op = m_afopr_coarse.get();
+    if (afopr_coarse->can_eo_precond()) {
+        m_afopr_coarse_eo.reset(new AFopr_Clover_coarse_eo<SetupField>(afopr_coarse));
+        coarse_solve_op = m_afopr_coarse_eo.get();
+    }
+    CoarseSolver_t *asolver_coarse = new CoarseSolver_t(coarse_solve_op);
     asolver_coarse->set_parameters(m_params_asolver_coarse);
     asolver_coarse->set_init_mode(ASolver<SetupField>::InitialGuess::ZERO);
     m_asolver_coarse.reset(asolver_coarse);
@@ -179,6 +184,8 @@ template <typename FineField> void ASolver_MG<FineField>::init_coarse_grid() {
     // 组装并初始化多重网格预条件器
     m_prec_mg.reset(new APrecond_MG<FineField, SetupField>());
     m_prec_mg->set_coarse_solver(m_asolver_coarse.get());
+    if (m_afopr_coarse_eo)
+        m_prec_mg->set_coarse_eo(m_afopr_coarse_eo.get());
     m_prec_mg->set_smoother(m_asolver_smoother.get());
     m_prec_mg->set_multigrid(m_multigrid.get());
     m_prec_mg->set_fopr(m_afopr_fineD, m_afopr_fineF);

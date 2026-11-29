@@ -32,5 +32,9 @@ void mult_coarse_2(float *v2, float *u0, float *v1, float *buf2_xp, float *buf2_
                    float *buf2_ym, float *buf2_zp, float *buf2_zm, float *buf2_tp, float *buf2_tm,
                    const int *Nsize, int ncol, const int *do_comm, float *work,
                    std::vector<int> &list);
+
+void mult_coarse_diag(double *v2, double *c0, double *v1, const int *Nsize, int ncol);
+
+void mult_coarse_diag(float *v2, float *c0, float *v1, const int *Nsize, int ncol);
 } // 命名空间 BridgeQXS
 #endif

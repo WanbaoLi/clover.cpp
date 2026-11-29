@@ -231,7 +231,13 @@ void APrecond_MG<FineField, WorkingField>::mult_single(WorkingField &v, const Wo
     int coarse_nconv = -1;
     real_t coarse_diff = -1.0;
 
-    m_coarse_solver->solve(m_coarse_w, m_coarse_v, coarse_nconv, coarse_diff);
+    if (m_coarse_eo) {
+        m_coarse_eo->prepare_rhs(m_coarse_rhs_eo, m_coarse_v);
+        m_coarse_solver->solve(m_coarse_sol_eo, m_coarse_rhs_eo, coarse_nconv, coarse_diff);
+        m_coarse_eo->reconstruct(m_coarse_w, m_coarse_sol_eo, m_coarse_v);
+    } else {
+        m_coarse_solver->solve(m_coarse_w, m_coarse_v, coarse_nconv, coarse_diff);
+    }
     vout.detailed("%s: coarse:    nconv = %d  diff = %e\n", class_name.c_str(), coarse_nconv,
                   coarse_diff);
     timer.stop();

@@ -23,6 +23,7 @@ using Bridge::vout;
 #include "operator/afopr.h"
 
 #include "solver/asolver_BiCGStab_Cmplx.h"
+#include "operator/afopr_Clover_coarse.h"
 #include "solver/MultiGrid.h"
 #include "solver/aprecond.h"
 
@@ -45,13 +46,14 @@ public:
 
 private:
     ASolver<WorkingField> *m_coarse_solver;
+    AFopr_Clover_coarse_eo<WorkingField> *m_coarse_eo = nullptr;
     ASolver<WorkingField> *m_smoother;
     const MultiGrid_t *m_multigrid;
 
     AFopr<FineField> *m_afoprD;    // 双精度
     AFopr<WorkingField> *m_afoprF; // 单精度
 
-    WorkingField m_coarse_v, m_coarse_w;
+    WorkingField m_coarse_v, m_coarse_w, m_coarse_rhs_eo, m_coarse_sol_eo;
     WorkingField m_fine_w, m_fine_v, m_fine_tmp, m_fine_r;
     FineField m_fine_vecD, m_fine_debugD, m_fine_rD;
     //  const std::vector<WorkingField> *m_testvectors;
@@ -96,6 +98,16 @@ public:
     void mult_as_setup(WorkingField &, const WorkingField &);
     void reset_flop_count();
     void set_coarse_solver(ASolver<WorkingField> *solver);
+    void set_coarse_eo(AFopr_Clover_coarse_eo<WorkingField> *coarse_eo) {
+        m_coarse_eo = coarse_eo;
+        if (m_coarse_eo) {
+            const int nin = m_coarse_eo->field_nin();
+            const int nvol = m_coarse_eo->field_nvol();
+            const int nex = m_coarse_eo->field_nex();
+            m_coarse_rhs_eo.reset(nin, nvol, nex);
+            m_coarse_sol_eo.reset(nin, nvol, nex);
+        }
+    }
     void set_smoother(ASolver<WorkingField> *solver);
 
     void set_multigrid(const MultiGrid_t *multigrid) { m_multigrid = multigrid; }

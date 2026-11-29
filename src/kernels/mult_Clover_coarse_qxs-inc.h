@@ -175,7 +175,13 @@ void mult_coarse_b(real_t *v2, real_t *u0, real_t *c0, real_t *v1, const int *Ns
 
         // Clover 项
 #ifdef RUN_DIAG
-        set_mult_u(out, &v1[nv * site], &c0[nv2 * site], Nc);
+        if (c0) {
+            set_mult_u(out, &v1[nv * site], &c0[nv2 * site], Nc);
+        } else {
+            for (int i = 0; i < nv; i++) {
+                out[i] = 0.0;
+            }
+        }
 #else
         for (int i = 0; i < nv; i++) {
             out[i] = 0.0;
@@ -393,6 +399,18 @@ void mult_coarse_2(real_t *v2, real_t *u0, real_t *v1, real_t *buf2_xp, real_t *
         } // do_comm[3] == 1
     } // 格点循环
 }
+
+void mult_coarse_diag(real_t *v2, real_t *c0, real_t *v1, const int *Nsize, int ncol) {
+    const int Nstv = Nsize[0] * Nsize[1] * Nsize[2] * Nsize[3];
+    const int nv = VLEN * 2 * ncol;
+    const int nv2 = VLEN * 2 * ncol * ncol;
+    int ith, nth, is, ns;
+    set_threadtask(ith, nth, is, ns, Nstv);
+    for (int site = is; site < ns; ++site) {
+        set_mult_u(&v2[nv * site], &v1[nv * site], &c0[nv2 * site], ncol);
+    }
+}
+
 } // 命名空间 BridgeQXS
 
 #endif

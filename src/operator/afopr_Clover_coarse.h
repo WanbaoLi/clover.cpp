@@ -52,6 +52,7 @@ protected:
 
     AFIELD m_U;
     AFIELD m_Clov;
+    AFIELD m_Clov_inv;
     AFIELD m_v1;
 
     std::string m_repr; //!< gamma 矩阵表示
@@ -125,6 +126,10 @@ public:
     void mult_gm5(AFIELD &, const AFIELD &);
 
     void mult_csw(AFIELD &, const AFIELD &);
+    void mult_hop(AFIELD &v, const AFIELD &w);
+    void mult_clov_inv(AFIELD &v, const AFIELD &w);
+    void mask_parity(AFIELD &v, int parity) const;
+    bool can_eo_precond() const;
 
     void mult_up(int mu, AFIELD &, const AFIELD &);
     void mult_dn(int mu, AFIELD &, const AFIELD &);
@@ -250,4 +255,69 @@ public:
 #endif
 };
 
-#endif // AFOPR_CLOVER_INCLUDED
+
+// 借鉴 QUDA coarse_op_preconditioned：粗格点偶-偶 Schur 补预条件算符
+//   D_ee = I - C_e^{-1} H_eo C_o^{-1} H_oe
+// 将粗格点 BiCGStab 求解限制在偶格点上，大幅降低条件数与迭代次数。
+template <typename AFIELD> class AFopr_Clover_coarse_eo : public AFopr<AFIELD> {
+public:
+    typedef typename AFIELD::real_t real_t;
+
+    explicit AFopr_Clover_coarse_eo(AFopr_Clover_coarse<AFIELD> *base) : m_base(base) {
+        const int nin = base->field_nin();
+        const int nvol = base->field_nvol();
+        const int nex = base->field_nex();
+        m_t1.reset(nin, nvol, nex);
+        m_t2.reset(nin, nvol, nex);
+    }
+
+    void set_config(Field *u) override { m_base->set_config(u); }
+    void set_mode(std::string mode) override { m_base->set_mode(mode); }
+    std::string get_mode() const override { return m_base->get_mode(); }
+
+    void mult(AFIELD &v, const AFIELD &w) override {
+        m_base->mult_hop(m_t1, w);
+        m_base->mult_clov_inv(m_t2, m_t1);
+        m_base->mult_hop(m_t1, m_t2);
+        m_base->mult_clov_inv(v, m_t1);
+        aypx(real_t(-1.0), v, w);
+    }
+
+    void mult_dag(AFIELD &v, const AFIELD &w) override { mult(v, w); }
+
+    // 构造偶格点 Schur 右端项：b_tilde_e = C_e^{-1} (b_e - H_eo C_o^{-1} b_o)
+    void prepare_rhs(AFIELD &b_tilde, const AFIELD &b) {
+        copy(m_t1, b);
+        m_base->mask_parity(m_t1, 1);
+        m_base->mult_clov_inv(m_t2, m_t1);
+        m_base->mult_hop(m_t1, m_t2);
+        aypx(real_t(-1.0), m_t1, b);
+        m_base->mask_parity(m_t1, 0);
+        m_base->mult_clov_inv(b_tilde, m_t1);
+        m_base->mask_parity(b_tilde, 0);
+    }
+
+    // 精确回代奇格点：x_o = C_o^{-1} (b_o - H_oe x_e)，拼装完整粗格点解 x = x_e + x_o
+    void reconstruct(AFIELD &x, const AFIELD &x_e, const AFIELD &b) {
+        copy(m_t2, x_e);
+        m_base->mask_parity(m_t2, 0);
+        m_base->mult_hop(m_t1, m_t2);
+        aypx(real_t(-1.0), m_t1, b);
+        m_base->mask_parity(m_t1, 1);
+        m_base->mult_clov_inv(x, m_t1);
+        m_base->mask_parity(x, 1);
+        axpy(x, real_t(1.0), m_t2);
+    }
+
+    int field_nin() override { return m_base->field_nin(); }
+    int field_nvol() override { return m_base->field_nvol(); }
+    int field_nex() override { return m_base->field_nex(); }
+    double flop_count() override { return 2.0 * m_base->flop_count(); }
+
+private:
+    AFopr_Clover_coarse<AFIELD> *m_base;
+    AFIELD m_t1;
+    AFIELD m_t2;
+};
+
+#endif

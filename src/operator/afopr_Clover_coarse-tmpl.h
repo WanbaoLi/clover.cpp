@@ -849,6 +849,7 @@ void AFopr_Clover_coarse<AFIELD>::set_parameters(const int num_testvectors,
 
     m_U.reset(m_Ndf, m_Nst, Ndim); // 跳跃项
     m_Clov.reset(m_Ndf, m_Nst, 1); // 在位项
+    m_Clov_inv.reset(m_Ndf, m_Nst, 1); // 在位项逆矩阵（供粗格点奇偶预处理）
 
     tmp_buffer1.resize(coarse_nvol);
     tmp_buffer2.resize(coarse_nvol);
@@ -1115,6 +1116,66 @@ void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afop
     // 重新缩放算符，因为 project_chiral 不含 1/2 因子
     m_U.scal(0.25);
     m_Clov.scal(0.25);
+#pragma omp barrier
+
+    // 预计算每个粗格点上的 ncol x ncol 复数对角块逆矩阵 m_Clov_inv（借鉴 QUDA Xinv）
+    {
+        const int nc = m_ncol;
+        std::vector<std::complex<double>> A(static_cast<size_t>(nc) * nc);
+        std::vector<std::complex<double>> Inv(static_cast<size_t>(nc) * nc);
+        for (int s = coarse_is; s < coarse_ns; ++s) {
+            for (int row = 0; row < nc; ++row) {
+                for (int col = 0; col < nc; ++col) {
+                    const int ir = index_coarse.idx_Gr(row, col, s, 0);
+                    const int ii = index_coarse.idx_Gi(row, col, s, 0);
+                    A[row * nc + col] = std::complex<double>(m_Clov.cmp(ir), m_Clov.cmp(ii));
+                    Inv[row * nc + col] = (row == col) ? std::complex<double>(1.0, 0.0)
+                                                       : std::complex<double>(0.0, 0.0);
+                }
+            }
+            for (int col = 0; col < nc; ++col) {
+                int piv = col;
+                double max_abs = std::norm(A[col * nc + col]);
+                for (int row = col + 1; row < nc; ++row) {
+                    const double v = std::norm(A[row * nc + col]);
+                    if (v > max_abs) {
+                        max_abs = v;
+                        piv = row;
+                    }
+                }
+                if (piv != col) {
+                    for (int k = 0; k < nc; ++k) {
+                        std::swap(A[col * nc + k], A[piv * nc + k]);
+                        std::swap(Inv[col * nc + k], Inv[piv * nc + k]);
+                    }
+                }
+                const std::complex<double> inv_d =
+                    std::complex<double>(1.0, 0.0) / A[col * nc + col];
+                for (int k = 0; k < nc; ++k) {
+                    A[col * nc + k] *= inv_d;
+                    Inv[col * nc + k] *= inv_d;
+                }
+                for (int row = 0; row < nc; ++row) {
+                    if (row == col)
+                        continue;
+                    const std::complex<double> f = A[row * nc + col];
+                    for (int k = 0; k < nc; ++k) {
+                        A[row * nc + k] -= f * A[col * nc + k];
+                        Inv[row * nc + k] -= f * Inv[col * nc + k];
+                    }
+                }
+            }
+            for (int row = 0; row < nc; ++row) {
+                for (int col = 0; col < nc; ++col) {
+                    const int ir = index_coarse.idx_Gr(row, col, s, 0);
+                    const int ii = index_coarse.idx_Gi(row, col, s, 0);
+                    m_Clov_inv.set(ir, static_cast<real_t>(Inv[row * nc + col].real()));
+                    m_Clov_inv.set(ii, static_cast<real_t>(Inv[row * nc + col].imag()));
+                }
+            }
+        }
+    }
+#pragma omp barrier
 
     {
         double clv2 = m_Clov.norm2();
@@ -1304,6 +1365,106 @@ void AFopr_Clover_coarse<AFIELD>::mult_csw(real_t *v2,
         accum_mult_u(&v2[nv * site], &v1[nv * site], &u[nv2 * site], m_Nc);
     }
 
+#pragma omp barrier
+}
+
+template <typename AFIELD> bool AFopr_Clover_coarse<AFIELD>::can_eo_precond() const {
+    const int gx = m_Nx * Communicator::npe(0);
+    const int gy = m_Ny * Communicator::npe(1);
+    const int gz = m_Nz * Communicator::npe(2);
+    const int gt = m_Nt * Communicator::npe(3);
+    return (gx % 2 == 0) && (gy % 2 == 0) && (gz % 2 == 0) && (gt % 2 == 0);
+}
+
+template <typename AFIELD>
+void AFopr_Clover_coarse<AFIELD>::mult_clov_inv(AFIELD &v, const AFIELD &w) {
+    real_t *vp = v.ptr(0);
+    real_t *wp = const_cast<AFIELD *>(&w)->ptr(0);
+    real_t *cinv = m_Clov_inv.ptr(0);
+    const int Nsize[4] = {m_Nxv, m_Nyv, m_Nz, m_Nt};
+#pragma omp barrier
+    BridgeQXS::mult_coarse_diag(vp, cinv, wp, Nsize, m_ncol);
+#pragma omp barrier
+}
+
+template <typename AFIELD>
+void AFopr_Clover_coarse<AFIELD>::mask_parity(AFIELD &v, int parity) const {
+    const int rank_par =
+        (Communicator::ipe(0) * m_Nx + Communicator::ipe(1) * m_Ny +
+         Communicator::ipe(2) * m_Nz + Communicator::ipe(3) * m_Nt) &
+        1;
+    const int Nstv = m_Nxv * m_Nyv * m_Nz * m_Nt;
+    const int Nvc = 2 * m_ncol;
+    real_t *vp = v.ptr(0);
+    int ith, nth, is, ns;
+    set_threadtask(ith, nth, is, ns, Nstv);
+    for (int site = is; site < ns; ++site) {
+        const int ixv = site % m_Nxv;
+        const int iyzt = site / m_Nxv;
+        const int iyv = iyzt % m_Nyv;
+        const int izt = iyzt / m_Nyv;
+        const int iz = izt % m_Nz;
+        const int it = izt / m_Nz;
+        const int base_par = (rank_par + ixv * VLENX + iyv * VLENY + iz + it) & 1;
+        real_t *vs = &vp[VLEN * Nvc * site];
+        for (int in = 0; in < Nvc; ++in) {
+            real_t *vi = &vs[VLEN * in];
+            for (int ky = 0; ky < VLENY; ++ky) {
+                for (int kx = 0; kx < VLENX; ++kx) {
+                    if (((base_par + kx + ky) & 1) != parity) {
+                        vi[kx + VLENX * ky] = real_t(0.0);
+                    }
+                }
+            }
+        }
+    }
+#pragma omp barrier
+}
+
+template <typename AFIELD>
+void AFopr_Clover_coarse<AFIELD>::mult_hop(AFIELD &v, const AFIELD &w) {
+    real_t *vp = v.ptr(0);
+    real_t *wp = const_cast<AFIELD *>(&w)->ptr(0);
+    real_t *up = m_U.ptr(0);
+    const int ith = ThreadManager::get_thread_id();
+    const int Nsize[4] = {m_Nxv, m_Nyv, m_Nz, m_Nt};
+#pragma omp barrier
+    if (do_comm_any > 0) {
+        if (ith == 0)
+            chset_recv.start();
+        real_t *buf1_xp = (real_t *)chsend_dn[0].ptr();
+        real_t *buf1_xm = (real_t *)chsend_up[0].ptr();
+        real_t *buf1_yp = (real_t *)chsend_dn[1].ptr();
+        real_t *buf1_ym = (real_t *)chsend_up[1].ptr();
+        real_t *buf1_zp = (real_t *)chsend_dn[2].ptr();
+        real_t *buf1_zm = (real_t *)chsend_up[2].ptr();
+        real_t *buf1_tp = (real_t *)chsend_dn[3].ptr();
+        real_t *buf1_tm = (real_t *)chsend_up[3].ptr();
+        BridgeQXS::mult_coarse_1(buf1_xp, buf1_xm, buf1_yp, buf1_ym, buf1_zp, buf1_zm, buf1_tp,
+                                 buf1_tm, up, wp, Nsize, m_ncol, do_comm);
+#pragma omp barrier
+        if (ith == 0)
+            chset_send.start();
+    }
+    BridgeQXS::mult_coarse_b(vp, up, nullptr, wp, Nsize, m_ncol, do_comm, work_shifted[ith]);
+    if (do_comm_any > 0) {
+        if (ith == 0)
+            chset_recv.wait();
+#pragma omp barrier
+        real_t *buf2_xp = (real_t *)chrecv_up[0].ptr();
+        real_t *buf2_xm = (real_t *)chrecv_dn[0].ptr();
+        real_t *buf2_yp = (real_t *)chrecv_up[1].ptr();
+        real_t *buf2_ym = (real_t *)chrecv_dn[1].ptr();
+        real_t *buf2_zp = (real_t *)chrecv_up[2].ptr();
+        real_t *buf2_zm = (real_t *)chrecv_dn[2].ptr();
+        real_t *buf2_tp = (real_t *)chrecv_up[3].ptr();
+        real_t *buf2_tm = (real_t *)chrecv_dn[3].ptr();
+        BridgeQXS::mult_coarse_2(vp, up, wp, buf2_xp, buf2_xm, buf2_yp, buf2_ym, buf2_zp, buf2_zm,
+                                 buf2_tp, buf2_tm, Nsize, m_ncol, do_comm, work_shifted[ith],
+                                 m_list_boundary[ith]);
+        if (ith == 0)
+            chset_send.wait();
+    }
 #pragma omp barrier
 }
 

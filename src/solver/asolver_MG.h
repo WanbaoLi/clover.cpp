@@ -48,6 +48,7 @@ protected:
 
     // 粗格点费米子算符：由本类持有
     unique_ptr<AFopr<SetupField>> m_afopr_coarse;
+    unique_ptr<AFopr_Clover_coarse_eo<SetupField>> m_afopr_coarse_eo;
 
     // 求解器：由本类持有
     unique_ptr<ASolver<SetupField>> m_asolver_coarse;
