@@ -169,6 +169,11 @@ template <typename FineField> void ASolver_MG<FineField>::init_coarse_grid() {
     AFopr<SetupField> *coarse_solve_op = m_afopr_coarse.get();
     if (afopr_coarse->can_eo_precond()) {
         m_afopr_coarse_eo.reset(new AFopr_Clover_coarse_eo<SetupField>(afopr_coarse));
+        int c_niter = 100;
+        double c_tol2 = 2.5e-3;
+        m_params_asolver_coarse.fetch_int("maximum_number_of_iteration", c_niter);
+        m_params_asolver_coarse.fetch_double("convergence_criterion_squared", c_tol2);
+        m_afopr_coarse_eo->set_fast_params(c_niter, c_tol2);
         coarse_solve_op = m_afopr_coarse_eo.get();
     }
     CoarseSolver_t *asolver_coarse = new CoarseSolver_t(coarse_solve_op);

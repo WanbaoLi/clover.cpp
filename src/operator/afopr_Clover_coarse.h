@@ -30,6 +30,7 @@ using Bridge::vout;
 #include "field/afield.h"
 #include "field/aindex_lex.h"
 #include "operator/afopr_Clover_dd.h"
+#include "operator/coarse_eo_avx512.hpp"
 
 class Field;
 
@@ -59,7 +60,7 @@ protected:
 
     Bridge::VerboseLevel m_vl; //!< 输出详细级别
 
-    AFIELD workvec1, workvec2, workvec3;
+    AFIELD workvec1, workvec2, workvec3, workvec4;
 
     std::string m_mode; //!< mult 模式
 
@@ -154,6 +155,15 @@ public:
     // 用于调试
     void dump();
 
+    // AVX-512 Yhat 绮楁牸鐐瑰伓-鍋跺揩閫熸眰瑙ｆ帴鍙ｏ紙鍗曠簿搴﹀惎鐢級
+    bool has_fast_eo_solver() const {
+        return m_eo_avx512 && m_eo_avx512->is_ready();
+    }
+    void solve_eo_fast(AFIELD &x, const AFIELD &b, int max_iter, double tol2, int &nconv,
+                       real_t &diff) {
+        solve_eo_fast_impl(x, b, max_iter, tol2, nconv, diff);
+    }
+
 private:
     //! 初始化设置。
     void init();
@@ -226,6 +236,31 @@ private:
     void gm5_aypx(complex_t, real_t *, real_t *);
 
     void set_list();
+
+    unique_ptr<CoarseEO::CoarseEOSchurAVX512> m_eo_avx512;
+    void build_fast_eo_yhat(AField<float, QXS> &u, AField<float, QXS> &cinv) {
+        const int L[4] = {m_Nx, m_Ny, m_Nz, m_Nt};
+        if (!CoarseEO::CoarseEOSchurAVX512::can_use(L))
+            return;
+#pragma omp master
+        {
+            if (!m_eo_avx512) {
+                m_eo_avx512.reset(new CoarseEO::CoarseEOSchurAVX512());
+                m_eo_avx512->init(L, m_ncol);
+            }
+        }
+#pragma omp barrier
+        m_eo_avx512->build_yhat(u, cinv);
+    }
+    template <typename OTHER_FIELD>
+    void build_fast_eo_yhat(OTHER_FIELD &, OTHER_FIELD &) {}
+    void solve_eo_fast_impl(AField<float, QXS> &x, const AField<float, QXS> &b, int max_iter,
+                            double tol2, int &nconv, float &diff) {
+        m_eo_avx512->solve(x, b, max_iter, tol2, nconv, diff);
+    }
+    template <typename OTHER_FIELD, typename OTHER_REAL>
+    void solve_eo_fast_impl(OTHER_FIELD &, const OTHER_FIELD &, int, double, int &,
+                            OTHER_REAL &) {}
 
     std::vector<std::vector<int>> m_list_boundary;
     unique_ptr<Timer> timer_pack;
@@ -314,10 +349,21 @@ public:
     int field_nex() override { return m_base->field_nex(); }
     double flop_count() override { return 2.0 * m_base->flop_count(); }
 
+    void set_fast_params(int max_iter, double tol2) {
+        m_fast_max_iter = max_iter;
+        m_fast_tol2 = tol2;
+    }
+    bool has_fast_solver() const { return m_base->has_fast_eo_solver(); }
+    void solve_fast(AFIELD &x, const AFIELD &b, int &nconv, real_t &diff) {
+        m_base->solve_eo_fast(x, b, m_fast_max_iter, m_fast_tol2, nconv, diff);
+    }
+
 private:
     AFopr_Clover_coarse<AFIELD> *m_base;
     AFIELD m_t1;
     AFIELD m_t2;
+    int m_fast_max_iter = 100;
+    double m_fast_tol2 = 2.5e-3;
 };
 
 #endif

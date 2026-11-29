@@ -61,6 +61,9 @@ target_compile_definitions(bridge_config INTERFACE PC_GNU USE_MPI USE_GROUP_SU3
   USE_OPENMP LIB_CPP11 USE_FACTORY USE_ALT_CODE USE_ALT_QXS
   OMPI_SKIP_MPICXX)
 target_link_libraries(bridge_config INTERFACE MPI::MPI_CXX OpenMP::OpenMP_CXX m)
+if(kernel_flags)
+  target_compile_options(bridge_config INTERFACE ${kernel_flags})
+endif()
 
 add_library(bridge STATIC ${bridge_sources})
 target_link_libraries(bridge PUBLIC bridge_config)

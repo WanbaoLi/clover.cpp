@@ -231,7 +231,9 @@ void APrecond_MG<FineField, WorkingField>::mult_single(WorkingField &v, const Wo
     int coarse_nconv = -1;
     real_t coarse_diff = -1.0;
 
-    if (m_coarse_eo) {
+    if (m_coarse_eo && m_coarse_eo->has_fast_solver()) {
+        m_coarse_eo->solve_fast(m_coarse_w, m_coarse_v, coarse_nconv, coarse_diff);
+    } else if (m_coarse_eo) {
         m_coarse_eo->prepare_rhs(m_coarse_rhs_eo, m_coarse_v);
         m_coarse_solver->solve(m_coarse_sol_eo, m_coarse_rhs_eo, coarse_nconv, coarse_diff);
         m_coarse_eo->reconstruct(m_coarse_w, m_coarse_sol_eo, m_coarse_v);

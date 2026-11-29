@@ -705,6 +705,7 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::init() {
     workvec1.reset(NinF, fine_nvol, 1);
     workvec2.reset(NinF, fine_nvol, 1);
     workvec3.reset(NinF, fine_nvol, 1);
+    workvec4.reset(NinF, fine_nvol, 1);
 
     // 重置计时器
 #ifdef AFOPR_CLOVER_COARSE_TIMER
@@ -1049,14 +1050,12 @@ void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afop
             real_t *out = out_clov;
             int I = 2 * i1 + (ch1 + 1) / 2;
 
+            fine_afopr->project_chiral(workvec3, workvec2, -1);
+            fine_afopr->project_chiral(workvec4, workvec2, 1);
+#pragma omp barrier
             for (int i2 = 0; i2 < num_vectors; ++i2) {
-                fine_afopr->project_chiral(workvec3, workvec2, -1);
-#pragma omp barrier
                 block_dotc(&tmp_buffer1[0], atestvec[i2], workvec3, index_block);
-#pragma omp barrier
-                fine_afopr->project_chiral(workvec3, workvec2, 1);
-#pragma omp barrier
-                block_dotc(&tmp_buffer2[0], atestvec[i2], workvec3, index_block);
+                block_dotc(&tmp_buffer2[0], atestvec[i2], workvec4, index_block);
 
                 int J = 2 * i2;
                 for (int s = coarse_is; s < coarse_ns; s++) {
@@ -1084,14 +1083,12 @@ void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afop
                 // mu 放在最后
 
                 int I = 2 * i1 + (ch1 + 1) / 2;
+                fine_afopr->project_chiral(workvec3, workvec2, -1);
+                fine_afopr->project_chiral(workvec4, workvec2, 1);
+#pragma omp barrier
                 for (int i2 = 0; i2 < num_vectors; ++i2) {
-                    fine_afopr->project_chiral(workvec3, workvec2, -1);
-#pragma omp barrier
                     block_dotc(&tmp_buffer1[0], atestvec[i2], workvec3, index_block);
-#pragma omp barrier
-                    fine_afopr->project_chiral(workvec3, workvec2, 1);
-#pragma omp barrier
-                    block_dotc(&tmp_buffer2[0], atestvec[i2], workvec3, index_block);
+                    block_dotc(&tmp_buffer2[0], atestvec[i2], workvec4, index_block);
 
                     int J = 2 * i2;
                     for (int s = coarse_is; s < coarse_ns; ++s) {
@@ -1176,6 +1173,8 @@ void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afop
         }
     }
 #pragma omp barrier
+
+    build_fast_eo_yhat(m_U, m_Clov_inv);
 
     {
         double clv2 = m_Clov.norm2();

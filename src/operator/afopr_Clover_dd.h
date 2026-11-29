@@ -17,6 +17,7 @@ using std::string;
 using std::vector;
 
 #include "operator/afopr_dd.h"
+#include "kernels/sap_eo_avx512.hpp"
 
 #include "runtime/commonParameters.h"
 #include "runtime/parameters.h"
@@ -217,6 +218,36 @@ private:
 
     void scal_local(real_t *, real_t);
     void aypx(real_t, real_t *, real_t *);
+#ifdef __AVX512F__
+    unique_ptr<SapEOAVX512::BlockPack> m_sap_pack;
+    void build_sap_eo_avx512(AField<float, QXS> &ub, AField<float, QXS> &t, AField<float, QXS> &tinv) {
+        if (m_block_size[0] != 4 || m_block_size[1] != 4 || m_block_size[2] != 4 || m_block_size[3] != 4)
+            return;
+#pragma omp master
+        {
+            if (!m_sap_pack)
+                m_sap_pack.reset(new SapEOAVX512::BlockPack());
+        }
+#pragma omp barrier
+        m_sap_pack->build(ub.ptr(0), t.ptr(0), tinv.ptr(0), m_Nsize, &m_block_size[0], VLENXS, VLENYS);
+    }
+    template <typename OTHER_FIELD>
+    void build_sap_eo_avx512(OTHER_FIELD &, OTHER_FIELD &, OTHER_FIELD &) {}
+    bool run_sap_eo_avx512(AField<float, QXS> &x, const AField<float, QXS> &b, int jeo, int niter) {
+        if (!m_sap_pack || !m_sap_pack->valid || jeo < 0)
+            return false;
+        SapEOAVX512::solve_eo_blocks(x.ptr(0), const_cast<AField<float, QXS> &>(b).ptr(0),
+                                     *m_sap_pack, m_CKs, niter, jeo);
+        return true;
+    }
+    template <typename OTHER_FIELD>
+    bool run_sap_eo_avx512(OTHER_FIELD &, const OTHER_FIELD &, int, int) { return false; }
+#else
+    template <typename OTHER_FIELD>
+    void build_sap_eo_avx512(OTHER_FIELD &, OTHER_FIELD &, OTHER_FIELD &) {}
+    template <typename OTHER_FIELD>
+    bool run_sap_eo_avx512(OTHER_FIELD &, const OTHER_FIELD &, int, int) { return false; }
+#endif
     void gm5_aypx(real_t, real_t *, real_t *);
 
 #ifdef USE_FACTORY
