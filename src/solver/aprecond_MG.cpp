@@ -328,6 +328,180 @@ void APrecond_MG<FineField, WorkingField>::mult_single(WorkingField &v, const Wo
 #pragma omp barrier
 }
 
+// 直接 QXS 布局转换：double (VLEND=8: 4x2) <-> float (VLENS=4: 2x2)，融合 copy / sub
+static inline void qxs_d2f_copy(float *__restrict__ f1, float *__restrict__ f2,
+                                const double *__restrict__ d, int nvol, int nin,
+                                int ith, int nth) {
+    const int nsd = nvol / 8;
+    const int s_s = (nsd * ith) / nth;
+    const int s_e = (nsd * (ith + 1)) / nth;
+    for (int sd = s_s; sd < s_e; ++sd) {
+        const double *dp = d + static_cast<size_t>(sd) * nin * 8;
+        float *p10 = f1 + static_cast<size_t>(2 * sd) * nin * 4;
+        float *p11 = f1 + static_cast<size_t>(2 * sd + 1) * nin * 4;
+        float *p20 = f2 + static_cast<size_t>(2 * sd) * nin * 4;
+        float *p21 = f2 + static_cast<size_t>(2 * sd + 1) * nin * 4;
+        for (int ic = 0; ic < nin; ++ic) {
+            const double *dc = dp + ic * 8;
+            const float a0 = static_cast<float>(dc[0]);
+            const float a1 = static_cast<float>(dc[1]);
+            const float a2 = static_cast<float>(dc[4]);
+            const float a3 = static_cast<float>(dc[5]);
+            const float b0 = static_cast<float>(dc[2]);
+            const float b1 = static_cast<float>(dc[3]);
+            const float b2 = static_cast<float>(dc[6]);
+            const float b3 = static_cast<float>(dc[7]);
+            float *q10 = p10 + ic * 4, *q11 = p11 + ic * 4;
+            float *q20 = p20 + ic * 4, *q21 = p21 + ic * 4;
+            q10[0] = a0; q10[1] = a1; q10[2] = a2; q10[3] = a3;
+            q20[0] = a0; q20[1] = a1; q20[2] = a2; q20[3] = a3;
+            q11[0] = b0; q11[1] = b1; q11[2] = b2; q11[3] = b3;
+            q21[0] = b0; q21[1] = b1; q21[2] = b2; q21[3] = b3;
+        }
+    }
+}
+
+static inline void qxs_sub_f2d(double *__restrict__ d, const float *__restrict__ fv,
+                               const float *__restrict__ ft, int nvol, int nin,
+                               int ith, int nth) {
+    const int nsd = nvol / 8;
+    const int s_s = (nsd * ith) / nth;
+    const int s_e = (nsd * (ith + 1)) / nth;
+    for (int sd = s_s; sd < s_e; ++sd) {
+        double *dp = d + static_cast<size_t>(sd) * nin * 8;
+        const float *v0 = fv + static_cast<size_t>(2 * sd) * nin * 4;
+        const float *v1 = fv + static_cast<size_t>(2 * sd + 1) * nin * 4;
+        const float *t0 = ft + static_cast<size_t>(2 * sd) * nin * 4;
+        const float *t1 = ft + static_cast<size_t>(2 * sd + 1) * nin * 4;
+        for (int ic = 0; ic < nin; ++ic) {
+            double *dc = dp + ic * 8;
+            const float *vc0 = v0 + ic * 4, *vc1 = v1 + ic * 4;
+            const float *tc0 = t0 + ic * 4, *tc1 = t1 + ic * 4;
+            dc[0] = static_cast<double>(vc0[0] - tc0[0]);
+            dc[1] = static_cast<double>(vc0[1] - tc0[1]);
+            dc[2] = static_cast<double>(vc1[0] - tc1[0]);
+            dc[3] = static_cast<double>(vc1[1] - tc1[1]);
+            dc[4] = static_cast<double>(vc0[2] - tc0[2]);
+            dc[5] = static_cast<double>(vc0[3] - tc0[3]);
+            dc[6] = static_cast<double>(vc1[2] - tc1[2]);
+            dc[7] = static_cast<double>(vc1[3] - tc1[3]);
+        }
+    }
+}
+
+static double g_mb_t[7] = {0};
+static int g_mb_calls = 0;
+
+template <typename FineField, typename WorkingField>
+void APrecond_MG<FineField, WorkingField>::mult_batch(FineField *const *v,
+                                                      const FineField *const *w, int nrhs) {
+    if (nrhs < 2 || nrhs > 4 || !m_coarse_eo || !m_coarse_eo->has_fast_solver()) {
+        for (int r = 0; r < nrhs; ++r)
+            mult(*v[r], *w[r]);
+        return;
+    }
+
+#pragma omp master
+    {
+        if (!m_batch_ready) {
+            const int fnin = m_fine_w.nin(), fnvol = m_fine_w.nvol(), fnex = m_fine_w.nex();
+            const int cnin = m_coarse_v.nin(), cnvol = m_coarse_v.nvol(), cnex = m_coarse_v.nex();
+            for (int r = 0; r < 4; ++r) {
+                m_b_fine_w[r].reset(fnin, fnvol, fnex);
+                m_b_fine_v[r].reset(fnin, fnvol, fnex);
+                m_b_fine_tmp[r].reset(fnin, fnvol, fnex);
+                m_b_fine_r[r].reset(fnin, fnvol, fnex);
+                m_b_coarse_v[r].reset(cnin, cnvol, cnex);
+                m_b_coarse_w[r].reset(cnin, cnvol, cnex);
+            }
+            m_batch_ready = true;
+        }
+    }
+#pragma omp barrier
+
+    const int ith = ThreadManager::get_thread_id();
+    double t0 = (ith == 0) ? MPI_Wtime() : 0.0;
+    // 1. 双精度 -> 单精度并计算初始残差 m_b_fine_r[r] = D w[r] - w[r], v[r] = w[r]
+    WorkingField *cv_ptrs[4], *cw_ptrs[4], *ft_ptrs[4];
+    const WorkingField *fr_ptrs[4], *cw_cptrs[4];
+    const int nth = ThreadManager::get_num_threads();
+    const int fnvol = m_fine_w.nvol(), fnin = m_fine_w.nin();
+    for (int r = 0; r < nrhs; ++r) {
+        if (sizeof(real_t0) == 8 && sizeof(real_t) == 4 && VLEND == 8 && VLENS == 4) {
+            qxs_d2f_copy(m_b_fine_w[r].ptr(0), m_b_fine_v[r].ptr(0),
+                         reinterpret_cast<const double *>(w[r]->ptr(0)), fnvol, fnin, ith, nth);
+#pragma omp barrier
+        } else {
+            AIndex_lex<real_t0, IMPL> index_d;
+            AIndex_lex<real_t, IMPL2> index_f;
+            convert(index_f, m_b_fine_w[r], index_d, *w[r]);
+            copy(m_b_fine_v[r], m_b_fine_w[r]);
+        }
+        m_afoprF->mult(m_b_fine_r[r], m_b_fine_w[r]);
+        sub(m_b_fine_r[r], m_b_fine_w[r]);
+        cv_ptrs[r] = &m_b_coarse_v[r];
+        cw_ptrs[r] = &m_b_coarse_w[r];
+        cw_cptrs[r] = &m_b_coarse_w[r];
+        fr_ptrs[r] = &m_b_fine_r[r];
+        ft_ptrs[r] = &m_b_fine_tmp[r];
+    }
+    double t1 = (ith == 0) ? MPI_Wtime() : 0.0;
+
+    // 2. 4-RHS 融合限制（测试向量只读 1 次！）
+    m_multigrid->make_coarse_vector_batch(cv_ptrs, fr_ptrs, nrhs);
+    double t2 = (ith == 0) ? MPI_Wtime() : 0.0;
+
+    // 3. 4-RHS 融合粗格点求解（FP16 Yhat 只读 1 次 + 融合 MPI！）
+    const WorkingField *cv_cptrs[4] = {cv_ptrs[0], cv_ptrs[1], cv_ptrs[2], cv_ptrs[3]};
+    m_coarse_eo->solve_fast_batch(cw_ptrs, cv_cptrs, nrhs);
+    double t3 = (ith == 0) ? MPI_Wtime() : 0.0;
+
+    // 4. 4-RHS 融合延拓（测试向量只读 1 次！）
+    m_multigrid->make_fine_vector_batch(ft_ptrs, cw_cptrs, nrhs);
+    double t4 = (ith == 0) ? MPI_Wtime() : 0.0;
+
+    // 5. 残差更新 + 4-RHS L2 复用的红黑 AVX-512 平滑器 + 单精度 -> 双精度
+    for (int r = 0; r < nrhs; ++r) {
+        sub(m_b_fine_v[r], m_b_fine_tmp[r]);
+        m_afoprF->mult(m_b_fine_r[r], m_b_fine_v[r]);
+        sub(m_b_fine_r[r], m_b_fine_w[r]);
+    }
+    double t5 = (ith == 0) ? MPI_Wtime() : 0.0;
+    int sm_nconvs[4] = {-1, -1, -1, -1};
+    real_t sm_diffs[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
+    m_smoother->solve_batch(ft_ptrs, fr_ptrs, nrhs, sm_nconvs, sm_diffs);
+    double t6 = (ith == 0) ? MPI_Wtime() : 0.0;
+    for (int r = 0; r < nrhs; ++r) {
+        if (sizeof(real_t0) == 8 && sizeof(real_t) == 4 && VLEND == 8 && VLENS == 4) {
+            qxs_sub_f2d(reinterpret_cast<double *>(v[r]->ptr(0)), m_b_fine_v[r].ptr(0),
+                        m_b_fine_tmp[r].ptr(0), fnvol, fnin, ith, nth);
+        } else {
+            sub(m_b_fine_v[r], m_b_fine_tmp[r]);
+            AIndex_lex<real_t0, IMPL> index_d;
+            AIndex_lex<real_t, IMPL2> index_f;
+            convert(index_d, *v[r], index_f, m_b_fine_v[r]);
+        }
+    }
+#pragma omp barrier
+    double t7 = (ith == 0) ? MPI_Wtime() : 0.0;
+    if (ith == 0) {
+        g_mb_t[0] += t1 - t0;
+        g_mb_t[1] += t2 - t1;
+        g_mb_t[2] += t3 - t2;
+        g_mb_t[3] += t4 - t3;
+        g_mb_t[4] += t5 - t4;
+        g_mb_t[5] += t6 - t5;
+        g_mb_t[6] += t7 - t6;
+        g_mb_calls++;
+        if (g_mb_calls % 15 == 0 && Communicator::nodeid() == 0) {
+            printf("MULT_BATCH(%d calls): pre=%.3f R=%.3f coarse=%.3f P=%.3f mid=%.3f sap=%.3f f2d=%.3f sum=%.3f\n",
+                   g_mb_calls, g_mb_t[0], g_mb_t[1], g_mb_t[2], g_mb_t[3], g_mb_t[4], g_mb_t[5], g_mb_t[6],
+                   g_mb_t[0]+g_mb_t[1]+g_mb_t[2]+g_mb_t[3]+g_mb_t[4]+g_mb_t[5]+g_mb_t[6]);
+            fflush(stdout);
+        }
+    }
+}
+
 template <typename FineField, typename WorkingField>
 void APrecond_MG<FineField, WorkingField>::mult_as_setup(WorkingField &v, const WorkingField &w) {
     //  m_coarse_solver->set_init_mode(ASolver<WorkingField>::InitialGuess::ZERO);

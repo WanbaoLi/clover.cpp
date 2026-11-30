@@ -171,10 +171,46 @@ public:
         read_and_smear_gauge();
         build_operators();
         open_result_files();
-        for (int rhs : options_.rhs) {
-            const double source_norm = prepare_column(rhs);
-            const ColumnResult result = solve_column(rhs);
-            publish_column(rhs, source_norm, result);
+        if (options_.method == "mg" && !options_.profile_mg && options_.rhs.size() >= 4 &&
+            !options_.checkpoint && options_.resume_from.empty()) {
+            const int ntotal = static_cast<int>(options_.rhs.size());
+            std::vector<Field_F> b_src(4, Field_F(volume(), 1));
+            std::vector<Field_F> b_sol(4, Field_F(volume(), 1));
+            for (int base = 0; base < ntotal; base += 4) {
+                const int nrhs = std::min(4, ntotal - base);
+                std::vector<Field_F *> sol_ptrs(nrhs);
+                std::vector<const Field_F *> src_ptrs(nrhs);
+                double src_norms[4] = {0, 0, 0, 0};
+                for (int r = 0; r < nrhs; ++r) {
+                    const int rhs = options_.rhs[base + r];
+                    source_builder_->set(b_src[r], rhs);
+                    if (options_.source == "wall")
+                        scal(b_src[r], double(options_.lattice[0]) * options_.lattice[1] *
+                                           options_.lattice[2]);
+                    src_norms[r] = b_src[r].norm2();
+                    b_sol[r].set(0.0);
+                    sol_ptrs[r] = &b_sol[r];
+                    src_ptrs[r] = &b_src[r];
+                }
+                const auto mg_res = multigrid_->solve_batch(sol_ptrs, src_ptrs);
+                for (int r = 0; r < nrhs; ++r) {
+                    const int rhs = options_.rhs[base + r];
+                    copy(source_, b_src[r]);
+                    copy(solution_, b_sol[r]);
+                    ColumnResult col;
+                    col.applications = mg_res[r].applications;
+                    col.outer_loops = mg_res[r].iterations;
+                    col.solver_error = mg_res[r].relative_residual;
+                    col.seconds = mg_res[r].seconds;
+                    publish_column(rhs, src_norms[r], col);
+                }
+            }
+        } else {
+            for (int rhs : options_.rhs) {
+                const double source_norm = prepare_column(rhs);
+                const ColumnResult result = solve_column(rhs);
+                publish_column(rhs, source_norm, result);
+            }
         }
         close_result_files();
         return all_accepted_ ? 0 : 1;

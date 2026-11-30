@@ -27,6 +27,10 @@ public:
     virtual void mult_eo_blocks(AFIELD &v, const AFIELD &w, const int) { this->mult(v, w); }
     virtual bool solve_sap_minres(AFIELD &, const AFIELD &, AFIELD &, AFIELD &,
                                   const int, const int) { return false; }
+    virtual bool solve_sap_rb(AFIELD &, const AFIELD &, AFIELD &, AFIELD &,
+                              const int, const int) { return false; }
+    virtual bool solve_sap_rb_batch(AFIELD *const *, const AFIELD *const *, AFIELD *, AFIELD *,
+                                    int, const int, const int) { return false; }
 
     //! 仅在域内做 mult
     virtual void mult_dd(AFIELD &, const AFIELD &) = 0;

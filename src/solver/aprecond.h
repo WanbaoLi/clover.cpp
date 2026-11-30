@@ -35,6 +35,11 @@ public:
         vout.crucial(m_vl, "this is mult of base class APrecond!\n");
     }
 
+    virtual void mult_batch(AFIELD *const *v, const AFIELD *const *w, int nrhs) {
+        for (int r = 0; r < nrhs; ++r)
+            mult(*v[r], *w[r]);
+    }
+
     virtual void reset_flop_count() {}
 
     virtual double flop_count() { return 0; }

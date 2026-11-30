@@ -118,6 +118,7 @@ public:
 
     //! 求解主流程。
     void solve(FineField &xq, const FineField &b, int &nconv, real_t &diff);
+    void solve_batch(FineField *const *xs, const FineField *const *bs, int nrhs, int nconvs[], real_t diffs[], int iters_out[]);
 
     //! 返回费米子算符指针。
     AFopr<FineField> *get_fopr() { return m_afopr_fineD; }

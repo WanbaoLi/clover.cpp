@@ -55,6 +55,9 @@ private:
 
     WorkingField m_coarse_v, m_coarse_w, m_coarse_rhs_eo, m_coarse_sol_eo;
     WorkingField m_fine_w, m_fine_v, m_fine_tmp, m_fine_r;
+    WorkingField m_b_fine_w[4], m_b_fine_v[4], m_b_fine_tmp[4], m_b_fine_r[4];
+    WorkingField m_b_coarse_v[4], m_b_coarse_w[4];
+    bool m_batch_ready = false;
     FineField m_fine_vecD, m_fine_debugD, m_fine_rD;
     //  const std::vector<WorkingField> *m_testvectors;
 
@@ -95,6 +98,7 @@ public:
     APrecond_MG() { init(); }
 
     void mult(FineField &, const FineField &);
+    void mult_batch(FineField *const *v, const FineField *const *w, int nrhs) override;
     void mult_as_setup(WorkingField &, const WorkingField &);
     void reset_flop_count();
     void set_coarse_solver(ASolver<WorkingField> *solver);

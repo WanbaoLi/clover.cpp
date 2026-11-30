@@ -39,7 +39,7 @@ protected:
     int m_Nconv;        //!< 用于计算浮点运算次数的迭代数
 
     const int m_min_res_iter = 4;
-    // const int m_min_res_iter = 20;
+    // const int m_min_res_iter = 4;
 
     //! 记录收敛时的迭代次数，用于计算浮点运算次数。
     int m_nconv;
@@ -49,6 +49,8 @@ protected:
 
     //! 工作向量。
     AFIELD m_x, m_r, m_p;
+    AFIELD m_b_r[4], m_b_p[4];
+    bool m_b_ready = false;
 
 public:
     //! 构造函数。
@@ -71,6 +73,9 @@ public:
 
     //! 求解主流程。
     void solve(AFIELD &xq, const AFIELD &b, int &nconv, real_t &diff);
+
+    void solve_batch(AFIELD *const *xs, const AFIELD *const *bs, int nrhs, int *nconvs,
+                     real_t *diffs, int *iters_out = 0) override;
 
     //! 返回费米子算符指针。
     AFopr<AFIELD> *get_fopr() { return m_fopr; }

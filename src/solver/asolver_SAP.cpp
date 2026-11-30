@@ -104,6 +104,14 @@ void ASolver_SAP<AFIELD>::solve(AFIELD &x, const AFIELD &b, int &Nconv, real_t &
     vout.detailed(m_vl, "asolver_SAP: solve, started in %s\n", __func__);
     using real_t = typename AFIELD::real_t;
 
+#ifndef DEBUG
+    if (m_fopr->solve_sap_rb(x, b, m_r, m_p, m_Niter, m_min_res_iter)) {
+        Nconv = m_Niter;
+        m_Nconv = Nconv;
+        diff = real_t(0.0);
+        return;
+    }
+#endif
     x.set(real_t(0.0));
     copy(m_r, b);
     m_r.scal(real_t(-1.0)); // -|r> = D|x> - |b>
@@ -168,6 +176,41 @@ void ASolver_SAP<AFIELD>::solve(AFIELD &x, const AFIELD &b, int &Nconv, real_t &
     m_Nconv = Nconv;
 
 #pragma omp barrier
+}
+
+template <typename AFIELD>
+void ASolver_SAP<AFIELD>::solve_batch(AFIELD *const *xs, const AFIELD *const *bs, int nrhs,
+                                      int *nconvs, real_t *diffs, int *iters_out) {
+#ifndef DEBUG
+    if (nrhs >= 2 && nrhs <= 4) {
+#pragma omp master
+        {
+            const int nin = xs[0]->nin(), nvol = xs[0]->nvol(), nex = xs[0]->nex();
+            for (int r = 0; r < 4; ++r) {
+                if (m_b_r[r].ntot() != xs[0]->ntot()) {
+                    m_b_r[r].reset(nin, nvol, nex);
+                    m_b_p[r].reset(nin, nvol, nex);
+                }
+            }
+        }
+#pragma omp barrier
+        if (m_fopr->solve_sap_rb_batch(xs, bs, m_b_r, m_b_p, nrhs, m_Niter, m_min_res_iter)) {
+            for (int r = 0; r < nrhs; ++r) {
+                nconvs[r] = m_Niter;
+                diffs[r] = real_t(0.0);
+                if (iters_out)
+                    iters_out[r] = m_Niter;
+            }
+            m_Nconv = m_Niter;
+            return;
+        }
+    }
+#endif
+    for (int r = 0; r < nrhs; ++r) {
+        solve(*xs[r], *bs[r], nconvs[r], diffs[r]);
+        if (iters_out)
+            iters_out[r] = nconvs[r];
+    }
 }
 
 template <typename AFIELD> double ASolver_SAP<AFIELD>::flop_count() {

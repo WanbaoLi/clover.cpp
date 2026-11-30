@@ -45,6 +45,15 @@ public:
 
     virtual void solve(AFIELD &x, const AFIELD &b, int &nconv, real_t &diff) {}
 
+    virtual void solve_batch(AFIELD *const *xs, const AFIELD *const *bs, int nrhs, int *nconvs,
+                             real_t *diffs, int *iters_out = 0) {
+        for (int r = 0; r < nrhs; ++r) {
+            solve(*xs[r], *bs[r], nconvs[r], diffs[r]);
+            if (iters_out)
+                iters_out[r] = nconvs[r];
+        }
+    }
+
     virtual double flop_count() { return 0.0; }
 
 #ifdef USE_FACTORY

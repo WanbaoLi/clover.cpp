@@ -170,7 +170,7 @@ template <typename FineField> void ASolver_MG<FineField>::init_coarse_grid() {
     if (afopr_coarse->can_eo_precond()) {
         m_afopr_coarse_eo.reset(new AFopr_Clover_coarse_eo<SetupField>(afopr_coarse));
         int c_niter = 100;
-        double c_tol2 = 2.5e-3;
+        double c_tol2 = 2.0e-2;
         m_params_asolver_coarse.fetch_int("maximum_number_of_iteration", c_niter);
         m_params_asolver_coarse.fetch_double("convergence_criterion_squared", c_tol2);
         m_afopr_coarse_eo->set_fast_params(c_niter, c_tol2);
@@ -422,6 +422,12 @@ void ASolver_MG<FineField>::run_setup_iterative(int niter, std::vector<SetupFiel
 template <typename FineField>
 void ASolver_MG<FineField>::solve(FineField &x, const FineField &b, int &nconv, real_t &diff) {
     m_outer_solver->solve(x, b, nconv, diff);
+}
+
+template <typename FineField>
+void ASolver_MG<FineField>::solve_batch(FineField *const *xs, const FineField *const *bs,
+                                        int nrhs, int nconvs[], real_t diffs[], int iters_out[]) {
+    m_outer_solver->solve_batch(xs, bs, nrhs, nconvs, diffs, iters_out);
 }
 
 template <typename FineField> int ASolver_MG<FineField>::outer_iterations() const {

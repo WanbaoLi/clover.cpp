@@ -164,6 +164,55 @@ public:
         result.seconds = timer.elapsed_sec();
         return result;
     }
+
+    std::vector<MultigridResult> solve_batch(std::vector<Field_F *> &solutions,
+                                             const std::vector<const Field_F *> &sources) override {
+        const int nrhs = static_cast<int>(solutions.size());
+        std::vector<MultigridResult> results(nrhs);
+        if (nrhs < 2 || nrhs > 4) {
+            for (int r = 0; r < nrhs; ++r)
+                results[r] = solve(*solutions[r], *sources[r], false, r);
+            return results;
+        }
+        FineField b_src[4], b_sol[4];
+        FineField *sol_ptrs[4];
+        const FineField *src_ptrs[4];
+        for (int r = 0; r < nrhs; ++r) {
+            b_src[r].reset(packed_source.nin(), packed_source.nvol(), 1);
+            b_sol[r].reset(packed_solution.nin(), packed_solution.nvol(), 1);
+            sol_ptrs[r] = &b_sol[r];
+            src_ptrs[r] = &b_src[r];
+        }
+#pragma omp parallel
+        {
+            for (int r = 0; r < nrhs; ++r) {
+                fine_operator.convert(b_src[r], *sources[r]);
+                b_sol[r].set(0.0);
+            }
+        }
+        int nconvs[4] = {0, 0, 0, 0}, iters[4] = {0, 0, 0, 0};
+        typename FineField::real_t diffs[4] = {0, 0, 0, 0};
+        Timer timer("source_batch");
+        timer.start();
+#pragma omp parallel
+        {
+            hierarchy.solve_batch(sol_ptrs, src_ptrs, nrhs, nconvs, diffs, iters);
+        }
+        timer.stop();
+        const double per_col = timer.elapsed_sec() / nrhs;
+#pragma omp parallel
+        {
+            for (int r = 0; r < nrhs; ++r)
+                fine_operator.reverse(*solutions[r], b_sol[r]);
+        }
+        for (int r = 0; r < nrhs; ++r) {
+            results[r].applications = nconvs[r];
+            results[r].iterations = iters[r];
+            results[r].relative_residual = diffs[r];
+            results[r].seconds = per_col;
+        }
+        return results;
+    }
 };
 } // namespace
 

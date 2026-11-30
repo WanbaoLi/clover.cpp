@@ -163,6 +163,10 @@ public:
                        real_t &diff) {
         solve_eo_fast_impl(x, b, max_iter, tol2, nconv, diff);
     }
+    void solve_eo_fast_batch(AFIELD *const *x, const AFIELD *const *b, int nrhs, int max_iter,
+                             double tol2) {
+        solve_eo_fast_batch_impl(x, b, nrhs, max_iter, tol2);
+    }
 
 private:
     //! 初始化设置。
@@ -261,6 +265,13 @@ private:
     template <typename OTHER_FIELD, typename OTHER_REAL>
     void solve_eo_fast_impl(OTHER_FIELD &, const OTHER_FIELD &, int, double, int &,
                             OTHER_REAL &) {}
+    void solve_eo_fast_batch_impl(AField<float, QXS> *const *x, const AField<float, QXS> *const *b,
+                                  int nrhs, int max_iter, double tol2) {
+        m_eo_avx512->solve_batch(x, b, nrhs, max_iter, tol2);
+    }
+    template <typename OTHER_FIELD>
+    void solve_eo_fast_batch_impl(OTHER_FIELD *const *, const OTHER_FIELD *const *, int, int,
+                                  double) {}
 
     std::vector<std::vector<int>> m_list_boundary;
     unique_ptr<Timer> timer_pack;
@@ -356,6 +367,9 @@ public:
     bool has_fast_solver() const { return m_base->has_fast_eo_solver(); }
     void solve_fast(AFIELD &x, const AFIELD &b, int &nconv, real_t &diff) {
         m_base->solve_eo_fast(x, b, m_fast_max_iter, m_fast_tol2, nconv, diff);
+    }
+    void solve_fast_batch(AFIELD *const *x, const AFIELD *const *b, int nrhs) {
+        m_base->solve_eo_fast_batch(x, b, nrhs, m_fast_max_iter, m_fast_tol2);
     }
 
 private:

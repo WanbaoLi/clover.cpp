@@ -1,3 +1,6 @@
+#ifdef __AVX512F__
+#include <immintrin.h>
+#endif
 /*!
     @file    MultiGrid_Clover-tmpl.h
     @brief   Clover 费米子的多重网格操作（模板版本）
@@ -492,6 +495,105 @@ void MultiGrid_Clover<AFIELD1, AFIELD2>::make_fine_vector(AFIELD2 &fine_vector,
     const int vleny = (sizeof(real_t) == 4) ? VLENYS : VLENYD;
     const int vlen = vlenx * vleny;
 
+#ifdef __AVX512F__
+    if (sizeof(real_t) == 4 && m_tv_fp16_valid && m_tv_fp16_nvec == num_vectors &&
+        (Bx % vlenx == 0) && (By % vleny == 0) && fine_vector.nin() == 24) {
+        const int Nxv = Nxf / vlenx, Nyv = Nyf / vleny;
+        const int Bxv = Bx / vlenx, Byv = By / vleny;
+        const int nhalf = m_tv_fp16_nhalf;
+        const size_t per_vec = static_cast<size_t>(nhalf) * 4;
+        AIndex_coarse_lex<real_t, AFIELD1::IMPL> index_c(Nxc, Nyc, Nzc, Ntc, num_vectors, 2);
+        float *fp = reinterpret_cast<float *>(fine_vector.ptr(0));
+
+        int ith, nth, ib_s, ib_e;
+        set_threadtask(ith, nth, ib_s, ib_e, coarse_nvol);
+        alignas(64) std::vector<float> asr(nhalf), asi(nhalf), adr(nhalf), adi(nhalf);
+
+        for (int ib = ib_s; ib < ib_e; ++ib) {
+            std::memset(asr.data(), 0, static_cast<size_t>(nhalf) * sizeof(float));
+            std::memset(asi.data(), 0, static_cast<size_t>(nhalf) * sizeof(float));
+            std::memset(adr.data(), 0, static_cast<size_t>(nhalf) * sizeof(float));
+            std::memset(adi.data(), 0, static_cast<size_t>(nhalf) * sizeof(float));
+
+            const uint16_t *blk_base = m_tv_fp16 + static_cast<size_t>(ib) * num_vectors * per_vec;
+            for (int ivec = 0; ivec < num_vectors; ++ivec) {
+                const __m512 cmr = _mm512_set1_ps(0.5f * static_cast<float>(coarse_vector.cmp(index_c.idx_SPr(ivec, 0, ib, 0))));
+                const __m512 cmi = _mm512_set1_ps(0.5f * static_cast<float>(coarse_vector.cmp(index_c.idx_SPi(ivec, 0, ib, 0))));
+                const __m512 cpr = _mm512_set1_ps(0.5f * static_cast<float>(coarse_vector.cmp(index_c.idx_SPr(ivec, 1, ib, 0))));
+                const __m512 cpi = _mm512_set1_ps(0.5f * static_cast<float>(coarse_vector.cmp(index_c.idx_SPi(ivec, 1, ib, 0))));
+                const uint16_t *v_sr = blk_base + static_cast<size_t>(ivec) * per_vec;
+                const uint16_t *v_si = v_sr + nhalf;
+                const uint16_t *v_dr = v_sr + 2 * nhalf;
+                const uint16_t *v_di = v_sr + 3 * nhalf;
+                for (int k = 0; k < nhalf; k += 16) {
+                    const __m512 sr = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_sr + k)));
+                    const __m512 si = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_si + k)));
+                    const __m512 dr = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_dr + k)));
+                    const __m512 di = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_di + k)));
+
+                    __m512 ar = _mm512_loadu_ps(asr.data() + k);
+                    __m512 ai = _mm512_loadu_ps(asi.data() + k);
+                    ar = _mm512_fmadd_ps(cmr, sr, ar);
+                    ar = _mm512_fnmadd_ps(cmi, si, ar);
+                    ai = _mm512_fmadd_ps(cmr, si, ai);
+                    ai = _mm512_fmadd_ps(cmi, sr, ai);
+                    _mm512_storeu_ps(asr.data() + k, ar);
+                    _mm512_storeu_ps(asi.data() + k, ai);
+
+                    __m512 br = _mm512_loadu_ps(adr.data() + k);
+                    __m512 bi = _mm512_loadu_ps(adi.data() + k);
+                    br = _mm512_fmadd_ps(cpr, dr, br);
+                    br = _mm512_fnmadd_ps(cpi, di, br);
+                    bi = _mm512_fmadd_ps(cpr, di, bi);
+                    bi = _mm512_fmadd_ps(cpi, dr, bi);
+                    _mm512_storeu_ps(adr.data() + k, br);
+                    _mm512_storeu_ps(adi.data() + k, bi);
+                }
+            }
+
+            const int bx = ib % Nxc;
+            const int byzt = ib / Nxc;
+            const int by = byzt % Nyc;
+            const int bzt = byzt / Nyc;
+            const int bz = bzt % Nzc;
+            const int bt = bzt / Nzc;
+            const int ix0 = bx * Bxv, iy0 = by * Byv, iz0 = bz * Bz, it0 = bt * Bt;
+            int p_idx = 0;
+            for (int kt = 0; kt < Bt; ++kt) {
+                const int it = it0 + kt;
+                for (int kz = 0; kz < Bz; ++kz) {
+                    const int iz = iz0 + kz;
+                    for (int ky = 0; ky < Byv; ++ky) {
+                        const int iy = iy0 + ky;
+                        const size_t sbase = static_cast<size_t>(ix0) +
+                                             static_cast<size_t>(Nxv) *
+                                                 (iy + static_cast<size_t>(Nyv) *
+                                                           (iz + static_cast<size_t>(Nzf) * it));
+                        for (int kx = 0; kx < Bxv; ++kx) {
+                            float *fs = fp + (sbase + kx) * (24 * VLENS);
+                            for (int ic = 0; ic < 3; ++ic) {
+                                for (int id = 0; id < 2; ++id) {
+                                    const int o0r = (8 * ic + 2 * id) * VLENS;
+                                    const int o0i = o0r + VLENS;
+                                    const int o2r = (8 * ic + 2 * (id + 2)) * VLENS;
+                                    const int o2i = o2r + VLENS;
+                                    for (int k = 0; k < VLENS; ++k, ++p_idx) {
+                                        fs[o0r + k] = asr[p_idx] + adr[p_idx];
+                                        fs[o0i + k] = asi[p_idx] + adi[p_idx];
+                                        fs[o2r + k] = asr[p_idx] - adr[p_idx];
+                                        fs[o2i + k] = asi[p_idx] - adi[p_idx];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+#pragma omp barrier
+        return;
+    }
+#endif
     if ((Bx % vlenx == 0) && (By % vleny == 0) && fine_vector.nin() == 24) {
         // 块并行融合延拓：单次遍历 testvectors，L1 缓存累加，零临时场与内层屏障
         // fine[id]   = sum_i [ a_i * v_i[id] + b_i * v_i[id+2] ]
@@ -631,6 +733,97 @@ void MultiGrid_Clover<AFIELD1, AFIELD2>::make_coarse_vector(AFIELD1 &coarse_vect
     const int vleny = (sizeof(real_t) == 4) ? VLENYS : VLENYD;
     const int vlen = vlenx * vleny;
 
+#ifdef __AVX512F__
+    if (sizeof(real_t) == 4 && m_tv_fp16_valid && m_tv_fp16_nvec == num_vectors &&
+        (Bx % vlenx == 0) && (By % vleny == 0) && fine_vector.nin() == 24) {
+        const int Nxv = Nxf / vlenx, Nyv = Nyf / vleny;
+        const int Bxv = Bx / vlenx, Byv = By / vleny;
+        const int nhalf = m_tv_fp16_nhalf;
+        const size_t per_vec = static_cast<size_t>(nhalf) * 4;
+        AIndex_coarse_lex<real_t, AFIELD1::IMPL> index_c(Nxc, Nyc, Nzc, Ntc, num_vectors, 2);
+        const float *fp = reinterpret_cast<const float *>(const_cast<AFIELD2 &>(fine_vector).ptr(0));
+
+        int ith, nth, ib_s, ib_e;
+        set_threadtask(ith, nth, ib_s, ib_e, coarse_nvol);
+        std::vector<float> fsr(nhalf), fsi(nhalf), fdr(nhalf), fdi(nhalf);
+
+        for (int ib = ib_s; ib < ib_e; ++ib) {
+            const int bx = ib % Nxc;
+            const int byzt = ib / Nxc;
+            const int by = byzt % Nyc;
+            const int bzt = byzt / Nyc;
+            const int bz = bzt % Nzc;
+            const int bt = bzt / Nzc;
+            const int ix0 = bx * Bxv, iy0 = by * Byv, iz0 = bz * Bz, it0 = bt * Bt;
+
+            int p_idx = 0;
+            for (int kt = 0; kt < Bt; ++kt) {
+                const int it = it0 + kt;
+                for (int kz = 0; kz < Bz; ++kz) {
+                    const int iz = iz0 + kz;
+                    for (int ky = 0; ky < Byv; ++ky) {
+                        const int iy = iy0 + ky;
+                        const size_t sbase = static_cast<size_t>(ix0) +
+                                             static_cast<size_t>(Nxv) *
+                                                 (iy + static_cast<size_t>(Nyv) *
+                                                           (iz + static_cast<size_t>(Nzf) * it));
+                        for (int kx = 0; kx < Bxv; ++kx) {
+                            const float *fs = fp + (sbase + kx) * (24 * VLENS);
+                            for (int ic = 0; ic < 3; ++ic) {
+                                for (int id = 0; id < 2; ++id) {
+                                    const int o0r = (8 * ic + 2 * id) * VLENS;
+                                    const int o0i = o0r + VLENS;
+                                    const int o2r = (8 * ic + 2 * (id + 2)) * VLENS;
+                                    const int o2i = o2r + VLENS;
+                                    for (int k = 0; k < VLENS; ++k, ++p_idx) {
+                                        fsr[p_idx] = fs[o0r + k] + fs[o2r + k];
+                                        fsi[p_idx] = fs[o0i + k] + fs[o2i + k];
+                                        fdr[p_idx] = fs[o0r + k] - fs[o2r + k];
+                                        fdi[p_idx] = fs[o0i + k] - fs[o2i + k];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            const uint16_t *blk_base = m_tv_fp16 + static_cast<size_t>(ib) * num_vectors * per_vec;
+            for (int ivec = 0; ivec < num_vectors; ++ivec) {
+                __m512 amr = _mm512_setzero_ps(), ami = _mm512_setzero_ps();
+                __m512 apr = _mm512_setzero_ps(), api = _mm512_setzero_ps();
+                const uint16_t *v_sr = blk_base + static_cast<size_t>(ivec) * per_vec;
+                const uint16_t *v_si = v_sr + nhalf;
+                const uint16_t *v_dr = v_sr + 2 * nhalf;
+                const uint16_t *v_di = v_sr + 3 * nhalf;
+                for (int k = 0; k < nhalf; k += 16) {
+                    const __m512 vsr = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_sr + k)));
+                    const __m512 vsi = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_si + k)));
+                    const __m512 vdr = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_dr + k)));
+                    const __m512 vdi = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_di + k)));
+                    const __m512 fr = _mm512_loadu_ps(fsr.data() + k);
+                    const __m512 fi = _mm512_loadu_ps(fsi.data() + k);
+                    const __m512 gr = _mm512_loadu_ps(fdr.data() + k);
+                    const __m512 gi = _mm512_loadu_ps(fdi.data() + k);
+                    amr = _mm512_fmadd_ps(vsr, fr, amr);
+                    amr = _mm512_fmadd_ps(vsi, fi, amr);
+                    ami = _mm512_fmadd_ps(vsr, fi, ami);
+                    ami = _mm512_fnmadd_ps(vsi, fr, ami);
+                    apr = _mm512_fmadd_ps(vdr, gr, apr);
+                    apr = _mm512_fmadd_ps(vdi, gi, apr);
+                    api = _mm512_fmadd_ps(vdr, gi, api);
+                    api = _mm512_fnmadd_ps(vdi, gr, api);
+                }
+                coarse_vector.set(index_c.idx_SPr(ivec, 0, ib, 0), static_cast<real_t>(0.5f * _mm512_reduce_add_ps(amr)));
+                coarse_vector.set(index_c.idx_SPi(ivec, 0, ib, 0), static_cast<real_t>(0.5f * _mm512_reduce_add_ps(ami)));
+                coarse_vector.set(index_c.idx_SPr(ivec, 1, ib, 0), static_cast<real_t>(0.5f * _mm512_reduce_add_ps(apr)));
+                coarse_vector.set(index_c.idx_SPi(ivec, 1, ib, 0), static_cast<real_t>(0.5f * _mm512_reduce_add_ps(api)));
+            }
+        }
+#pragma omp barrier
+        return;
+    }
+#endif
     if ((Bx % vlenx == 0) && (By % vleny == 0) && fine_vector.nin() == 24) {
         // 块并行融合限制：利用 (1 ± gm5) 厄米对称性，在 L1 缓存中预计算
         // f_sum = f[id] + f[id+2] (ch=-1) 与 f_diff = f[id] - f[id+2] (ch=+1)，
@@ -767,8 +960,530 @@ void MultiGrid_Clover<AFIELD1, AFIELD2>::make_coarse_vector(AFIELD1 &coarse_vect
     set_coarse_vector(coarse_vector);
 }
 
+template <class AFIELD1, class AFIELD2>
+void MultiGrid_Clover<AFIELD1, AFIELD2>::make_fine_vector_batch(
+    AFIELD2 *const *fine_vectors, const AFIELD1 *const *coarse_vectors, int nrhs) const {
+#ifdef __AVX512F__
+    typedef typename AFIELD1::real_t real_t;
+    const int num_vectors = static_cast<int>(m_testvectors.size());
+    const int Nxc = m_block_index.coarse_lattice_size(0);
+    const int Nyc = m_block_index.coarse_lattice_size(1);
+    const int Nzc = m_block_index.coarse_lattice_size(2);
+    const int Ntc = m_block_index.coarse_lattice_size(3);
+    const int coarse_nvol = m_block_index.coarse_nvol();
+    const int Nxf = m_block_index.fine_lattice_size(0);
+    const int Nyf = m_block_index.fine_lattice_size(1);
+    const int Nzf = m_block_index.fine_lattice_size(2);
+    const int Ntf = m_block_index.fine_lattice_size(3);
+    const int Bx = Nxf / Nxc, By = Nyf / Nyc, Bz = Nzf / Nzc, Bt = Ntf / Ntc;
+    if (sizeof(real_t) == 4 && m_tv_fp16_valid && m_tv_fp16_nvec == num_vectors &&
+        nrhs >= 2 && nrhs <= 4 && (Bx % VLENXS == 0) && (By % VLENYS == 0) && m_nin == 24) {
+        const int Nxv = Nxf / VLENXS, Nyv = Nyf / VLENYS;
+        const int Bxv = Bx / VLENXS, Byv = By / VLENYS;
+        const int nhalf = m_tv_fp16_nhalf;
+        const size_t per_vec = static_cast<size_t>(nhalf) * 4;
+        AIndex_coarse_lex<real_t, AFIELD1::IMPL> index_c(Nxc, Nyc, Nzc, Ntc, num_vectors, 2);
+
+        float *fps[4];
+        for (int r = 0; r < nrhs; ++r)
+            fps[r] = reinterpret_cast<float *>(fine_vectors[r]->ptr(0));
+
+        int ith, nth, ib_s, ib_e;
+        set_threadtask(ith, nth, ib_s, ib_e, coarse_nvol);
+        std::vector<float> asr(nrhs * nhalf), asi(nrhs * nhalf), adr(nrhs * nhalf), adi(nrhs * nhalf);
+
+        for (int ib = ib_s; ib < ib_e; ++ib) {
+            std::memset(asr.data(), 0, asr.size() * sizeof(float));
+            std::memset(asi.data(), 0, asi.size() * sizeof(float));
+            std::memset(adr.data(), 0, adr.size() * sizeof(float));
+            std::memset(adi.data(), 0, adi.size() * sizeof(float));
+
+            const uint16_t *blk_base = m_tv_fp16 + static_cast<size_t>(ib) * num_vectors * per_vec;
+            if (nrhs == 4) {
+                float cmr_s[4][64], cmi_s[4][64], cpr_s[4][64], cpi_s[4][64];
+                for (int ivec = 0; ivec < num_vectors; ++ivec) {
+                    const int idx_mr = index_c.idx_SPr(ivec, 0, ib, 0);
+                    const int idx_mi = index_c.idx_SPi(ivec, 0, ib, 0);
+                    const int idx_pr = index_c.idx_SPr(ivec, 1, ib, 0);
+                    const int idx_pi = index_c.idx_SPi(ivec, 1, ib, 0);
+                    for (int r = 0; r < 4; ++r) {
+                        cmr_s[r][ivec] = 0.5f * static_cast<float>(coarse_vectors[r]->cmp(idx_mr));
+                        cmi_s[r][ivec] = 0.5f * static_cast<float>(coarse_vectors[r]->cmp(idx_mi));
+                        cpr_s[r][ivec] = 0.5f * static_cast<float>(coarse_vectors[r]->cmp(idx_pr));
+                        cpi_s[r][ivec] = 0.5f * static_cast<float>(coarse_vectors[r]->cmp(idx_pi));
+                    }
+                }
+                for (int k = 0; k < nhalf; k += 16) {
+                    __m512 ar0 = _mm512_setzero_ps(), ai0 = _mm512_setzero_ps();
+                    __m512 ar1 = _mm512_setzero_ps(), ai1 = _mm512_setzero_ps();
+                    __m512 ar2 = _mm512_setzero_ps(), ai2 = _mm512_setzero_ps();
+                    __m512 ar3 = _mm512_setzero_ps(), ai3 = _mm512_setzero_ps();
+                    __m512 br0 = _mm512_setzero_ps(), bi0 = _mm512_setzero_ps();
+                    __m512 br1 = _mm512_setzero_ps(), bi1 = _mm512_setzero_ps();
+                    __m512 br2 = _mm512_setzero_ps(), bi2 = _mm512_setzero_ps();
+                    __m512 br3 = _mm512_setzero_ps(), bi3 = _mm512_setzero_ps();
+                    for (int ivec = 0; ivec < num_vectors; ++ivec) {
+                        const uint16_t *v_sr = blk_base + static_cast<size_t>(ivec) * per_vec + k;
+                        const __m512 sr = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_sr)));
+                        const __m512 si = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_sr + nhalf)));
+                        const __m512 dr = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_sr + 2 * nhalf)));
+                        const __m512 di = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_sr + 3 * nhalf)));
+                        __m512 cr, ci;
+                        cr = _mm512_set1_ps(cmr_s[0][ivec]); ci = _mm512_set1_ps(cmi_s[0][ivec]);
+                        ar0 = _mm512_fmadd_ps(cr, sr, ar0); ar0 = _mm512_fnmadd_ps(ci, si, ar0);
+                        ai0 = _mm512_fmadd_ps(cr, si, ai0); ai0 = _mm512_fmadd_ps(ci, sr, ai0);
+                        cr = _mm512_set1_ps(cmr_s[1][ivec]); ci = _mm512_set1_ps(cmi_s[1][ivec]);
+                        ar1 = _mm512_fmadd_ps(cr, sr, ar1); ar1 = _mm512_fnmadd_ps(ci, si, ar1);
+                        ai1 = _mm512_fmadd_ps(cr, si, ai1); ai1 = _mm512_fmadd_ps(ci, sr, ai1);
+                        cr = _mm512_set1_ps(cmr_s[2][ivec]); ci = _mm512_set1_ps(cmi_s[2][ivec]);
+                        ar2 = _mm512_fmadd_ps(cr, sr, ar2); ar2 = _mm512_fnmadd_ps(ci, si, ar2);
+                        ai2 = _mm512_fmadd_ps(cr, si, ai2); ai2 = _mm512_fmadd_ps(ci, sr, ai2);
+                        cr = _mm512_set1_ps(cmr_s[3][ivec]); ci = _mm512_set1_ps(cmi_s[3][ivec]);
+                        ar3 = _mm512_fmadd_ps(cr, sr, ar3); ar3 = _mm512_fnmadd_ps(ci, si, ar3);
+                        ai3 = _mm512_fmadd_ps(cr, si, ai3); ai3 = _mm512_fmadd_ps(ci, sr, ai3);
+
+                        cr = _mm512_set1_ps(cpr_s[0][ivec]); ci = _mm512_set1_ps(cpi_s[0][ivec]);
+                        br0 = _mm512_fmadd_ps(cr, dr, br0); br0 = _mm512_fnmadd_ps(ci, di, br0);
+                        bi0 = _mm512_fmadd_ps(cr, di, bi0); bi0 = _mm512_fmadd_ps(ci, dr, bi0);
+                        cr = _mm512_set1_ps(cpr_s[1][ivec]); ci = _mm512_set1_ps(cpi_s[1][ivec]);
+                        br1 = _mm512_fmadd_ps(cr, dr, br1); br1 = _mm512_fnmadd_ps(ci, di, br1);
+                        bi1 = _mm512_fmadd_ps(cr, di, bi1); bi1 = _mm512_fmadd_ps(ci, dr, bi1);
+                        cr = _mm512_set1_ps(cpr_s[2][ivec]); ci = _mm512_set1_ps(cpi_s[2][ivec]);
+                        br2 = _mm512_fmadd_ps(cr, dr, br2); br2 = _mm512_fnmadd_ps(ci, di, br2);
+                        bi2 = _mm512_fmadd_ps(cr, di, bi2); bi2 = _mm512_fmadd_ps(ci, dr, bi2);
+                        cr = _mm512_set1_ps(cpr_s[3][ivec]); ci = _mm512_set1_ps(cpi_s[3][ivec]);
+                        br3 = _mm512_fmadd_ps(cr, dr, br3); br3 = _mm512_fnmadd_ps(ci, di, br3);
+                        bi3 = _mm512_fmadd_ps(cr, di, bi3); bi3 = _mm512_fmadd_ps(ci, dr, bi3);
+                    }
+                    _mm512_storeu_ps(asr.data() + 0 * nhalf + k, ar0); _mm512_storeu_ps(asi.data() + 0 * nhalf + k, ai0);
+                    _mm512_storeu_ps(asr.data() + 1 * nhalf + k, ar1); _mm512_storeu_ps(asi.data() + 1 * nhalf + k, ai1);
+                    _mm512_storeu_ps(asr.data() + 2 * nhalf + k, ar2); _mm512_storeu_ps(asi.data() + 2 * nhalf + k, ai2);
+                    _mm512_storeu_ps(asr.data() + 3 * nhalf + k, ar3); _mm512_storeu_ps(asi.data() + 3 * nhalf + k, ai3);
+                    _mm512_storeu_ps(adr.data() + 0 * nhalf + k, br0); _mm512_storeu_ps(adi.data() + 0 * nhalf + k, bi0);
+                    _mm512_storeu_ps(adr.data() + 1 * nhalf + k, br1); _mm512_storeu_ps(adi.data() + 1 * nhalf + k, bi1);
+                    _mm512_storeu_ps(adr.data() + 2 * nhalf + k, br2); _mm512_storeu_ps(adi.data() + 2 * nhalf + k, bi2);
+                    _mm512_storeu_ps(adr.data() + 3 * nhalf + k, br3); _mm512_storeu_ps(adi.data() + 3 * nhalf + k, bi3);
+                }
+            } else {
+                for (int ivec = 0; ivec < num_vectors; ++ivec) {
+                    __m512 cmr[4], cmi[4], cpr[4], cpi[4];
+                    const int idx_mr = index_c.idx_SPr(ivec, 0, ib, 0);
+                    const int idx_mi = index_c.idx_SPi(ivec, 0, ib, 0);
+                    const int idx_pr = index_c.idx_SPr(ivec, 1, ib, 0);
+                    const int idx_pi = index_c.idx_SPi(ivec, 1, ib, 0);
+                    for (int r = 0; r < nrhs; ++r) {
+                        cmr[r] = _mm512_set1_ps(0.5f * static_cast<float>(coarse_vectors[r]->cmp(idx_mr)));
+                        cmi[r] = _mm512_set1_ps(0.5f * static_cast<float>(coarse_vectors[r]->cmp(idx_mi)));
+                        cpr[r] = _mm512_set1_ps(0.5f * static_cast<float>(coarse_vectors[r]->cmp(idx_pr)));
+                        cpi[r] = _mm512_set1_ps(0.5f * static_cast<float>(coarse_vectors[r]->cmp(idx_pi)));
+                    }
+                    const uint16_t *v_sr = blk_base + static_cast<size_t>(ivec) * per_vec;
+                    const uint16_t *v_si = v_sr + nhalf;
+                    const uint16_t *v_dr = v_sr + 2 * nhalf;
+                    const uint16_t *v_di = v_sr + 3 * nhalf;
+                    for (int k = 0; k < nhalf; k += 16) {
+                        const __m512 sr = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_sr + k)));
+                        const __m512 si = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_si + k)));
+                        const __m512 dr = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_dr + k)));
+                        const __m512 di = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_di + k)));
+                        for (int r = 0; r < nrhs; ++r) {
+                            const size_t off = static_cast<size_t>(r) * nhalf + k;
+                            __m512 ar = _mm512_loadu_ps(asr.data() + off);
+                            __m512 ai = _mm512_loadu_ps(asi.data() + off);
+                            ar = _mm512_fmadd_ps(cmr[r], sr, ar);
+                            ar = _mm512_fnmadd_ps(cmi[r], si, ar);
+                            ai = _mm512_fmadd_ps(cmr[r], si, ai);
+                            ai = _mm512_fmadd_ps(cmi[r], sr, ai);
+                            _mm512_storeu_ps(asr.data() + off, ar);
+                            _mm512_storeu_ps(asi.data() + off, ai);
+
+                            __m512 br = _mm512_loadu_ps(adr.data() + off);
+                            __m512 bi = _mm512_loadu_ps(adi.data() + off);
+                            br = _mm512_fmadd_ps(cpr[r], dr, br);
+                            br = _mm512_fnmadd_ps(cpi[r], di, br);
+                            bi = _mm512_fmadd_ps(cpr[r], di, bi);
+                            bi = _mm512_fmadd_ps(cpi[r], dr, bi);
+                            _mm512_storeu_ps(adr.data() + off, br);
+                            _mm512_storeu_ps(adi.data() + off, bi);
+                        }
+                    }
+                }
+            }
+
+            const int bx = ib % Nxc;
+            const int byzt = ib / Nxc;
+            const int by = byzt % Nyc;
+            const int bzt = byzt / Nyc;
+            const int bz = bzt % Nzc;
+            const int bt = bzt / Nzc;
+            const int ix0 = bx * Bxv, iy0 = by * Byv, iz0 = bz * Bz, it0 = bt * Bt;
+            for (int r = 0; r < nrhs; ++r) {
+                const float *rsr = asr.data() + static_cast<size_t>(r) * nhalf;
+                const float *rsi = asi.data() + static_cast<size_t>(r) * nhalf;
+                const float *rdr = adr.data() + static_cast<size_t>(r) * nhalf;
+                const float *rdi = adi.data() + static_cast<size_t>(r) * nhalf;
+                float *fp = fps[r];
+                int p_idx = 0;
+                for (int kt = 0; kt < Bt; ++kt) {
+                    const int it = it0 + kt;
+                    for (int kz = 0; kz < Bz; ++kz) {
+                        const int iz = iz0 + kz;
+                        for (int ky = 0; ky < Byv; ++ky) {
+                            const int iy = iy0 + ky;
+                            const size_t sbase = static_cast<size_t>(ix0) +
+                                                 static_cast<size_t>(Nxv) *
+                                                     (iy + static_cast<size_t>(Nyv) *
+                                                               (iz + static_cast<size_t>(Nzf) * it));
+                            for (int kx = 0; kx < Bxv; ++kx) {
+                                float *fs = fp + (sbase + kx) * (24 * VLENS);
+                                for (int ic = 0; ic < 3; ++ic) {
+                                    for (int id = 0; id < 2; ++id) {
+                                        const int o0r = (8 * ic + 2 * id) * VLENS;
+                                        const int o0i = o0r + VLENS;
+                                        const int o2r = (8 * ic + 2 * (id + 2)) * VLENS;
+                                        const int o2i = o2r + VLENS;
+                                        for (int k = 0; k < VLENS; ++k, ++p_idx) {
+                                            fs[o0r + k] = rsr[p_idx] + rdr[p_idx];
+                                            fs[o0i + k] = rsi[p_idx] + rdi[p_idx];
+                                            fs[o2r + k] = rsr[p_idx] - rdr[p_idx];
+                                            fs[o2i + k] = rsi[p_idx] - rdi[p_idx];
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+#pragma omp barrier
+        return;
+    }
+#endif
+    for (int r = 0; r < nrhs; ++r)
+        make_fine_vector(*fine_vectors[r], *coarse_vectors[r]);
+}
+
+template <class AFIELD1, class AFIELD2>
+void MultiGrid_Clover<AFIELD1, AFIELD2>::make_coarse_vector_batch(
+    AFIELD1 *const *coarse_vectors, const AFIELD2 *const *fine_vectors, int nrhs) const {
+#ifdef __AVX512F__
+    typedef typename AFIELD1::real_t real_t;
+    const int num_vectors = static_cast<int>(m_testvectors.size());
+    const int Nxc = m_block_index.coarse_lattice_size(0);
+    const int Nyc = m_block_index.coarse_lattice_size(1);
+    const int Nzc = m_block_index.coarse_lattice_size(2);
+    const int Ntc = m_block_index.coarse_lattice_size(3);
+    const int coarse_nvol = m_block_index.coarse_nvol();
+    const int Nxf = m_block_index.fine_lattice_size(0);
+    const int Nyf = m_block_index.fine_lattice_size(1);
+    const int Nzf = m_block_index.fine_lattice_size(2);
+    const int Ntf = m_block_index.fine_lattice_size(3);
+    const int Bx = Nxf / Nxc, By = Nyf / Nyc, Bz = Nzf / Nzc, Bt = Ntf / Ntc;
+    if (sizeof(real_t) == 4 && m_tv_fp16_valid && m_tv_fp16_nvec == num_vectors &&
+        nrhs >= 2 && nrhs <= 4 && (Bx % VLENXS == 0) && (By % VLENYS == 0) && m_nin == 24) {
+        const int Nxv = Nxf / VLENXS, Nyv = Nyf / VLENYS;
+        const int Bxv = Bx / VLENXS, Byv = By / VLENYS;
+        const int nhalf = m_tv_fp16_nhalf;
+        const size_t per_vec = static_cast<size_t>(nhalf) * 4;
+        AIndex_coarse_lex<real_t, AFIELD1::IMPL> index_c(Nxc, Nyc, Nzc, Ntc, num_vectors, 2);
+
+        const float *fps[4];
+        for (int r = 0; r < nrhs; ++r)
+            fps[r] = reinterpret_cast<const float *>(const_cast<AFIELD2 *>(fine_vectors[r])->ptr(0));
+
+        int ith, nth, ib_s, ib_e;
+        set_threadtask(ith, nth, ib_s, ib_e, coarse_nvol);
+        std::vector<float> fsr(nrhs * nhalf), fsi(nrhs * nhalf), fdr(nrhs * nhalf), fdi(nrhs * nhalf);
+
+        for (int ib = ib_s; ib < ib_e; ++ib) {
+            const int bx = ib % Nxc;
+            const int byzt = ib / Nxc;
+            const int by = byzt % Nyc;
+            const int bzt = byzt / Nyc;
+            const int bz = bzt % Nzc;
+            const int bt = bzt / Nzc;
+            const int ix0 = bx * Bxv, iy0 = by * Byv, iz0 = bz * Bz, it0 = bt * Bt;
+
+            for (int r = 0; r < nrhs; ++r) {
+                float *rsr = fsr.data() + static_cast<size_t>(r) * nhalf;
+                float *rsi = fsi.data() + static_cast<size_t>(r) * nhalf;
+                float *rdr = fdr.data() + static_cast<size_t>(r) * nhalf;
+                float *rdi = fdi.data() + static_cast<size_t>(r) * nhalf;
+                const float *fp = fps[r];
+                int p_idx = 0;
+                for (int kt = 0; kt < Bt; ++kt) {
+                    const int it = it0 + kt;
+                    for (int kz = 0; kz < Bz; ++kz) {
+                        const int iz = iz0 + kz;
+                        for (int ky = 0; ky < Byv; ++ky) {
+                            const int iy = iy0 + ky;
+                            const size_t sbase = static_cast<size_t>(ix0) +
+                                                 static_cast<size_t>(Nxv) *
+                                                     (iy + static_cast<size_t>(Nyv) *
+                                                               (iz + static_cast<size_t>(Nzf) * it));
+                            for (int kx = 0; kx < Bxv; ++kx) {
+                                const float *fs = fp + (sbase + kx) * (24 * VLENS);
+                                for (int ic = 0; ic < 3; ++ic) {
+                                    for (int id = 0; id < 2; ++id) {
+                                        const int o0r = (8 * ic + 2 * id) * VLENS;
+                                        const int o0i = o0r + VLENS;
+                                        const int o2r = (8 * ic + 2 * (id + 2)) * VLENS;
+                                        const int o2i = o2r + VLENS;
+                                        for (int k = 0; k < VLENS; ++k, ++p_idx) {
+                                            rsr[p_idx] = fs[o0r + k] + fs[o2r + k];
+                                            rsi[p_idx] = fs[o0i + k] + fs[o2i + k];
+                                            rdr[p_idx] = fs[o0r + k] - fs[o2r + k];
+                                            rdi[p_idx] = fs[o0i + k] - fs[o2i + k];
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            const uint16_t *blk_base = m_tv_fp16 + static_cast<size_t>(ib) * num_vectors * per_vec;
+            if (nrhs == 4) {
+                const float *fsr0 = fsr.data(), *fsr1 = fsr0 + nhalf, *fsr2 = fsr1 + nhalf, *fsr3 = fsr2 + nhalf;
+                const float *fsi0 = fsi.data(), *fsi1 = fsi0 + nhalf, *fsi2 = fsi1 + nhalf, *fsi3 = fsi2 + nhalf;
+                const float *fdr0 = fdr.data(), *fdr1 = fdr0 + nhalf, *fdr2 = fdr1 + nhalf, *fdr3 = fdr2 + nhalf;
+                const float *fdi0 = fdi.data(), *fdi1 = fdi0 + nhalf, *fdi2 = fdi1 + nhalf, *fdi3 = fdi2 + nhalf;
+                for (int ivec = 0; ivec < num_vectors; ++ivec) {
+                    __m512 amr0 = _mm512_setzero_ps(), ami0 = _mm512_setzero_ps();
+                    __m512 amr1 = _mm512_setzero_ps(), ami1 = _mm512_setzero_ps();
+                    __m512 amr2 = _mm512_setzero_ps(), ami2 = _mm512_setzero_ps();
+                    __m512 amr3 = _mm512_setzero_ps(), ami3 = _mm512_setzero_ps();
+                    __m512 apr0 = _mm512_setzero_ps(), api0 = _mm512_setzero_ps();
+                    __m512 apr1 = _mm512_setzero_ps(), api1 = _mm512_setzero_ps();
+                    __m512 apr2 = _mm512_setzero_ps(), api2 = _mm512_setzero_ps();
+                    __m512 apr3 = _mm512_setzero_ps(), api3 = _mm512_setzero_ps();
+                    const uint16_t *v_sr = blk_base + static_cast<size_t>(ivec) * per_vec;
+                    const uint16_t *v_si = v_sr + nhalf;
+                    const uint16_t *v_dr = v_sr + 2 * nhalf;
+                    const uint16_t *v_di = v_sr + 3 * nhalf;
+                    for (int k = 0; k < nhalf; k += 16) {
+                        const __m512 vsr = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_sr + k)));
+                        const __m512 vsi = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_si + k)));
+                        const __m512 vdr = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_dr + k)));
+                        const __m512 vdi = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_di + k)));
+                        __m512 fr, fi, gr, gi;
+                        fr = _mm512_loadu_ps(fsr0 + k); fi = _mm512_loadu_ps(fsi0 + k);
+                        amr0 = _mm512_fmadd_ps(vsr, fr, amr0); amr0 = _mm512_fmadd_ps(vsi, fi, amr0);
+                        ami0 = _mm512_fmadd_ps(vsr, fi, ami0); ami0 = _mm512_fnmadd_ps(vsi, fr, ami0);
+                        fr = _mm512_loadu_ps(fsr1 + k); fi = _mm512_loadu_ps(fsi1 + k);
+                        amr1 = _mm512_fmadd_ps(vsr, fr, amr1); amr1 = _mm512_fmadd_ps(vsi, fi, amr1);
+                        ami1 = _mm512_fmadd_ps(vsr, fi, ami1); ami1 = _mm512_fnmadd_ps(vsi, fr, ami1);
+                        fr = _mm512_loadu_ps(fsr2 + k); fi = _mm512_loadu_ps(fsi2 + k);
+                        amr2 = _mm512_fmadd_ps(vsr, fr, amr2); amr2 = _mm512_fmadd_ps(vsi, fi, amr2);
+                        ami2 = _mm512_fmadd_ps(vsr, fi, ami2); ami2 = _mm512_fnmadd_ps(vsi, fr, ami2);
+                        fr = _mm512_loadu_ps(fsr3 + k); fi = _mm512_loadu_ps(fsi3 + k);
+                        amr3 = _mm512_fmadd_ps(vsr, fr, amr3); amr3 = _mm512_fmadd_ps(vsi, fi, amr3);
+                        ami3 = _mm512_fmadd_ps(vsr, fi, ami3); ami3 = _mm512_fnmadd_ps(vsi, fr, ami3);
+
+                        gr = _mm512_loadu_ps(fdr0 + k); gi = _mm512_loadu_ps(fdi0 + k);
+                        apr0 = _mm512_fmadd_ps(vdr, gr, apr0); apr0 = _mm512_fmadd_ps(vdi, gi, apr0);
+                        api0 = _mm512_fmadd_ps(vdr, gi, api0); api0 = _mm512_fnmadd_ps(vdi, gr, api0);
+                        gr = _mm512_loadu_ps(fdr1 + k); gi = _mm512_loadu_ps(fdi1 + k);
+                        apr1 = _mm512_fmadd_ps(vdr, gr, apr1); apr1 = _mm512_fmadd_ps(vdi, gi, apr1);
+                        api1 = _mm512_fmadd_ps(vdr, gi, api1); api1 = _mm512_fnmadd_ps(vdi, gr, api1);
+                        gr = _mm512_loadu_ps(fdr2 + k); gi = _mm512_loadu_ps(fdi2 + k);
+                        apr2 = _mm512_fmadd_ps(vdr, gr, apr2); apr2 = _mm512_fmadd_ps(vdi, gi, apr2);
+                        api2 = _mm512_fmadd_ps(vdr, gi, api2); api2 = _mm512_fnmadd_ps(vdi, gr, api2);
+                        gr = _mm512_loadu_ps(fdr3 + k); gi = _mm512_loadu_ps(fdi3 + k);
+                        apr3 = _mm512_fmadd_ps(vdr, gr, apr3); apr3 = _mm512_fmadd_ps(vdi, gi, apr3);
+                        api3 = _mm512_fmadd_ps(vdr, gi, api3); api3 = _mm512_fnmadd_ps(vdi, gr, api3);
+                    }
+                    const int idx_mr = index_c.idx_SPr(ivec, 0, ib, 0);
+                    const int idx_mi = index_c.idx_SPi(ivec, 0, ib, 0);
+                    const int idx_pr = index_c.idx_SPr(ivec, 1, ib, 0);
+                    const int idx_pi = index_c.idx_SPi(ivec, 1, ib, 0);
+                    coarse_vectors[0]->set(idx_mr, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(amr0)));
+                    coarse_vectors[0]->set(idx_mi, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(ami0)));
+                    coarse_vectors[0]->set(idx_pr, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(apr0)));
+                    coarse_vectors[0]->set(idx_pi, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(api0)));
+                    coarse_vectors[1]->set(idx_mr, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(amr1)));
+                    coarse_vectors[1]->set(idx_mi, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(ami1)));
+                    coarse_vectors[1]->set(idx_pr, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(apr1)));
+                    coarse_vectors[1]->set(idx_pi, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(api1)));
+                    coarse_vectors[2]->set(idx_mr, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(amr2)));
+                    coarse_vectors[2]->set(idx_mi, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(ami2)));
+                    coarse_vectors[2]->set(idx_pr, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(apr2)));
+                    coarse_vectors[2]->set(idx_pi, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(api2)));
+                    coarse_vectors[3]->set(idx_mr, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(amr3)));
+                    coarse_vectors[3]->set(idx_mi, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(ami3)));
+                    coarse_vectors[3]->set(idx_pr, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(apr3)));
+                    coarse_vectors[3]->set(idx_pi, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(api3)));
+                }
+            } else {
+                for (int ivec = 0; ivec < num_vectors; ++ivec) {
+                    __m512 amr[4], ami[4], apr[4], api[4];
+                    for (int r = 0; r < nrhs; ++r) {
+                        amr[r] = _mm512_setzero_ps(); ami[r] = _mm512_setzero_ps();
+                        apr[r] = _mm512_setzero_ps(); api[r] = _mm512_setzero_ps();
+                    }
+                    const uint16_t *v_sr = blk_base + static_cast<size_t>(ivec) * per_vec;
+                    const uint16_t *v_si = v_sr + nhalf;
+                    const uint16_t *v_dr = v_sr + 2 * nhalf;
+                    const uint16_t *v_di = v_sr + 3 * nhalf;
+                    for (int k = 0; k < nhalf; k += 16) {
+                        const __m512 vsr = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_sr + k)));
+                        const __m512 vsi = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_si + k)));
+                        const __m512 vdr = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_dr + k)));
+                        const __m512 vdi = _mm512_cvtph_ps(_mm256_load_si256(reinterpret_cast<const __m256i *>(v_di + k)));
+                        for (int r = 0; r < nrhs; ++r) {
+                            const size_t off = static_cast<size_t>(r) * nhalf + k;
+                            const __m512 fr = _mm512_loadu_ps(fsr.data() + off);
+                            const __m512 fi = _mm512_loadu_ps(fsi.data() + off);
+                            const __m512 gr = _mm512_loadu_ps(fdr.data() + off);
+                            const __m512 gi = _mm512_loadu_ps(fdi.data() + off);
+                            amr[r] = _mm512_fmadd_ps(vsr, fr, amr[r]); amr[r] = _mm512_fmadd_ps(vsi, fi, amr[r]);
+                            ami[r] = _mm512_fmadd_ps(vsr, fi, ami[r]); ami[r] = _mm512_fnmadd_ps(vsi, fr, ami[r]);
+                            apr[r] = _mm512_fmadd_ps(vdr, gr, apr[r]); apr[r] = _mm512_fmadd_ps(vdi, gi, apr[r]);
+                            api[r] = _mm512_fmadd_ps(vdr, gi, api[r]); api[r] = _mm512_fnmadd_ps(vdi, gr, api[r]);
+                        }
+                    }
+                    const int idx_mr = index_c.idx_SPr(ivec, 0, ib, 0);
+                    const int idx_mi = index_c.idx_SPi(ivec, 0, ib, 0);
+                    const int idx_pr = index_c.idx_SPr(ivec, 1, ib, 0);
+                    const int idx_pi = index_c.idx_SPi(ivec, 1, ib, 0);
+                    for (int r = 0; r < nrhs; ++r) {
+                        coarse_vectors[r]->set(idx_mr, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(amr[r])));
+                        coarse_vectors[r]->set(idx_mi, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(ami[r])));
+                        coarse_vectors[r]->set(idx_pr, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(apr[r])));
+                        coarse_vectors[r]->set(idx_pi, static_cast<real_t>(0.5f * _mm512_reduce_add_ps(api[r])));
+                    }
+                }
+            }
+        }
+#pragma omp barrier
+        return;
+    }
+#endif
+    for (int r = 0; r < nrhs; ++r)
+        make_coarse_vector(*coarse_vectors[r], *fine_vectors[r]);
+}
+
 template <class AFIELD1, class AFIELD2> void MultiGrid_Clover<AFIELD1, AFIELD2>::gramschmidt() {
     gramschmidt(m_testvectors);
+    pack_testvectors_fp16();
+}
+
+template <class AFIELD1, class AFIELD2>
+void MultiGrid_Clover<AFIELD1, AFIELD2>::pack_testvectors_fp16() const {
+#ifdef __AVX512F__
+    typedef typename AFIELD1::real_t real_t;
+    if (sizeof(real_t) != 4 || m_nin != 24)
+        return;
+    const int Nxc = m_block_index.coarse_lattice_size(0);
+    const int Nyc = m_block_index.coarse_lattice_size(1);
+    const int Nzc = m_block_index.coarse_lattice_size(2);
+    const int Ntc = m_block_index.coarse_lattice_size(3);
+    const int coarse_nvol = m_block_index.coarse_nvol();
+    const int Nxf = m_block_index.fine_lattice_size(0);
+    const int Nyf = m_block_index.fine_lattice_size(1);
+    const int Nzf = m_block_index.fine_lattice_size(2);
+    const int Ntf = m_block_index.fine_lattice_size(3);
+    const int Bx = Nxf / Nxc, By = Nyf / Nyc, Bz = Nzf / Nzc, Bt = Ntf / Ntc;
+    if ((Bx % VLENXS != 0) || (By % VLENYS != 0))
+        return;
+    const int Nxv = Nxf / VLENXS, Nyv = Nyf / VLENYS;
+    const int Bxv = Bx / VLENXS, Byv = By / VLENYS;
+    const int Bsites_v = Bxv * Byv * Bz * Bt;
+    const int nhalf = Bsites_v * VLENXS * VLENYS * 6; // 256 * 6 = 1536 (divisible by 16!)
+    if (nhalf % 16 != 0)
+        return;
+    const int num_vectors = static_cast<int>(m_testvectors.size());
+    const size_t per_vec = static_cast<size_t>(nhalf) * 4; // sum_re, sum_im, diff_re, diff_im
+    const size_t total = static_cast<size_t>(coarse_nvol) * num_vectors * per_vec;
+
+#pragma omp master
+    {
+        if (m_tv_fp16_elems != total || !m_tv_fp16) {
+            if (m_tv_fp16)
+                std::free(m_tv_fp16);
+            void *ptr = nullptr;
+            if (posix_memalign(&ptr, 64, total * sizeof(uint16_t)) != 0 || !ptr)
+                std::abort();
+            m_tv_fp16 = static_cast<uint16_t *>(ptr);
+            m_tv_fp16_elems = total;
+        }
+        m_tv_fp16_nvec = num_vectors;
+        m_tv_fp16_nhalf = nhalf;
+        m_tv_fp16_valid = false;
+    }
+#pragma omp barrier
+
+    int ith, nth, ib_s, ib_e;
+    set_threadtask(ith, nth, ib_s, ib_e, coarse_nvol);
+    std::vector<float> tmp_sr(nhalf), tmp_si(nhalf), tmp_dr(nhalf), tmp_di(nhalf);
+
+    for (int ib = ib_s; ib < ib_e; ++ib) {
+        const int bx = ib % Nxc;
+        const int byzt = ib / Nxc;
+        const int by = byzt % Nyc;
+        const int bzt = byzt / Nyc;
+        const int bz = bzt % Nzc;
+        const int bt = bzt / Nzc;
+        const int ix0 = bx * Bxv, iy0 = by * Byv, iz0 = bz * Bz, it0 = bt * Bt;
+
+        for (int ivec = 0; ivec < num_vectors; ++ivec) {
+            const float *vp = reinterpret_cast<const float *>(
+                const_cast<AFIELD2 &>(m_testvectors[ivec]).ptr(0));
+            int p_idx = 0;
+            for (int kt = 0; kt < Bt; ++kt) {
+                const int it = it0 + kt;
+                for (int kz = 0; kz < Bz; ++kz) {
+                    const int iz = iz0 + kz;
+                    for (int ky = 0; ky < Byv; ++ky) {
+                        const int iy = iy0 + ky;
+                        const size_t sbase = static_cast<size_t>(ix0) +
+                                             static_cast<size_t>(Nxv) *
+                                                 (iy + static_cast<size_t>(Nyv) *
+                                                           (iz + static_cast<size_t>(Nzf) * it));
+                        for (int kx = 0; kx < Bxv; ++kx) {
+                            const float *vs = vp + (sbase + kx) * (24 * VLENS);
+                            for (int ic = 0; ic < 3; ++ic) {
+                                for (int id = 0; id < 2; ++id) {
+                                    const int o0r = (8 * ic + 2 * id) * VLENS;
+                                    const int o0i = o0r + VLENS;
+                                    const int o2r = (8 * ic + 2 * (id + 2)) * VLENS;
+                                    const int o2i = o2r + VLENS;
+                                    for (int k = 0; k < VLENS; ++k, ++p_idx) {
+                                        tmp_sr[p_idx] = vs[o0r + k] + vs[o2r + k];
+                                        tmp_si[p_idx] = vs[o0i + k] + vs[o2i + k];
+                                        tmp_dr[p_idx] = vs[o0r + k] - vs[o2r + k];
+                                        tmp_di[p_idx] = vs[o0i + k] - vs[o2i + k];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            uint16_t *dst = m_tv_fp16 + (static_cast<size_t>(ib) * num_vectors + ivec) * per_vec;
+            uint16_t *d_sr = dst;
+            uint16_t *d_si = dst + nhalf;
+            uint16_t *d_dr = dst + 2 * nhalf;
+            uint16_t *d_di = dst + 3 * nhalf;
+            for (int k = 0; k < nhalf; k += 16) {
+                _mm256_store_si256(reinterpret_cast<__m256i *>(d_sr + k),
+                                   _mm512_cvtps_ph(_mm512_loadu_ps(tmp_sr.data() + k), _MM_FROUND_TO_NEAREST_INT));
+                _mm256_store_si256(reinterpret_cast<__m256i *>(d_si + k),
+                                   _mm512_cvtps_ph(_mm512_loadu_ps(tmp_si.data() + k), _MM_FROUND_TO_NEAREST_INT));
+                _mm256_store_si256(reinterpret_cast<__m256i *>(d_dr + k),
+                                   _mm512_cvtps_ph(_mm512_loadu_ps(tmp_dr.data() + k), _MM_FROUND_TO_NEAREST_INT));
+                _mm256_store_si256(reinterpret_cast<__m256i *>(d_di + k),
+                                   _mm512_cvtps_ph(_mm512_loadu_ps(tmp_di.data() + k), _MM_FROUND_TO_NEAREST_INT));
+            }
+        }
+    }
+#pragma omp barrier
+#pragma omp master
+    { m_tv_fp16_valid = true; }
+#pragma omp barrier
+#endif
 }
 
 template <class AFIELD1, class AFIELD2>

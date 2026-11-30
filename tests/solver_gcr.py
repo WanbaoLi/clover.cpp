@@ -24,6 +24,7 @@ with tempfile.TemporaryDirectory(prefix="clover-gcr-") as workspace:
         assert [int(row["rhs"]) for row in rows] == [0, 1]
         for row in rows:
             iterations = int(row["outer_loops"])
-            # Restarting each step refreshes the residual after each operator image.
-            assert iterations > 0 and int(row["nconv"]) == 1 + 2*iterations
+            # The zero initial guess gives r=b without applying the operator.
+            # Each step then applies D once for the image and once for the refresh.
+            assert iterations > 0 and int(row["nconv"]) == 2 * iterations
             assert row["accepted"] == "1" and float(row["independent_relative"]) < float(tolerance)

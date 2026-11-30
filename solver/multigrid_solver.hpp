@@ -22,6 +22,8 @@ public:
     virtual ~MultigridSolver() = default;
     virtual MultigridResult solve(Field_F &solution, const Field_F &source, bool profile,
                                   int rhs) = 0;
+    virtual std::vector<MultigridResult> solve_batch(std::vector<Field_F *> &solutions,
+                                                     const std::vector<const Field_F *> &sources) = 0;
     std::vector<int> block;
     double operator_error = 0;
     double setup_seconds = 0;

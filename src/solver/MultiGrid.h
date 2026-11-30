@@ -55,4 +55,14 @@ public:
 
     virtual void make_fine_vector(AFIELD2 &, const AFIELD1 &) const = 0;
     virtual void make_coarse_vector(AFIELD1 &, const AFIELD2 &) const = 0;
+    virtual void make_fine_vector_batch(AFIELD2 *const *fine_vectors,
+                                        const AFIELD1 *const *coarse_vectors, int nrhs) const {
+        for (int r = 0; r < nrhs; ++r)
+            make_fine_vector(*fine_vectors[r], *coarse_vectors[r]);
+    }
+    virtual void make_coarse_vector_batch(AFIELD1 *const *coarse_vectors,
+                                          const AFIELD2 *const *fine_vectors, int nrhs) const {
+        for (int r = 0; r < nrhs; ++r)
+            make_coarse_vector(*coarse_vectors[r], *fine_vectors[r]);
+    }
 };

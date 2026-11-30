@@ -28,16 +28,22 @@ done
 
 shape=${given[--lattice]:-}
 method=${given[--method]:-auto}
-threads=32
-if [[ ${given[--threads]:-$threads} != "$threads" ]]; then
-  echo "One MPI rank per NUMA domain requires --threads $threads." >&2
+threads=${given[--threads]:-16}
+if [[ $threads != 16 && $threads != 32 ]]; then
+  echo "The 9755 launcher supports --threads 16 (16 MPI, 2/NUMA) or --threads 32 (8 MPI, 1/NUMA)." >&2
   exit 2
 fi
+ranks=$((256 / threads))
+ppr=$((ranks / 8))
 defaults=()
 if [[ ! ${given[--threads]+set} ]]; then defaults+=(--threads "$threads"); fi
 if [[ $shape == 24,24,24,64 && ( $method == mg || $method == auto ) ]]; then
   if [[ ! ${given[--grid]+set} && ! ${given[--sap-block]+set} ]]; then
-    defaults+=(--grid 1,1,2,4 --sap-block 4,4,4,4)
+    if [[ $ranks == 16 ]]; then
+      defaults+=(--grid 1,1,2,8 --sap-block 4,4,4,4)
+    else
+      defaults+=(--grid 1,1,2,4 --sap-block 4,4,4,4)
+    fi
   fi
   if [[ ! ${given[--nvec]+set} ]]; then defaults+=(--nvec 24); fi
   if [[ ! ${given[--setup-steps]+set} ]]; then defaults+=(--setup-steps 2); fi
@@ -51,5 +57,5 @@ fi
 
 export OMP_WAIT_POLICY=${OMP_WAIT_POLICY:-ACTIVE}
 export OMP_NUM_THREADS="$threads" OMP_PLACES=cores OMP_PROC_BIND=close OMP_DYNAMIC=false
-exec mpirun -np 8 --map-by "ppr:1:numa:PE=$threads" --bind-to core \
+exec mpirun -np "$ranks" --map-by "ppr:${ppr}:numa:PE=$threads" --bind-to core \
   --mca pml ob1 --mca btl self,vader "$solver" "${defaults[@]}" "$@"

@@ -929,6 +929,656 @@ inline void solve_eo_blocks(float *__restrict__ x_qxs, const float *__restrict__
 #pragma omp barrier
 }
 
+
+// 红黑 SAP 融合块求解：
+//   1. 在活跃块 (color == eo) 上用 4 步 EO-Schur MINRES 求解 D_BB dx_B ≈ r_B；
+//   2. 直接原地更新 x_B -= dx_B；
+//   3. 直接写回块内残差 r_B_new = r_B - D_BB dx_B（偶格点为 MINRES 终态残差 re，奇格点恒为 0！）；
+//   4. 将 dx_B 写入 dx_qxs（非活跃块清零，供跨块/跨进程边界跳跃更新 r_other += kappa * H dx 使用）。
+inline void solve_eo_blocks_rb_batch(float *const *xs_qxs, float *const *rs_qxs,
+                                     float *const *dxs_qxs, int nrhs, const BlockPack &pack,
+                                     float kappa, int niter, int eo, bool need_dx) {
+    const int ith = ThreadManager::get_thread_id();
+    const int nth = ThreadManager::get_num_threads();
+
+    const int Nxv = pack.Nxv, Nyv = pack.Nyv, Nz = pack.Nz;
+    const int Nbx = pack.Nbx, Nby = pack.Nby, Nbz = pack.Nbz;
+    const int Vlenx = pack.Vlenx, Vleny = pack.Vleny, Vlen = pack.Vlen;
+    const int Nblock = pack.Nblock;
+
+    alignas(64) float xe[SAP_NVCD * VEC_STRIDE];
+    alignas(64) float re[SAP_NVCD * VEC_STRIDE];
+    alignas(64) float pe[SAP_NVCD * VEC_STRIDE];
+    alignas(64) float bo[SAP_NVCD * VEC_STRIDE];
+    alignas(64) float to[SAP_NVCD * VEC_STRIDE];
+
+    for (int in = 0; in < SAP_NVCD; ++in) {
+        std::memset(xe + in * VEC_STRIDE, 0, VEC_OFFSET * sizeof(float));
+        std::memset(xe + in * VEC_STRIDE + VEC_OFFSET + HALF_SITES, 0, 16 * sizeof(float));
+        std::memset(re + in * VEC_STRIDE, 0, VEC_OFFSET * sizeof(float));
+        std::memset(re + in * VEC_STRIDE + VEC_OFFSET + HALF_SITES, 0, 16 * sizeof(float));
+        std::memset(pe + in * VEC_STRIDE, 0, VEC_OFFSET * sizeof(float));
+        std::memset(pe + in * VEC_STRIDE + VEC_OFFSET + HALF_SITES, 0, 16 * sizeof(float));
+        std::memset(bo + in * VEC_STRIDE, 0, VEC_OFFSET * sizeof(float));
+        std::memset(bo + in * VEC_STRIDE + VEC_OFFSET + HALF_SITES, 0, 16 * sizeof(float));
+        std::memset(to + in * VEC_STRIDE, 0, VEC_OFFSET * sizeof(float));
+        std::memset(to + in * VEC_STRIDE + VEC_OFFSET + HALF_SITES, 0, 16 * sizeof(float));
+    }
+
+    const int b_per_th = (Nblock + nth - 1) / nth;
+    const int ib_s = ith * b_per_th;
+    const int ib_e = (ib_s + b_per_th < Nblock) ? (ib_s + b_per_th) : Nblock;
+    const __m512 vkappa = _mm512_set1_ps(kappa);
+
+    for (int ib = ib_s; ib < ib_e; ++ib) {
+        const int bx = ib % Nbx;
+        const int byzt = ib / Nbx;
+        const int by = byzt % Nby;
+        const int bzt = byzt / Nby;
+        const int bz = bzt % Nbz;
+        const int bt = bzt / Nbz;
+
+        const int x0 = bx * 4, y0 = by * 4, z0 = bz * 4, t0 = bt * 4;
+        const int block_color = (bx + by + bz + bt) & 1;
+
+        if (block_color != eo) {
+            if (need_dx) {
+                // 仅清零可能被 MPI halo 打包读取的块外表面（内部跳迁只读活跃色块）
+                const int Nbt = pack.Nt / 4;
+                const bool b_z0 = (bz == 0), b_z1 = (bz == Nbz - 1);
+                const bool b_t0 = (bt == 0), b_t1 = (bt == Nbt - 1);
+                const bool b_x0 = (bx == 0), b_x1 = (bx == Nbx - 1);
+                const bool b_y0 = (by == 0), b_y1 = (by == Nby - 1);
+                if (b_z0 || b_z1 || b_t0 || b_t1 || b_x0 || b_x1 || b_y0 || b_y1) {
+                    const int ix0 = x0 / Vlenx, iy0 = y0 / Vleny;
+                    const int Bxv = 4 / Vlenx, Byv = 4 / Vleny;
+                    for (int lt = 0; lt < 4; ++lt) {
+                        const bool t_face = (b_t0 && lt == 0) || (b_t1 && lt == 3);
+                        for (int lz = 0; lz < 4; ++lz) {
+                            const bool z_face = (b_z0 && lz == 0) || (b_z1 && lz == 3);
+                            if (!t_face && !z_face && !b_x0 && !b_x1 && !b_y0 && !b_y1)
+                                continue;
+                            for (int ky = 0; ky < Byv; ++ky) {
+                                const size_t sb =
+                                    static_cast<size_t>(ix0) +
+                                    static_cast<size_t>(Nxv) *
+                                        ((iy0 + ky) + static_cast<size_t>(Nyv) *
+                                                          ((z0 + lz) + static_cast<size_t>(Nz) * (t0 + lt)));
+                                for (int ir = 0; ir < nrhs; ++ir) {
+                                    std::memset(dxs_qxs[ir] + sb * (Vlen * SAP_NVCD), 0,
+                                                static_cast<size_t>(Bxv) * Vlen * SAP_NVCD * sizeof(float));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            continue;
+        }
+
+        const float *ub_e = pack.u_blk.ptr + static_cast<size_t>(ib) * BlockPack::U_BLK_STRIDE;
+        const float *ub_o = ub_e + 8 * NCHUNK * SAP_NDF * 16;
+        const float *te_base = pack.te_blk.ptr + static_cast<size_t>(ib) * BlockPack::C_BLK_STRIDE;
+        const float *ti_base =
+            pack.tinvo_blk.ptr + static_cast<size_t>(ib) * BlockPack::C_BLK_STRIDE;
+
+        for (int ir = 0; ir < nrhs; ++ir) {
+        float *__restrict__ x_qxs = xs_qxs[ir];
+        float *__restrict__ r_qxs = rs_qxs[ir];
+        float *__restrict__ dx_qxs = need_dx ? dxs_qxs[ir] : nullptr;
+
+        // 1. 打包 r_qxs -> (re, bo) 并清零 xe
+        for (int lt = 0; lt < 4; ++lt) {
+            for (int lz = 0; lz < 4; ++lz) {
+                for (int ly = 0; ly < 4; ++ly) {
+                    const int iyv = (y0 + ly) / Vleny;
+                    const int ky = (y0 + ly) % Vleny;
+                    const size_t row_base =
+                        static_cast<size_t>(x0 / Vlenx) +
+                        static_cast<size_t>(Nxv) *
+                            (iyv + static_cast<size_t>(Nyv) *
+                                       ((z0 + lz) + static_cast<size_t>(Nz) * (t0 + lt)));
+                    for (int lx = 0; lx < 4; ++lx) {
+                        const size_t qsite = row_base + (lx / Vlenx);
+                        const int qlane = (lx % Vlenx) + Vlenx * ky;
+                        const int p = (lx + ly + lz + lt) & 1;
+                        const int k = VEC_OFFSET + (lx >> 1) + 2 * ly + 8 * lz + 32 * lt;
+                        const float *src = r_qxs + qsite * (Vlen * SAP_NVCD) + qlane;
+                        float *dst = (p == 0) ? re : bo;
+                        for (int in = 0; in < SAP_NVCD; ++in) {
+                            dst[in * VEC_STRIDE + k] = src[in * Vlen];
+                        }
+                    }
+                }
+            }
+        }
+        for (int in = 0; in < SAP_NVCD; ++in) {
+            std::memset(xe + in * VEC_STRIDE + VEC_OFFSET, 0, HALF_SITES * sizeof(float));
+        }
+
+        // 2. Schur 右端项
+        for (int v = 0; v < NCHUNK; ++v) {
+            apply_clover_chrot_16(to, 1.0f, nullptr, ti_base + v * (NCLV * 16), bo,
+                                  VEC_OFFSET + v * 16, false);
+        }
+        for (int v = 0; v < NCHUNK; ++v) {
+            __m512 h[SAP_NVCD];
+            wilson_hop_chunk_16(0, v, to, ub_e, h);
+            const int off = VEC_OFFSET + v * 16;
+            for (int in = 0; in < SAP_NVCD; ++in) {
+                float *rp = re + in * VEC_STRIDE + off;
+                _mm512_store_ps(rp, _mm512_fmadd_ps(vkappa, h[in], _mm512_load_ps(rp)));
+            }
+        }
+
+        // 3. 4 步偶格点 MINRES
+        for (int it = 0; it < niter; ++it) {
+            for (int v = 0; v < NCHUNK; ++v) {
+                __m512 h[SAP_NVCD];
+                wilson_hop_chunk_16(1, v, re, ub_o, h);
+                const int off = VEC_OFFSET + v * 16;
+                for (int in = 0; in < SAP_NVCD; ++in) {
+                    _mm512_store_ps(pe + in * VEC_STRIDE + off, h[in]);
+                }
+                apply_clover_chrot_16(to, 1.0f, nullptr, ti_base + v * (NCLV * 16), pe, off, false);
+            }
+
+            __m512 acc_pr = _mm512_setzero_ps();
+            __m512 acc_pi = _mm512_setzero_ps();
+            __m512 acc_pp = _mm512_setzero_ps();
+
+            for (int v = 0; v < NCHUNK; ++v) {
+                __m512 h[SAP_NVCD];
+                wilson_hop_chunk_16(0, v, to, ub_e, h);
+                for (int in = 0; in < SAP_NVCD; ++in)
+                    h[in] = _mm512_mul_ps(vkappa, h[in]);
+                const int off = VEC_OFFSET + v * 16;
+                apply_clover_chrot_16(pe, -kappa, h, te_base + v * (NCLV * 16), re, off, true);
+
+                for (int ic = 0; ic < SAP_NVCD; ic += 2) {
+                    const __m512 pr = _mm512_load_ps(pe + ic * VEC_STRIDE + off);
+                    const __m512 pi = _mm512_load_ps(pe + (ic + 1) * VEC_STRIDE + off);
+                    const __m512 rr = _mm512_load_ps(re + ic * VEC_STRIDE + off);
+                    const __m512 ri = _mm512_load_ps(re + (ic + 1) * VEC_STRIDE + off);
+
+                    acc_pp = _mm512_fmadd_ps(pr, pr, acc_pp);
+                    acc_pp = _mm512_fmadd_ps(pi, pi, acc_pp);
+                    acc_pr = _mm512_fmadd_ps(pr, rr, acc_pr);
+                    acc_pr = _mm512_fmadd_ps(pi, ri, acc_pr);
+                    acc_pi = _mm512_fmadd_ps(pr, ri, acc_pi);
+                    acc_pi = _mm512_fnmadd_ps(pi, rr, acc_pi);
+                }
+            }
+
+            const float pp = _mm512_reduce_add_ps(acc_pp);
+            if (pp <= 1e-30f)
+                break;
+            const float alpha_r = _mm512_reduce_add_ps(acc_pr) / pp;
+            const float alpha_i = _mm512_reduce_add_ps(acc_pi) / pp;
+            const __m512 var = _mm512_set1_ps(alpha_r);
+            const __m512 vai = _mm512_set1_ps(alpha_i);
+
+            for (int v = 0; v < NCHUNK; ++v) {
+                const int off = VEC_OFFSET + v * 16;
+                for (int ic = 0; ic < SAP_NVCD; ic += 2) {
+                    float *xrp = xe + ic * VEC_STRIDE + off;
+                    float *xip = xe + (ic + 1) * VEC_STRIDE + off;
+                    float *rrp = re + ic * VEC_STRIDE + off;
+                    float *rip = re + (ic + 1) * VEC_STRIDE + off;
+                    const __m512 rr = _mm512_load_ps(rrp);
+                    const __m512 ri = _mm512_load_ps(rip);
+                    const __m512 pr = _mm512_load_ps(pe + ic * VEC_STRIDE + off);
+                    const __m512 pi = _mm512_load_ps(pe + (ic + 1) * VEC_STRIDE + off);
+
+                    __m512 xr = _mm512_load_ps(xrp);
+                    __m512 xi = _mm512_load_ps(xip);
+                    xr = _mm512_fmadd_ps(var, rr, xr);
+                    xr = _mm512_fnmadd_ps(vai, ri, xr);
+                    xi = _mm512_fmadd_ps(var, ri, xi);
+                    xi = _mm512_fmadd_ps(vai, rr, xi);
+                    _mm512_store_ps(xrp, xr);
+                    _mm512_store_ps(xip, xi);
+
+                    __m512 nr = _mm512_fnmadd_ps(var, pr, rr);
+                    nr = _mm512_fmadd_ps(vai, pi, nr);
+                    __m512 ni = _mm512_fnmadd_ps(var, pi, ri);
+                    ni = _mm512_fnmadd_ps(vai, pr, ni);
+                    _mm512_store_ps(rrp, nr);
+                    _mm512_store_ps(rip, ni);
+                }
+            }
+        }
+
+        // 4. 回代奇格点 dx_o = T_o^{-1} (b_o + kappa * H_oe * dx_e)
+        for (int v = 0; v < NCHUNK; ++v) {
+            __m512 h[SAP_NVCD];
+            wilson_hop_chunk_16(1, v, xe, ub_o, h);
+            const int off = VEC_OFFSET + v * 16;
+            for (int in = 0; in < SAP_NVCD; ++in) {
+                __m512 rhs_o = _mm512_fmadd_ps(vkappa, h[in],
+                                               _mm512_load_ps(bo + in * VEC_STRIDE + off));
+                _mm512_store_ps(pe + in * VEC_STRIDE + off, rhs_o);
+            }
+            apply_clover_chrot_16(to, 1.0f, nullptr, ti_base + v * (NCLV * 16), pe, off, false);
+        }
+
+        // 5. 融合写回：x -= dx，写 r_new (偶: re, 奇: 0)，以及可选 dx_qxs
+        for (int lt = 0; lt < 4; ++lt) {
+            for (int lz = 0; lz < 4; ++lz) {
+                for (int ly = 0; ly < 4; ++ly) {
+                    const int iyv = (y0 + ly) / Vleny;
+                    const int ky = (y0 + ly) % Vleny;
+                    const size_t row_base =
+                        static_cast<size_t>(x0 / Vlenx) +
+                        static_cast<size_t>(Nxv) *
+                            (iyv + static_cast<size_t>(Nyv) *
+                                       ((z0 + lz) + static_cast<size_t>(Nz) * (t0 + lt)));
+                    for (int lx = 0; lx < 4; ++lx) {
+                        const size_t qsite = row_base + (lx / Vlenx);
+                        const int qlane = (lx % Vlenx) + Vlenx * ky;
+                        const int p = (lx + ly + lz + lt) & 1;
+                        const int k = VEC_OFFSET + (lx >> 1) + 2 * ly + 8 * lz + 32 * lt;
+                        float *xdst = x_qxs + qsite * (Vlen * SAP_NVCD) + qlane;
+                        float *rdst = r_qxs + qsite * (Vlen * SAP_NVCD) + qlane;
+                        float *dxdst = need_dx ? (dx_qxs + qsite * (Vlen * SAP_NVCD) + qlane) : nullptr;
+                        const float *dsrc = (p == 0) ? xe : to;
+                        if (need_dx) {
+                            if (p == 0) {
+                                for (int in = 0; in < SAP_NVCD; ++in) {
+                                    const float dv = dsrc[in * VEC_STRIDE + k];
+                                    xdst[in * Vlen] -= dv;
+                                    dxdst[in * Vlen] = dv;
+                                    rdst[in * Vlen] = re[in * VEC_STRIDE + k];
+                                }
+                            } else {
+                                for (int in = 0; in < SAP_NVCD; ++in) {
+                                    const float dv = dsrc[in * VEC_STRIDE + k];
+                                    xdst[in * Vlen] -= dv;
+                                    dxdst[in * Vlen] = dv;
+                                    rdst[in * Vlen] = 0.0f;
+                                }
+                            }
+                        } else {
+                            for (int in = 0; in < SAP_NVCD; ++in) {
+                                xdst[in * Vlen] -= dsrc[in * VEC_STRIDE + k];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        } // for ir
+    }
+#pragma omp barrier
+}
+
+inline void solve_eo_blocks_rb(float *__restrict__ x_qxs, float *__restrict__ r_qxs,
+                               float *__restrict__ dx_qxs, const BlockPack &pack, float kappa,
+                               int niter, int eo, bool need_dx) {
+    float *xs[1] = {x_qxs};
+    float *rs[1] = {r_qxs};
+    float *dxs[1] = {dx_qxs};
+    solve_eo_blocks_rb_batch(xs, rs, dxs, 1, pack, kappa, niter, eo, need_dx);
+}
+
+// 标量单格点 SU(3) 乘 2-spinor 辅助（仅作用于块边界面，64 格点/面）
+inline void su3_uv_scalar(const float *u, int u_lane, int vlen, const float vr[3], const float vi[3],
+                          float yr[3], float yi[3]) {
+    for (int ic = 0; ic < 3; ++ic) {
+        const float u0r = u[(2 * ic + 0) * vlen + u_lane];
+        const float u0i = u[(2 * ic + 1) * vlen + u_lane];
+        const float u1r = u[(2 * ic + 6) * vlen + u_lane];
+        const float u1i = u[(2 * ic + 7) * vlen + u_lane];
+        const float u2r = u[(2 * ic + 12) * vlen + u_lane];
+        const float u2i = u[(2 * ic + 13) * vlen + u_lane];
+        yr[ic] = (u0r * vr[0] - u0i * vi[0]) + (u1r * vr[1] - u1i * vi[1]) + (u2r * vr[2] - u2i * vi[2]);
+        yi[ic] = (u0r * vi[0] + u0i * vr[0]) + (u1r * vi[1] + u1i * vr[1]) + (u2r * vi[2] + u2i * vr[2]);
+    }
+}
+
+inline void su3_udv_scalar(const float *u, int u_lane, int vlen, const float vr[3], const float vi[3],
+                           float yr[3], float yi[3]) {
+    for (int ic = 0; ic < 3; ++ic) {
+        const float u0r = u[(6 * ic + 0) * vlen + u_lane];
+        const float u0i = u[(6 * ic + 1) * vlen + u_lane];
+        const float u1r = u[(6 * ic + 2) * vlen + u_lane];
+        const float u1i = u[(6 * ic + 3) * vlen + u_lane];
+        const float u2r = u[(6 * ic + 4) * vlen + u_lane];
+        const float u2i = u[(6 * ic + 5) * vlen + u_lane];
+        yr[ic] = (u0r * vr[0] + u0i * vi[0]) + (u1r * vr[1] + u1i * vi[1]) + (u2r * vr[2] + u2i * vi[2]);
+        yi[ic] = (u0r * vi[0] - u0i * vr[0]) + (u1r * vi[1] - u1i * vr[1]) + (u2r * vi[2] - u2i * vr[2]);
+    }
+}
+
+// 仅在进程内块边界面上计算 r_target += kappa * H_{target, active} dx_active
+// （跨进程边界面由外层复用 mult_wilson_1_dirac / mult_wilson_2_dirac(-kappa) 处理）
+inline void add_hop_eo_blocks_local(float *__restrict__ r_qxs, const float *__restrict__ u_qxs,
+                                    const float *__restrict__ dx_qxs, const BlockPack &pack,
+                                    float kappa, const int do_comm[4], int target_eo) {
+    const int ith = ThreadManager::get_thread_id();
+    const int nth = ThreadManager::get_num_threads();
+
+    const int Nxv = pack.Nxv, Nyv = pack.Nyv, Nz = pack.Nz, Nt = pack.Nt;
+    const int Nbx = pack.Nbx, Nby = pack.Nby, Nbz = pack.Nbz;
+    const int Vlenx = pack.Vlenx, Vleny = pack.Vleny, Vlen = pack.Vlen;
+    const int Nx = Nxv * Vlenx, Ny = Nyv * Vleny;
+    const int Nblock = pack.Nblock;
+    const size_t Nstv = static_cast<size_t>(Nxv) * Nyv * Nz * Nt;
+    const size_t u_dir_stride = Nstv * Vlen * SAP_NDF;
+
+    auto site_lane = [&](int gx, int gy, int gz, int gt, size_t &s, int &l) {
+        s = static_cast<size_t>(gx / Vlenx) +
+            static_cast<size_t>(Nxv) *
+                ((gy / Vleny) + static_cast<size_t>(Nyv) * (gz + static_cast<size_t>(Nz) * gt));
+        l = (gx % Vlenx) + Vlenx * (gy % Vleny);
+    };
+
+    const int b_per_th = (Nblock + nth - 1) / nth;
+    const int ib_s = ith * b_per_th;
+    const int ib_e = (ib_s + b_per_th < Nblock) ? (ib_s + b_per_th) : Nblock;
+
+    for (int ib = ib_s; ib < ib_e; ++ib) {
+        const int bx = ib % Nbx;
+        const int byzt = ib / Nbx;
+        const int by = byzt % Nby;
+        const int bzt = byzt / Nby;
+        const int bz = bzt % Nbz;
+        const int bt = bzt / Nbz;
+        if (((bx + by + bz + bt) & 1) != target_eo)
+            continue;
+
+        const int x0 = bx * 4, y0 = by * 4, z0 = bz * 4, t0 = bt * 4;
+        float t1r[3], t1i[3], t2r[3], t2i[3], w1r[3], w1i[3], w2r[3], w2i[3];
+
+        // --- +x face (lx = 3 -> gx + 1) ---
+        if (x0 + 4 < Nx || do_comm[0] == 0) {
+            const int gx = x0 + 3, gxn = (gx + 1) % Nx;
+            for (int lt = 0; lt < 4; ++lt)
+            for (int lz = 0; lz < 4; ++lz)
+            for (int ly = 0; ly < 4; ++ly) {
+                size_t s, sn; int l, ln;
+                site_lane(gx, y0 + ly, z0 + lz, t0 + lt, s, l);
+                site_lane(gxn, y0 + ly, z0 + lz, t0 + lt, sn, ln);
+                const float *q = dx_qxs + sn * (Vlen * SAP_NVCD) + ln;
+                for (int ic = 0; ic < 3; ++ic) {
+                    const int b = 8 * ic;
+                    t1r[ic] = q[(b + 0) * Vlen] + q[(b + 7) * Vlen];
+                    t1i[ic] = q[(b + 1) * Vlen] - q[(b + 6) * Vlen];
+                    t2r[ic] = q[(b + 2) * Vlen] + q[(b + 5) * Vlen];
+                    t2i[ic] = q[(b + 3) * Vlen] - q[(b + 4) * Vlen];
+                }
+                const float *u = u_qxs + 0 * u_dir_stride + s * (Vlen * SAP_NDF);
+                su3_uv_scalar(u, l, Vlen, t1r, t1i, w1r, w1i);
+                su3_uv_scalar(u, l, Vlen, t2r, t2i, w2r, w2i);
+                float *r = r_qxs + s * (Vlen * SAP_NVCD) + l;
+                for (int ic = 0; ic < 3; ++ic) {
+                    const int b = 8 * ic;
+                    r[(b + 0) * Vlen] += kappa * w1r[ic];
+                    r[(b + 1) * Vlen] += kappa * w1i[ic];
+                    r[(b + 2) * Vlen] += kappa * w2r[ic];
+                    r[(b + 3) * Vlen] += kappa * w2i[ic];
+                    r[(b + 4) * Vlen] -= kappa * w2i[ic];
+                    r[(b + 5) * Vlen] += kappa * w2r[ic];
+                    r[(b + 6) * Vlen] -= kappa * w1i[ic];
+                    r[(b + 7) * Vlen] += kappa * w1r[ic];
+                }
+            }
+        }
+        // --- -x face (lx = 0 -> gx - 1) ---
+        if (x0 > 0 || do_comm[0] == 0) {
+            const int gx = x0, gxn = (gx - 1 + Nx) % Nx;
+            for (int lt = 0; lt < 4; ++lt)
+            for (int lz = 0; lz < 4; ++lz)
+            for (int ly = 0; ly < 4; ++ly) {
+                size_t s, sn; int l, ln;
+                site_lane(gx, y0 + ly, z0 + lz, t0 + lt, s, l);
+                site_lane(gxn, y0 + ly, z0 + lz, t0 + lt, sn, ln);
+                const float *q = dx_qxs + sn * (Vlen * SAP_NVCD) + ln;
+                for (int ic = 0; ic < 3; ++ic) {
+                    const int b = 8 * ic;
+                    t1r[ic] = q[(b + 0) * Vlen] - q[(b + 7) * Vlen];
+                    t1i[ic] = q[(b + 1) * Vlen] + q[(b + 6) * Vlen];
+                    t2r[ic] = q[(b + 2) * Vlen] - q[(b + 5) * Vlen];
+                    t2i[ic] = q[(b + 3) * Vlen] + q[(b + 4) * Vlen];
+                }
+                const float *u = u_qxs + 0 * u_dir_stride + sn * (Vlen * SAP_NDF);
+                su3_udv_scalar(u, ln, Vlen, t1r, t1i, w1r, w1i);
+                su3_udv_scalar(u, ln, Vlen, t2r, t2i, w2r, w2i);
+                float *r = r_qxs + s * (Vlen * SAP_NVCD) + l;
+                for (int ic = 0; ic < 3; ++ic) {
+                    const int b = 8 * ic;
+                    r[(b + 0) * Vlen] += kappa * w1r[ic];
+                    r[(b + 1) * Vlen] += kappa * w1i[ic];
+                    r[(b + 2) * Vlen] += kappa * w2r[ic];
+                    r[(b + 3) * Vlen] += kappa * w2i[ic];
+                    r[(b + 4) * Vlen] += kappa * w2i[ic];
+                    r[(b + 5) * Vlen] -= kappa * w2r[ic];
+                    r[(b + 6) * Vlen] += kappa * w1i[ic];
+                    r[(b + 7) * Vlen] -= kappa * w1r[ic];
+                }
+            }
+        }
+        // --- +y face ---
+        if (y0 + 4 < Ny || do_comm[1] == 0) {
+            const int gy = y0 + 3, gyn = (gy + 1) % Ny;
+            for (int lt = 0; lt < 4; ++lt)
+            for (int lz = 0; lz < 4; ++lz)
+            for (int lx = 0; lx < 4; ++lx) {
+                size_t s, sn; int l, ln;
+                site_lane(x0 + lx, gy, z0 + lz, t0 + lt, s, l);
+                site_lane(x0 + lx, gyn, z0 + lz, t0 + lt, sn, ln);
+                const float *q = dx_qxs + sn * (Vlen * SAP_NVCD) + ln;
+                for (int ic = 0; ic < 3; ++ic) {
+                    const int b = 8 * ic;
+                    t1r[ic] = q[(b + 0) * Vlen] - q[(b + 6) * Vlen];
+                    t1i[ic] = q[(b + 1) * Vlen] - q[(b + 7) * Vlen];
+                    t2r[ic] = q[(b + 2) * Vlen] + q[(b + 4) * Vlen];
+                    t2i[ic] = q[(b + 3) * Vlen] + q[(b + 5) * Vlen];
+                }
+                const float *u = u_qxs + 1 * u_dir_stride + s * (Vlen * SAP_NDF);
+                su3_uv_scalar(u, l, Vlen, t1r, t1i, w1r, w1i);
+                su3_uv_scalar(u, l, Vlen, t2r, t2i, w2r, w2i);
+                float *r = r_qxs + s * (Vlen * SAP_NVCD) + l;
+                for (int ic = 0; ic < 3; ++ic) {
+                    const int b = 8 * ic;
+                    r[(b + 0) * Vlen] += kappa * w1r[ic];
+                    r[(b + 1) * Vlen] += kappa * w1i[ic];
+                    r[(b + 2) * Vlen] += kappa * w2r[ic];
+                    r[(b + 3) * Vlen] += kappa * w2i[ic];
+                    r[(b + 4) * Vlen] += kappa * w2r[ic];
+                    r[(b + 5) * Vlen] += kappa * w2i[ic];
+                    r[(b + 6) * Vlen] -= kappa * w1r[ic];
+                    r[(b + 7) * Vlen] -= kappa * w1i[ic];
+                }
+            }
+        }
+        // --- -y face ---
+        if (y0 > 0 || do_comm[1] == 0) {
+            const int gy = y0, gyn = (gy - 1 + Ny) % Ny;
+            for (int lt = 0; lt < 4; ++lt)
+            for (int lz = 0; lz < 4; ++lz)
+            for (int lx = 0; lx < 4; ++lx) {
+                size_t s, sn; int l, ln;
+                site_lane(x0 + lx, gy, z0 + lz, t0 + lt, s, l);
+                site_lane(x0 + lx, gyn, z0 + lz, t0 + lt, sn, ln);
+                const float *q = dx_qxs + sn * (Vlen * SAP_NVCD) + ln;
+                for (int ic = 0; ic < 3; ++ic) {
+                    const int b = 8 * ic;
+                    t1r[ic] = q[(b + 0) * Vlen] + q[(b + 6) * Vlen];
+                    t1i[ic] = q[(b + 1) * Vlen] + q[(b + 7) * Vlen];
+                    t2r[ic] = q[(b + 2) * Vlen] - q[(b + 4) * Vlen];
+                    t2i[ic] = q[(b + 3) * Vlen] - q[(b + 5) * Vlen];
+                }
+                const float *u = u_qxs + 1 * u_dir_stride + sn * (Vlen * SAP_NDF);
+                su3_udv_scalar(u, ln, Vlen, t1r, t1i, w1r, w1i);
+                su3_udv_scalar(u, ln, Vlen, t2r, t2i, w2r, w2i);
+                float *r = r_qxs + s * (Vlen * SAP_NVCD) + l;
+                for (int ic = 0; ic < 3; ++ic) {
+                    const int b = 8 * ic;
+                    r[(b + 0) * Vlen] += kappa * w1r[ic];
+                    r[(b + 1) * Vlen] += kappa * w1i[ic];
+                    r[(b + 2) * Vlen] += kappa * w2r[ic];
+                    r[(b + 3) * Vlen] += kappa * w2i[ic];
+                    r[(b + 4) * Vlen] -= kappa * w2r[ic];
+                    r[(b + 5) * Vlen] -= kappa * w2i[ic];
+                    r[(b + 6) * Vlen] += kappa * w1r[ic];
+                    r[(b + 7) * Vlen] += kappa * w1i[ic];
+                }
+            }
+        }
+        // --- +z face (VLEN=4 向量化) ---
+        if (z0 + 4 < Nz || do_comm[2] == 0) {
+            const int gz = z0 + 3, gzn = (gz + 1) % Nz;
+            const int ix0 = x0 / Vlenx, iy0 = y0 / Vleny;
+            const int Bxv = 4 / Vlenx, Byv = 4 / Vleny;
+            for (int lt = 0; lt < 4; ++lt)
+            for (int ky = 0; ky < Byv; ++ky)
+            for (int kx = 0; kx < Bxv; ++kx) {
+                const size_t s = static_cast<size_t>(ix0 + kx) +
+                    static_cast<size_t>(Nxv) * ((iy0 + ky) + static_cast<size_t>(Nyv) * (gz + static_cast<size_t>(Nz) * (t0 + lt)));
+                const size_t sn = static_cast<size_t>(ix0 + kx) +
+                    static_cast<size_t>(Nxv) * ((iy0 + ky) + static_cast<size_t>(Nyv) * (gzn + static_cast<size_t>(Nz) * (t0 + lt)));
+                const float *q = dx_qxs + sn * (Vlen * SAP_NVCD);
+                const float *u = u_qxs + 2 * u_dir_stride + s * (Vlen * SAP_NDF);
+                float *r = r_qxs + s * (Vlen * SAP_NVCD);
+                for (int l = 0; l < 4; ++l) {
+                    for (int ic = 0; ic < 3; ++ic) {
+                        const int b = 8 * ic;
+                        t1r[ic] = q[(b + 0) * 4 + l] + q[(b + 5) * 4 + l];
+                        t1i[ic] = q[(b + 1) * 4 + l] - q[(b + 4) * 4 + l];
+                        t2r[ic] = q[(b + 2) * 4 + l] - q[(b + 7) * 4 + l];
+                        t2i[ic] = q[(b + 3) * 4 + l] + q[(b + 6) * 4 + l];
+                    }
+                    su3_uv_scalar(u, l, 4, t1r, t1i, w1r, w1i);
+                    su3_uv_scalar(u, l, 4, t2r, t2i, w2r, w2i);
+                    for (int ic = 0; ic < 3; ++ic) {
+                        const int b = 8 * ic;
+                        r[(b + 0) * 4 + l] += kappa * w1r[ic];
+                        r[(b + 1) * 4 + l] += kappa * w1i[ic];
+                        r[(b + 2) * 4 + l] += kappa * w2r[ic];
+                        r[(b + 3) * 4 + l] += kappa * w2i[ic];
+                        r[(b + 4) * 4 + l] -= kappa * w1i[ic];
+                        r[(b + 5) * 4 + l] += kappa * w1r[ic];
+                        r[(b + 6) * 4 + l] += kappa * w2i[ic];
+                        r[(b + 7) * 4 + l] -= kappa * w2r[ic];
+                    }
+                }
+            }
+        }
+        // --- -z face (VLEN=4 向量化) ---
+        if (z0 > 0 || do_comm[2] == 0) {
+            const int gz = z0, gzn = (gz - 1 + Nz) % Nz;
+            const int ix0 = x0 / Vlenx, iy0 = y0 / Vleny;
+            const int Bxv = 4 / Vlenx, Byv = 4 / Vleny;
+            for (int lt = 0; lt < 4; ++lt)
+            for (int ky = 0; ky < Byv; ++ky)
+            for (int kx = 0; kx < Bxv; ++kx) {
+                const size_t s = static_cast<size_t>(ix0 + kx) +
+                    static_cast<size_t>(Nxv) * ((iy0 + ky) + static_cast<size_t>(Nyv) * (gz + static_cast<size_t>(Nz) * (t0 + lt)));
+                const size_t sn = static_cast<size_t>(ix0 + kx) +
+                    static_cast<size_t>(Nxv) * ((iy0 + ky) + static_cast<size_t>(Nyv) * (gzn + static_cast<size_t>(Nz) * (t0 + lt)));
+                const float *q = dx_qxs + sn * (Vlen * SAP_NVCD);
+                const float *u = u_qxs + 2 * u_dir_stride + sn * (Vlen * SAP_NDF);
+                float *r = r_qxs + s * (Vlen * SAP_NVCD);
+                for (int l = 0; l < 4; ++l) {
+                    for (int ic = 0; ic < 3; ++ic) {
+                        const int b = 8 * ic;
+                        t1r[ic] = q[(b + 0) * 4 + l] - q[(b + 5) * 4 + l];
+                        t1i[ic] = q[(b + 1) * 4 + l] + q[(b + 4) * 4 + l];
+                        t2r[ic] = q[(b + 2) * 4 + l] + q[(b + 7) * 4 + l];
+                        t2i[ic] = q[(b + 3) * 4 + l] - q[(b + 6) * 4 + l];
+                    }
+                    su3_udv_scalar(u, l, 4, t1r, t1i, w1r, w1i);
+                    su3_udv_scalar(u, l, 4, t2r, t2i, w2r, w2i);
+                    for (int ic = 0; ic < 3; ++ic) {
+                        const int b = 8 * ic;
+                        r[(b + 0) * 4 + l] += kappa * w1r[ic];
+                        r[(b + 1) * 4 + l] += kappa * w1i[ic];
+                        r[(b + 2) * 4 + l] += kappa * w2r[ic];
+                        r[(b + 3) * 4 + l] += kappa * w2i[ic];
+                        r[(b + 4) * 4 + l] += kappa * w1i[ic];
+                        r[(b + 5) * 4 + l] -= kappa * w1r[ic];
+                        r[(b + 6) * 4 + l] -= kappa * w2i[ic];
+                        r[(b + 7) * 4 + l] += kappa * w2r[ic];
+                    }
+                }
+            }
+        }
+        // --- +t face (VLEN=4 向量化) ---
+        if (t0 + 4 < Nt || do_comm[3] == 0) {
+            const int gt = t0 + 3, gtn = (gt + 1) % Nt;
+            const int ix0 = x0 / Vlenx, iy0 = y0 / Vleny;
+            const int Bxv = 4 / Vlenx, Byv = 4 / Vleny;
+            const float k2 = 2.0f * kappa;
+            for (int lz = 0; lz < 4; ++lz)
+            for (int ky = 0; ky < Byv; ++ky)
+            for (int kx = 0; kx < Bxv; ++kx) {
+                const size_t s = static_cast<size_t>(ix0 + kx) +
+                    static_cast<size_t>(Nxv) * ((iy0 + ky) + static_cast<size_t>(Nyv) * ((z0 + lz) + static_cast<size_t>(Nz) * gt));
+                const size_t sn = static_cast<size_t>(ix0 + kx) +
+                    static_cast<size_t>(Nxv) * ((iy0 + ky) + static_cast<size_t>(Nyv) * ((z0 + lz) + static_cast<size_t>(Nz) * gtn));
+                const float *q = dx_qxs + sn * (Vlen * SAP_NVCD);
+                const float *u = u_qxs + 3 * u_dir_stride + s * (Vlen * SAP_NDF);
+                float *r = r_qxs + s * (Vlen * SAP_NVCD);
+                for (int l = 0; l < 4; ++l) {
+                    for (int ic = 0; ic < 3; ++ic) {
+                        const int b = 8 * ic;
+                        t1r[ic] = q[(b + 4) * 4 + l];
+                        t1i[ic] = q[(b + 5) * 4 + l];
+                        t2r[ic] = q[(b + 6) * 4 + l];
+                        t2i[ic] = q[(b + 7) * 4 + l];
+                    }
+                    su3_uv_scalar(u, l, 4, t1r, t1i, w1r, w1i);
+                    su3_uv_scalar(u, l, 4, t2r, t2i, w2r, w2i);
+                    for (int ic = 0; ic < 3; ++ic) {
+                        const int b = 8 * ic;
+                        r[(b + 4) * 4 + l] += k2 * w1r[ic];
+                        r[(b + 5) * 4 + l] += k2 * w1i[ic];
+                        r[(b + 6) * 4 + l] += k2 * w2r[ic];
+                        r[(b + 7) * 4 + l] += k2 * w2i[ic];
+                    }
+                }
+            }
+        }
+        // --- -t face (VLEN=4 向量化) ---
+        if (t0 > 0 || do_comm[3] == 0) {
+            const int gt = t0, gtn = (gt - 1 + Nt) % Nt;
+            const int ix0 = x0 / Vlenx, iy0 = y0 / Vleny;
+            const int Bxv = 4 / Vlenx, Byv = 4 / Vleny;
+            const float k2 = 2.0f * kappa;
+            for (int lz = 0; lz < 4; ++lz)
+            for (int ky = 0; ky < Byv; ++ky)
+            for (int kx = 0; kx < Bxv; ++kx) {
+                const size_t s = static_cast<size_t>(ix0 + kx) +
+                    static_cast<size_t>(Nxv) * ((iy0 + ky) + static_cast<size_t>(Nyv) * ((z0 + lz) + static_cast<size_t>(Nz) * gt));
+                const size_t sn = static_cast<size_t>(ix0 + kx) +
+                    static_cast<size_t>(Nxv) * ((iy0 + ky) + static_cast<size_t>(Nyv) * ((z0 + lz) + static_cast<size_t>(Nz) * gtn));
+                const float *q = dx_qxs + sn * (Vlen * SAP_NVCD);
+                const float *u = u_qxs + 3 * u_dir_stride + sn * (Vlen * SAP_NDF);
+                float *r = r_qxs + s * (Vlen * SAP_NVCD);
+                for (int l = 0; l < 4; ++l) {
+                    for (int ic = 0; ic < 3; ++ic) {
+                        const int b = 8 * ic;
+                        t1r[ic] = q[(b + 0) * 4 + l];
+                        t1i[ic] = q[(b + 1) * 4 + l];
+                        t2r[ic] = q[(b + 2) * 4 + l];
+                        t2i[ic] = q[(b + 3) * 4 + l];
+                    }
+                    su3_udv_scalar(u, l, 4, t1r, t1i, w1r, w1i);
+                    su3_udv_scalar(u, l, 4, t2r, t2i, w2r, w2i);
+                    for (int ic = 0; ic < 3; ++ic) {
+                        const int b = 8 * ic;
+                        r[(b + 0) * 4 + l] += k2 * w1r[ic];
+                        r[(b + 1) * 4 + l] += k2 * w1i[ic];
+                        r[(b + 2) * 4 + l] += k2 * w2r[ic];
+                        r[(b + 3) * 4 + l] += k2 * w2i[ic];
+                    }
+                }
+            }
+        }
+    }
+}
+
 } // namespace SapEOAVX512
 
 #endif // __AVX512F__

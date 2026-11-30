@@ -40,6 +40,11 @@ protected:
     mutable std::vector<typename AFIELD2::complex_t> m_complex_array2;
 
     mutable std::vector<typename AFIELD2::complex_t> m_coarse_array;
+    mutable uint16_t *m_tv_fp16 = nullptr;
+    mutable size_t m_tv_fp16_elems = 0;
+    mutable int m_tv_fp16_nvec = 0;
+    mutable int m_tv_fp16_nhalf = 0; // Bsites_f * 6 (re/im each)
+    mutable bool m_tv_fp16_valid = false;
 
 public:
     MultiGrid_Clover() {}
@@ -70,7 +75,15 @@ public:
 
     void init_resources();
 
-    void tidyup() {}
+    void tidyup() {
+        if (m_tv_fp16) {
+            std::free(m_tv_fp16);
+            m_tv_fp16 = nullptr;
+            m_tv_fp16_elems = 0;
+            m_tv_fp16_valid = false;
+        }
+    }
+    void pack_testvectors_fp16() const;
 
     const Index_t *get_block_index() const { return &m_block_index; }
 
@@ -111,6 +124,10 @@ public:
 
     void make_fine_vector(AFIELD2 &fine_vector, const AFIELD1 &coarse_vector) const;
     void make_coarse_vector(AFIELD1 &coarse_vector, const AFIELD2 &fine_vector) const;
+    void make_fine_vector_batch(AFIELD2 *const *fine_vectors,
+                                const AFIELD1 *const *coarse_vectors, int nrhs) const override;
+    void make_coarse_vector_batch(AFIELD1 *const *coarse_vectors,
+                                  const AFIELD2 *const *fine_vectors, int nrhs) const override;
 };
 
 #endif // MULTIGRID_CLOVER_H_INCLUDED

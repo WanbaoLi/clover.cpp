@@ -28,10 +28,11 @@ solver/run_9755.sh --method mg --lattice 24,24,24,64 --gauge "$cfg" --source poi
   --precision double --tol 1e-9 --accept 1e-9 --fields full --output build/prop-cfg3000
 ```
 
-The 9755 launcher uses one MPI rank per NUMA domain and 32 OpenMP threads
-per rank, with one thread pinned to each core and active OpenMP waiting.
-For MG on 24³×64, the default grid is 1×1×2×4 with 4×4×4×4 SAP blocks,
-16 setup vectors and four setup refinement steps for any column count.
+The 9755 launcher defaults to 16 MPI ranks and 16 OpenMP threads per rank,
+with two ranks per NUMA domain. For MG on 24³×64 it uses grid 1×1×2×8,
+4×4×4×4 SAP blocks, 24 setup vectors, two setup refinement steps, and a
+GCR restart length of 32. Pass `--threads 32` to the launcher for one
+MPI rank per NUMA domain (8 ranks total, grid 1×1×2×4).
 
 Use `--rhs all` to compute all 12 columns. Check `columns.tsv` for
 `independent_relative` and `accepted`. A successful output includes
@@ -49,7 +50,7 @@ from the Kunshan ensemble. SHA-256 is
 The light-quark run follows the C24P34 entry in the supplied PyQUDA input:
 24³×64, mass -0.277, Clover coefficient 1/0.951479³, one stout step at
 rho 0.125, antiperiodic time, t=0 wall source, at most 1000 outer iterations. The script uses SAP blocks 4×4×4×4,
-16 Bridge++ setup vectors, four refinement steps and four smoothing sweeps. The default outer solver is GCR. All twelve columns share one MG
+24 Bridge++ setup vectors, two refinement steps and four smoothing sweeps. The default outer solver is GCR. All twelve columns share one MG
 hierarchy. Results are under `build/mg-c24p34-gcr.*/`.
 
 The benchmark reports MG setup, solve, and end-to-end wall time for one and
@@ -95,7 +96,7 @@ corresponding value above. ISA flags apply only to sources in `src/kernels/`.
 
 ## Solver choices
 
-The MG outer solver is restarted flexible GCR, with restart length 16.
+The MG outer solver is restarted flexible GCR. The 9755 launcher uses restart length 32 for 24³×64.
 The independent full-field residual is the acceptance criterion.
 Auto layout uses scalar BiCGStab when the MPI grid cannot pack the MG levels.
 Scalar and even-odd BiCGStab also support checkpoint and resume.
