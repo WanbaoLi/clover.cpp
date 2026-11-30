@@ -112,6 +112,8 @@ public:
 
     //! setup
     void run_setup();
+    // Rebuild the coarse operator after updating the fine gauge, using the current basis.
+    void refresh_coarse_operator();
     void run_setup(std::vector<SetupField> &testvec_work);
     void run_setup_initial(std::vector<SetupField> &testvec_work);
     void run_setup_iterative(int niter, std::vector<SetupField> &testvec_work);

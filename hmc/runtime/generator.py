@@ -136,7 +136,7 @@ def commit(folder, u, state):
 
 def validate_light_solver(solver, dims):
     grid = worker_grid(dims)
-    if solver == "mg":
+    if solver in ("mg", "mg-reuse"):
         dims = [n // p for n, p in zip(dims, grid)]
         result = subprocess.run(
             [str(HERE / "clover-hmc-light"), "--check-mg", *map(str, dims)],
@@ -367,7 +367,7 @@ def main():
     start.add_argument("--tau", type=float, default=default["tau"])
     start.add_argument(
         "--light-solver",
-        choices=("cg", "mg"),
+        choices=("cg", "mg", "mg-reuse"),
         default="cg",
         help="light symmetric-Schur normal-equation solver",
     )

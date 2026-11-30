@@ -169,7 +169,7 @@ class Dynamics:
         light_cg_max_iterations=None,
     ):
         require(0 <= chrono_depth <= 7, "chrono depth must be 0..7")
-        require(light_solver in ("cg", "mg"), "unsupported light solver")
+        require(light_solver in ("cg", "mg", "mg-reuse"), "unsupported light solver")
         require(strange_solver in ("shared", "independent"), "unsupported strange solver")
         validate_cg_budget(light_solver, light_cg_max_iterations)
         self.light_cg_max_iterations = light_cg_max_iterations

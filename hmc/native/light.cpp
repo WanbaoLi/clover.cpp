@@ -1,6 +1,5 @@
 #include "schur.hpp"
 #include "spinor.hpp"
-#include "schur.hpp"
 #include <deque>
 #include <map>
 #include <utility>
@@ -52,9 +51,9 @@ inline int chronological_guess(OddSchur &M, const SolutionHistory &stored, const
     return static_cast<int>(images.size());
 }
 
-#include "schur.hpp"
 #include "../../solver/clover_sap_geometry.hpp"
 #include <cstdlib>
+#include <cstring>
 #if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
 #include "field/afield.h"
 #include "field/afield-inc.h"
@@ -65,10 +64,16 @@ inline int chronological_guess(OddSchur &M, const SolutionHistory &stored, const
 #endif
 
 namespace hmc_light {
-inline bool use_multigrid() {
+struct Timings {
+    double read = 0., prepare = 0., setup = 0., update = 0., mg = 0., cg = 0., force = 0.;
+    const char *hierarchy = "none";
+};
+
+inline std::string solver_mode() {
     const char *value = std::getenv("CLOVER_HMC_LIGHT_SOLVER");
-    return value && std::string(value) == "mg";
+    return value ? value : "cg";
 }
+
 inline std::vector<int> sap_blocks(const std::vector<int> &dims) {
 #if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
     return clover_qxs::sap_blocks(dims, VLENXS, VLENYS);
@@ -77,50 +82,113 @@ inline std::vector<int> sap_blocks(const std::vector<int> &dims) {
 #endif
 }
 
+#if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
+using DoubleField = AField<double, QXS>;
+using FloatField = AField<float, QXS>;
+
+class LightHierarchy {
+    const double mass, tolerance;
+    Field_G gauge;
+
+public:
+    LightHierarchy(Field &fat, double mass, double tolerance)
+        : mass(mass), tolerance(tolerance), gauge(fat) {
+        const auto block = sap_blocks(dimensions);
+        Parameters fermion, level, settings;
+        fermion.set_string("fermion_type", "Clover");
+        fermion.set_string("gamma_matrix_type", "Dirac");
+        fermion.set_double("hopping_parameter", .5 / (4. + mass));
+        fermion.set_double("clover_coefficient", coeff);
+        fermion.set_int_vector("boundary_condition", {1, 1, 1, -1});
+        fermion.set_string("verbose_level", "Crucial");
+        fermion.set_int_vector("sap_block", block);
+        fermion.set_int_vector("block_size", block);
+        level.set_int_vector("sap_block", block);
+        level.set_int("setup_number_of_vectors", 24);
+        level.set_int("setup_number_of_step", 1);
+        level.set_int("maximum_number_of_iteration", 200);
+        level.set_int("maximum_number_of_restart", 1);
+        level.set_double("convergence_criterion_squared", 2e-2);
+        level.set_int("smoother_number_of_iteration", 4);
+        level.set_double("smoother_convergence_criterion_squared", 1e-3);
+        level.set_string("verbose_level", "Crucial");
+        settings.set_Parameters("MultiGrid_Level1", level);
+        settings.set_int("maximum_number_of_iteration", 500);
+        settings.set_int("maximum_number_of_restart", 10);
+        settings.set_double("convergence_criterion_squared", .01 * tolerance * tolerance);
+        settings.set_string("verbose_level", "Crucial");
+
+        dirac.reset(new AFopr_Clover<DoubleField>(fermion));
+        packed.reset(new AFopr_Clover_dd<FloatField>(fermion));
+        dirac->set_config(&gauge);
+        dirac->set_mode("D");
+        packed->set_config(&gauge);
+        solver.set_parameters(settings);
+        solver.set_foprD(dirac.get());
+        solver.set_foprF(packed.get());
+        solver.init_solver();
+        solver.run_setup();
+    }
+
+    bool matches(double requested_mass, double requested_tolerance) const {
+        return mass == requested_mass && tolerance == requested_tolerance;
+    }
+
+    bool update(Field &fat) {
+        const auto bytes = static_cast<size_t>(fat.ntot()) * sizeof(double);
+        int changed = std::memcmp(gauge.ptr(0), fat.ptr(0), bytes) != 0;
+        int changed_any = 0;
+        Communicator::reduce_max(1, &changed_any, &changed, 0);
+        if (!changed_any)
+            return false;
+        copy(gauge, fat);
+        dirac->set_config(&gauge);
+        packed->set_config(&gauge);
+        solver.refresh_coarse_operator();
+        return true;
+    }
+
+    std::unique_ptr<AFopr_Clover<DoubleField>> dirac;
+    std::unique_ptr<AFopr_Clover_dd<FloatField>> packed;
+    ASolver_MG<DoubleField> solver;
+};
+#endif
+
+struct Multigrid {
+    const std::string mode = solver_mode();
+#if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
+    std::unique_ptr<LightHierarchy> cached;
+#endif
+
+    bool enabled() const { return mode == "mg" || mode == "mg-reuse"; }
+
+    void reset() {
+#if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
+        cached.reset();
+#endif
+    }
+};
+
 // M=A_o^{-1} S，其中 S 为奇子空间的 Schur 补。完整 D 之逆的
 // 奇块即 S^{-1}。在 fat 链接上 D^dag=gamma5 D gamma5。
 inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Field &fat,
-                          double mass, double tolerance) {
+                          double mass, double tolerance, Multigrid &mg, Timings &timing) {
 #if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
-    const auto block = sap_blocks(dimensions);
-    using DoubleField = AField<double, QXS>;
-    using FloatField = AField<float, QXS>;
-    Parameters fermion, level, settings;
-    fermion.set_string("fermion_type", "Clover");
-    fermion.set_string("gamma_matrix_type", "Dirac");
-    fermion.set_double("hopping_parameter", .5 / (4. + mass));
-    fermion.set_double("clover_coefficient", coeff);
-    fermion.set_int_vector("boundary_condition", {1, 1, 1, -1});
-    fermion.set_string("verbose_level", "Crucial");
-    fermion.set_int_vector("sap_block", block);
-    fermion.set_int_vector("block_size", block);
-    level.set_int_vector("sap_block", block);
-    level.set_int("setup_number_of_vectors", 24);
-    level.set_int("setup_number_of_step", 1);
-    level.set_int("maximum_number_of_iteration", 200);
-    level.set_int("maximum_number_of_restart", 1);
-    level.set_double("convergence_criterion_squared", 2e-2);
-    level.set_int("smoother_number_of_iteration", 4);
-    level.set_double("smoother_convergence_criterion_squared", 1e-3);
-    level.set_string("verbose_level", "Crucial");
-    settings.set_Parameters("MultiGrid_Level1", level);
-    settings.set_int("maximum_number_of_iteration", 500);
-    settings.set_int("maximum_number_of_restart", 10);
-    settings.set_double("convergence_criterion_squared", .01 * tolerance * tolerance);
-    settings.set_string("verbose_level", "Crucial");
-
-    AFopr_Clover<DoubleField> dirac(fermion);
-    AFopr_Clover_dd<FloatField> packed(fermion);
-    ASolver_MG<DoubleField> solver;
-    dirac.set_config(&fat);
-    dirac.set_mode("D");
-    packed.set_config(&fat);
-    solver.set_parameters(settings);
-    solver.set_foprD(&dirac);
-    solver.set_foprF(&packed);
-    solver.init_solver();
-    solver.run_setup();
-
+    const double start = MPI_Wtime();
+    std::unique_ptr<LightHierarchy> temporary;
+    auto &hierarchy = mg.mode == "mg-reuse" ? mg.cached : temporary;
+    if (hierarchy && hierarchy->matches(mass, tolerance)) {
+        timing.hierarchy = hierarchy->update(fat) ? "update" : "reuse";
+        timing.update += MPI_Wtime() - start;
+    } else {
+        hierarchy.reset();
+        hierarchy.reset(new LightHierarchy(fat, mass, tolerance));
+        timing.hierarchy = "build";
+        timing.setup += MPI_Wtime() - start;
+    }
+    const double solve_start = MPI_Wtime();
+    auto &dirac = *hierarchy->dirac;
+    auto &solver = hierarchy->solver;
     Field_F source(volume, 1), full(volume, 1), odd(half_volume, 1), weighted(half_volume, 1);
     DoubleField b(source.nin(), volume, 1), solution(source.nin(), volume, 1);
     int calls = 0;
@@ -149,6 +217,7 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
     invert(source, full);
     op.idx.convertField(odd, full, 1);
     axpy(x, 1.0, odd);
+    timing.mg += MPI_Wtime() - solve_start;
     return calls;
 #else
     throw std::runtime_error("light MG requires a Bridge++ QXS build");
@@ -157,7 +226,9 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
 } // 命名空间 hmc_light
 
 static int refresh_mode = 0;
-void evaluate(double h, double num, double den, bool ratio) {
+void evaluate(double h, double num, double den, bool ratio, hmc_light::Multigrid &mg,
+              hmc_light::Timings &timing) {
+    const double prepare_start = MPI_Wtime();
     Parameters sp;
     sp.set_double("rho_uniform", rho);
     Projection_Stout_SU3 proj;
@@ -186,6 +257,7 @@ void evaluate(double h, double num, double den, bool ratio) {
             M.apply(rhs, phi, true);
         }
         if (!ratio) {
+            timing.prepare = MPI_Wtime() - prepare_start;
             write_spinor("refreshed.bin", rhs);
             hmc_mpi::report("REFRESH 0 0\n");
             return;
@@ -202,15 +274,17 @@ void evaluate(double h, double num, double den, bool ratio) {
             copy(r, rhs);
             z.set(0.);
             const double initial = r.norm2();
-            if (hmc_light::use_multigrid() && initial > 0.) {
+            timing.prepare = MPI_Wtime() - prepare_start;
+            if (mg.enabled() && initial > 0.) {
                 const int calls =
-                    hmc_light::correct_normal(z, r, denominator, *dr.get_config(), den, target);
+                    hmc_light::correct_normal(z, r, denominator, *dr.get_config(), den, target, mg, timing);
                 denominator.apply_normal(q, y, z);
                 copy(r, rhs);
                 axpy(r, -1., q);
                 hmc_mpi::report("MG_NORMAL refresh %d %.17g\n", calls,
                                 r.norm() / std::sqrt(initial));
             }
+            const double cg_start = MPI_Wtime();
             copy(p, r);
             double rr = r.norm2();
             while (rr > initial * target * target && iterations < max_iterations) {
@@ -226,6 +300,7 @@ void evaluate(double h, double num, double den, bool ratio) {
             denominator.apply_normal(q, out, z);
             axpy(q, -1., rhs);
             residual = q.norm() / std::sqrt(initial);
+            timing.cg = MPI_Wtime() - cg_start;
         }
         write_spinor("refreshed.bin", out);
         hmc_mpi::report("REFRESH %.17g %d\n", residual, iterations);
@@ -255,9 +330,10 @@ void evaluate(double h, double num, double den, bool ratio) {
     }
     double rr = r.norm2();
     const double starting_residual = std::sqrt(rr / initial);
+    timing.prepare = MPI_Wtime() - prepare_start;
     int it = 0;
-    if (hmc_light::use_multigrid() && rr > initial * target * target) {
-        const int calls = hmc_light::correct_normal(x, r, M, *dr.get_config(), num, target);
+    if (mg.enabled() && rr > initial * target * target) {
+        const int calls = hmc_light::correct_normal(x, r, M, *dr.get_config(), num, target, mg, timing);
         M.apply_normal(q, y, x);
         copy(r, rhs);
         axpy(r, -1., q);
@@ -265,6 +341,7 @@ void evaluate(double h, double num, double den, bool ratio) {
         copy(p, r);
         hmc_mpi::report("MG_NORMAL action %d %.17g\n", calls, std::sqrt(rr / initial));
     }
+    const double cg_start = MPI_Wtime();
     while (rr > initial * target * target && it < max_iterations) {
         M.apply_normal(q, y, p);
         const double alpha = rr / y.norm2();
@@ -278,7 +355,8 @@ void evaluate(double h, double num, double den, bool ratio) {
     M.apply_normal(q, y, x);
     axpy(q, -1., rhs);
     const double residual = q.norm() / rhs.norm();
-    if (residual > 1.5 * target) {
+    timing.cg = MPI_Wtime() - cg_start;
+    if (!std::isfinite(residual) || residual > 1.5 * target) {
         std::fprintf(stderr, "Schur true residual %.17g after %d iterations, target %.17g\n",
                      residual, it, target);
         throw std::runtime_error("Schur true residual");
@@ -301,12 +379,14 @@ void evaluate(double h, double num, double den, bool ratio) {
     hmc_mpi::report("RATIO %.17g %.17g %.17g %.17g %d\n", h, dot(rhs, x), dot(phi, px), residual,
                     it);
     if (h == 0.) {
+        const double force_start = MPI_Wtime();
         Field_G f(volume, 4);
         f.set(0.);
         if (ratio)
             P->derivative(f, phi, x, 1.);
         M.derivative(f, y, x, -1.);
         hmc_mpi::report("DERIV %.17g\n", f.cmp_r(3, 0, 0) - f.cmp_r(1, 0, 0));
+        timing.force = MPI_Wtime() - force_start;
         save_force(f, "force.bin");
     }
 }
@@ -324,13 +404,29 @@ int main(int argc, char **argv) {
         }
     }
     initialize(argc, argv, "CLOVER_HMC_FERMION_THREADS");
-    int mode;
-    double num, den;
-    while (hmc_mpi::request(mode, num, den, target, max_iterations)) {
-        read_binary_field(gauge_store, "u.bin");
-        refresh_mode = mode;
-        evaluate(0., num, den, den != 9.);
-        done();
+    {
+        hmc_light::Multigrid mg;
+        const bool profile = std::getenv("CLOVER_HMC_LIGHT_TIMING") != nullptr;
+        int mode;
+        double num, den;
+        while (hmc_mpi::request(mode, num, den, target, max_iterations)) {
+            hmc_light::Timings timing;
+            const double start = MPI_Wtime();
+            read_binary_field(gauge_store, "u.bin");
+            timing.read = MPI_Wtime() - start;
+            refresh_mode = mode;
+            // Restart from fresh hierarchy state at each pseudofermion refresh.
+            if (mode == 2)
+                mg.reset();
+            evaluate(0., num, den, den != 9., mg, timing);
+            if (profile) {
+                hmc_mpi::report("HMC_LIGHT_TIMING %s read=%.6f prepare=%.6f setup=%.6f update=%.6f "
+                                "mg=%.6f cg=%.6f force=%.6f total=%.6f\n",
+                                timing.hierarchy, timing.read, timing.prepare, timing.setup,
+                                timing.update, timing.mg, timing.cg, timing.force, MPI_Wtime() - start);
+            }
+            done();
+        }
     }
     bridge_finalize();
 }

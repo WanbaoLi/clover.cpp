@@ -262,6 +262,15 @@ void ASolver_MG<FineField>::run_setup(std::vector<SetupField> &testvec_work) {
     vout.detailed("setup is done!\n");
 }
 
+template <typename FineField> void ASolver_MG<FineField>::refresh_coarse_operator() {
+    ThreadManager::assert_single_thread(class_name);
+    auto *coarse = static_cast<FoprCoarse_t *>(m_afopr_coarse.get());
+#pragma omp parallel
+    {
+        coarse->generate_coarse_op(m_afopr_fineF, *m_multigrid->get_testvectors());
+    }
+}
+
 template <typename FineField> void ASolver_MG<FineField>::run_setup() {
     ThreadManager::assert_single_thread(class_name);
 
