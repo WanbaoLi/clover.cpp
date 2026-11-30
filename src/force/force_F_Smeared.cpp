@@ -120,6 +120,11 @@ void Force_F_Smeared::force_udiv1(Field &force_, const Field &zeta, const Field 
 #pragma omp barrier
 }
 
+void Force_F_Smeared::project_fat_force(Field_G &force) {
+    mult_jacobian(force);
+    mult_generator(force);
+}
+
 void Force_F_Smeared::mult_jacobian(Field_G &force) {
 #pragma omp barrier
 

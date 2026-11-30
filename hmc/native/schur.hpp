@@ -61,7 +61,7 @@ struct OddSchur {
             apply_team(out, image, true);
         }
     }
-    // 在原始 thin 场上累加 +2 Re[left^dag (delta D) right]。
+    // Accumulate bilinear forces on the fat links before applying the smearing Jacobian.
     void bilinear(Field_G &out, const Field_F &left, int cl, const Field_F &right, int cr,
                   double weight) {
         Field_F l(volume, 1), r(volume, 1), gl(volume, 1);
@@ -75,10 +75,10 @@ struct OddSchur {
             idx.reverseField(l, left, cl);
             idx.reverseField(r, right, cr);
             mult_GM(gl, gamma5, l);
-            chain->force_core1(tmp, gl, r);
+            kernel_force->force_udiv1(tmp, gl, r);
             axpy(out, -weight, tmp);
 #pragma omp barrier
-            chain->force_core1(tmp, r, gl);
+            kernel_force->force_udiv1(tmp, r, gl);
             axpy(out, -weight, tmp);
         }
     }
@@ -99,6 +99,13 @@ struct OddSchur {
         bilinear(out, lo, 1, u, 0, -w);
         bilinear(out, le, 0, u, 0, w);
         bilinear(out, le, 0, right, 1, -w);
+    }
+
+    void project_force(Field_G &force) {
+#pragma omp parallel if (ThreadManager::get_num_threads_available() > 1)
+        {
+            chain->project_fat_force(force);
+        }
     }
 
 private:

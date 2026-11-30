@@ -385,6 +385,7 @@ void evaluate(double h, double num, double den, bool ratio, hmc_light::Multigrid
         if (ratio)
             P->derivative(f, phi, x, 1.);
         M.derivative(f, y, x, -1.);
+        M.project_force(f);
         hmc_mpi::report("DERIV %.17g\n", f.cmp_r(3, 0, 0) - f.cmp_r(1, 0, 0));
         timing.force = MPI_Wtime() - force_start;
         save_force(f, "force.bin");

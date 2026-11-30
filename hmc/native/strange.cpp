@@ -250,6 +250,7 @@ void evaluate(double h, double tol) {
     }
     if (h != 0.)
         return;
+    M.project_force(*f);
     hmc_mpi::report("DERIV %.17g\n", f->cmp_r(3, 0, 0) - f->cmp_r(1, 0, 0));
     save_force(*f, "force.bin");
 }

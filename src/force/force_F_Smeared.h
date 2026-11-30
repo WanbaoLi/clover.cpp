@@ -68,6 +68,9 @@ public:
 
     void force_udiv1(Field &force, const Field &zeta, const Field &eta);
 
+    // Apply the smearing Jacobian and thin-link generator to an accumulated fat-link force.
+    void project_fat_force(Field_G &force);
+
 private:
     void init(const Parameters &params);
 

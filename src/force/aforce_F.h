@@ -93,6 +93,7 @@ private:
     //! 收尾函数。
     virtual void tidyup();
 
+protected:
     //  virtual void mult_generator(AFIELD&) {}
     virtual void mult_generator(AFIELD &);
 

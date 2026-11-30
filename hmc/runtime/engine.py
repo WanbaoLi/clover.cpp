@@ -139,6 +139,7 @@ class Native:
                 "CHRONO",
                 "KRYLOV",
                 "MG_NORMAL",
+                "HMC_LIGHT_TIMING",
             ):
                 rows.append(fields)
         raise RuntimeError(self.kind + " worker failed: " + "\n".join(dict.fromkeys(errors + tail)))
