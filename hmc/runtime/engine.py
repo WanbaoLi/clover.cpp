@@ -409,7 +409,9 @@ class Dynamics:
             u, p = self.inner(u, p, h / 2, m)
             p = self.middle(u, p, h, "outer")
             u, p = self.inner(u, p, h / 2, m)
-            p = self.kick(u, p, h / (6 if j == n - 1 else 3), "outer")
+            # Only the final boundary contributes to the acceptance energy.
+            last = j == n - 1
+            p = self.kick(u, p, h / (6 if last else 3), "outer", force_only=not last)
         return u, p
 
     def energy(self, u, p):
