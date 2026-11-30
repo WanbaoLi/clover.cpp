@@ -235,28 +235,61 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
 }
 } // 命名空间 hmc_light
 
-static int refresh_mode = 0;
-void evaluate(double h, double num, double den, bool ratio, hmc_light::Multigrid &mg,
-              hmc_light::Timings &timing) {
-    const double prepare_start = MPI_Wtime();
-    Parameters sp;
-    sp.set_double("rho_uniform", rho);
-    Projection_Stout_SU3 proj;
-    Smear_APE smear(&proj, sp);
-    std::unique_ptr<ForceSmear_APE> ds;
-    if (refresh_mode != 2)
-        ds.reset(new ForceSmear_APE(&proj, sp));
-    Director_Smear dr(&smear);
-    dr.set_parameters(1);
-    Field_G u(volume, 4);
-    Field_F phi(half_volume, 1);
-    for (int i = 0; i < volume; ++i) {
-        for (int mu = 0; mu < 4; ++mu) {
-            const auto m = link_matrix(i, mu, h);
-            for (int n = 0; n < 9; ++n)
-                u.set_ri(n, i, mu, m[n].real(), m[n].imag());
+namespace {
+Parameters stout_parameters() {
+    Parameters parameters;
+    parameters.set_double("rho_uniform", rho);
+    return parameters;
+}
+
+// Adjacent Hasenbusch factors share a mass. Keep its prepared Schur operator
+// while the native worker is still evaluating the same gauge field.
+struct LightGauge {
+    Field_G u{volume, 4};
+    Parameters parameters = stout_parameters();
+    Projection_Stout_SU3 projection;
+    Smear_APE smear{&projection, parameters};
+    Director_Smear dr{&smear};
+    std::unique_ptr<ForceSmear_APE> derivative_smear;
+    std::vector<Matrix> gauge;
+    std::unique_ptr<OddSchur> previous;
+    double previous_mass = 0.;
+
+    explicit LightGauge(bool force) {
+        dr.set_parameters(1);
+        if (force) {
+            derivative_smear.reset(new ForceSmear_APE(&projection, parameters));
+            gauge = gauge_store;
+        }
+        for (int i = 0; i < volume; ++i) {
+            for (int mu = 0; mu < 4; ++mu) {
+                const auto &m = gauge_store[4 * i + mu];
+                for (int n = 0; n < 9; ++n)
+                    u.set_ri(n, i, mu, m[n].real(), m[n].imag());
+            }
         }
     }
+
+    bool matches() const {
+        int changed = gauge != gauge_store;
+        int any_changed = 0;
+        Communicator::reduce_max(1, &any_changed, &changed, 0);
+        return !any_changed;
+    }
+
+    std::unique_ptr<OddSchur> acquire(double mass) {
+        if (previous && mass == previous_mass)
+            return std::move(previous);
+        return std::unique_ptr<OddSchur>(new OddSchur(mass, u, dr, derivative_smear.get()));
+    }
+};
+} // namespace
+
+void evaluate(double num, double den, bool ratio, int refresh_mode, LightGauge &links,
+              hmc_light::Multigrid &mg, hmc_light::Timings &timing, double prepare_start) {
+    auto &u = links.u;
+    auto &dr = links.dr;
+    Field_F phi(half_volume, 1);
     load_spinor("phi.bin", phi);
     const auto mass_pair = std::make_pair(num, den);
     if (refresh_mode == 2) {
@@ -316,10 +349,11 @@ void evaluate(double h, double num, double den, bool ratio, hmc_light::Multigrid
         hmc_mpi::report("REFRESH %.17g %d\n", residual, iterations);
         return;
     }
-    OddSchur M(num, u, dr, ds.get());
-    std::unique_ptr<OddSchur> P;
-    if (ratio)
-        P.reset(new OddSchur(den, u, dr, ds.get()));
+    if (links.previous_mass != num && (!ratio || links.previous_mass != den))
+        links.previous.reset();
+    auto numerator = links.acquire(num);
+    auto &M = *numerator;
+    auto P = ratio ? links.acquire(den) : nullptr;
     Field_F rhs(half_volume, 1), x(half_volume, 1), r(half_volume, 1), p(half_volume, 1),
         y(half_volume, 1), q(half_volume, 1);
     if (ratio)
@@ -386,9 +420,9 @@ void evaluate(double h, double num, double den, bool ratio, hmc_light::Multigrid
     else
         copy(px, x);
     axpy(px, -1., phi);
-    hmc_mpi::report("RATIO %.17g %.17g %.17g %.17g %d\n", h, dot(rhs, x), dot(phi, px), residual,
+    hmc_mpi::report("RATIO %.17g %.17g %.17g %.17g %d\n", 0., dot(rhs, x), dot(phi, px), residual,
                     it);
-    if (h == 0.) {
+    {
         const double force_start = MPI_Wtime();
         Field_G f(volume, 4);
         f.set(0.);
@@ -403,6 +437,8 @@ void evaluate(double h, double num, double den, bool ratio, hmc_light::Multigrid
         timing.force = MPI_Wtime() - force_start;
         save_force(f, "force.bin");
     }
+    links.previous_mass = num;
+    links.previous = std::move(numerator);
 }
 int main(int argc, char **argv) {
     if (argc == 6 && std::string(argv[1]) == "--check-mg") {
@@ -420,6 +456,7 @@ int main(int argc, char **argv) {
     initialize(argc, argv, "CLOVER_HMC_FERMION_THREADS");
     {
         hmc_light::Multigrid mg;
+        std::unique_ptr<LightGauge> links;
         const bool profile = std::getenv("CLOVER_HMC_LIGHT_TIMING") != nullptr;
         int mode;
         double num, den;
@@ -428,11 +465,20 @@ int main(int argc, char **argv) {
             const double start = MPI_Wtime();
             read_binary_field(gauge_store, "u.bin");
             timing.read = MPI_Wtime() - start;
-            refresh_mode = mode;
-            // Restart from fresh hierarchy state at each pseudofermion refresh.
-            if (mode == 2)
+            const double prepare_start = MPI_Wtime();
+            if (mode == 2) {
+                // Refresh starts a new solve sequence and needs no force workspace.
                 mg.reset();
-            evaluate(0., num, den, den != 9., mg, timing);
+                links.reset();
+                LightGauge heatbath(false);
+                evaluate(num, den, den != 9., mode, heatbath, mg, timing, prepare_start);
+            } else {
+                if (links && !links->matches())
+                    links.reset();
+                if (!links)
+                    links.reset(new LightGauge(true));
+                evaluate(num, den, den != 9., mode, *links, mg, timing, prepare_start);
+            }
             if (profile) {
                 hmc_mpi::report("HMC_LIGHT_TIMING %s read=%.6f prepare=%.6f setup=%.6f update=%.6f "
                                 "mg=%.6f cg=%.6f force=%.6f total=%.6f\n",

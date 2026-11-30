@@ -97,6 +97,7 @@ public:
 
     void add_clover_force(Field_G &force) {
         kernel_force->clover_term().add_tensor_force(force, force_work->tensor);
+        force_work->tensor.set(0.);
     }
 
     void project_force(Field_G &force) {
