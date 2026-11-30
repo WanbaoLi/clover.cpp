@@ -343,6 +343,86 @@ void Force_F_CloverTerm::force_udiv1_impl(Field_G &force, const Field_F &zeta, c
     } // mu 循环
 }
 
+namespace {
+int plane_index(int lo, int hi) { return hi * (hi - 1) / 2 + lo; }
+}
+
+void Force_F_CloverTerm::accumulate_tensor(Field_G &tensor, const Field_F &zeta,
+                                          const Field_F &eta, double weight) {
+    assert(tensor.nex() == m_Ndim * (m_Ndim - 1) / 2);
+    m_fopr_csw->mult_gm5(*m_eta2, eta);
+    for (int nu = 1; nu < m_Ndim; ++nu) {
+        for (int mu = 0; mu < nu; ++mu) {
+            m_fopr_csw->mult_isigma(*m_eta3, *m_eta2, mu, nu);
+            tensorProd_Field_F(*m_force1, zeta, *m_eta3);
+            axpy(tensor, plane_index(mu, nu), weight, *m_force1, 0);
+#pragma omp barrier
+        }
+    }
+}
+
+void Force_F_CloverTerm::add_tensor_force(Field_G &force, const Field_G &tensor) {
+    assert(tensor.nex() == m_Ndim * (m_Ndim - 1) / 2);
+    const int n = force.nvol();
+    Field_G t(n, 1), t_mu(n, 1), u_mu(n, 1), u_mu_nu(n, 1), a(n, 1), b(n, 1);
+#pragma omp parallel if (ThreadManager::get_num_threads_available() > 1)
+    {
+        for (int mu = 0; mu < m_Ndim; ++mu) {
+            copy(u_mu, 0, *m_U, mu);
+            for (int nu = 0; nu < m_Ndim; ++nu) {
+                if (mu == nu)
+                    continue;
+
+                // T = (i sigma[mu,nu] gamma5 eta) zeta^dagger. Transport
+                // the color matrix after summing bilinears over the sources.
+                const int plane = mu < nu ? plane_index(mu, nu) : plane_index(nu, mu);
+                const double weight = (mu < nu ? -1. : 1.) * m_kappa * m_cSW / 8.;
+                const int orient = index_dir(mu, nu);
+                copy(t, 0, tensor, plane);
+                copy(*m_Unu, 0, *m_U, nu);
+#pragma omp barrier
+                m_shift->backward(t_mu, t, mu);
+                m_shift->backward(*m_Ut1, *m_Unu, mu);
+                m_shift->backward(u_mu_nu, u_mu, nu);
+
+                // R(1), R(5), R(4), and R(8).
+                multadd_Field_Gdn(force, mu, *m_Cud, orient, t, 0, weight);
+                multadd_Field_Gnd(force, mu, t_mu, 0, *m_Cud, orient, weight);
+
+                // R(2).
+                mult_Field_Gdn(a, 0, *m_U, mu, t, 0);
+#pragma omp barrier
+                m_shift->backward(b, a, nu);
+                mult_Field_Gnn(a, 0, *m_Ut1, 0, b, 0);
+                multadd_Field_Gnd(force, mu, a, 0, *m_U, nu, weight);
+
+                // R(3).
+                m_shift->backward(b, t_mu, nu);
+                mult_Field_Gnn(a, 0, *m_Ut1, 0, b, 0);
+                mult_Field_Gnd(b, 0, a, 0, u_mu_nu, 0);
+                multadd_Field_Gnd(force, mu, b, 0, *m_U, nu, weight);
+
+                // R(6).
+                mult_Field_Gdd(*m_Ut2, 0, *m_Ut1, 0, *m_U, mu);
+                mult_Field_Gnn(a, 0, *m_Ut2, 0, t, 0);
+                mult_Field_Gnn(b, 0, a, 0, *m_U, nu);
+#pragma omp barrier
+                m_shift->forward(a, b, nu);
+                axpy(force, mu, -weight, a, 0);
+
+                // R(7).
+                mult_Field_Gdn(a, 0, *m_Ut1, 0, t_mu, 0);
+                mult_Field_Gnd(b, 0, a, 0, *m_U, mu);
+                mult_Field_Gnn(a, 0, b, 0, *m_U, nu);
+#pragma omp barrier
+                m_shift->forward(b, a, nu);
+                axpy(force, mu, -weight, b, 0);
+#pragma omp barrier
+            }
+        }
+    }
+}
+
 void Force_F_CloverTerm::set_component() {
 #pragma omp barrier
 

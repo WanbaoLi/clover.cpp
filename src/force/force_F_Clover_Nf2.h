@@ -84,7 +84,8 @@ public:
 
     // Same-parity spinors contribute only the local Clover term. Opposite
     // parities contribute only the Wilson hopping term.
-    void force_udiv1_parity(Field &force, const Field &zeta, const Field &eta, bool same_parity);
+    void force_udiv1_hopping(Field &force, const Field &zeta, const Field &eta);
+    Force_F_CloverTerm &clover_term() { return *m_force_csw; }
 
 private:
     //! 已过时的初始化。

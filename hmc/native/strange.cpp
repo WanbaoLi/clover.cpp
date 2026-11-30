@@ -356,6 +356,10 @@ void evaluate(double h, double tol) {
     }
     if (h != 0.)
         return;
+    const double clover_start = MPI_Wtime();
+    M.add_clover_force(*f);
+    if (std::getenv("CLOVER_HMC_STRANGE_TIMING"))
+        hmc_mpi::report("RHMC_TIMING clover transport=%.6f\n", MPI_Wtime() - clover_start);
     M.project_force(*f);
     hmc_mpi::report("DERIV %.17g\n", f->cmp_r(3, 0, 0) - f->cmp_r(1, 0, 0));
     save_force(*f, "force.bin");

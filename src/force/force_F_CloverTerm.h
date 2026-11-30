@@ -100,6 +100,11 @@ public:
     //! 用于涂抹力的递推计算。
     void force_udiv1(Field &force, const Field &zeta, const Field &eta);
 
+    // Accumulate one color tensor per unordered Clover plane.
+    void accumulate_tensor(Field_G &tensor, const Field_F &zeta, const Field_F &eta, double weight);
+    void add_tensor_force(Field_G &force, const Field_G &tensor);
+
+
 private:
     //! 已过时的初始化。
     void init(const std::string);

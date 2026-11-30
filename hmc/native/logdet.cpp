@@ -23,7 +23,7 @@ void evaluate(double mass, int nf, bool unit, double h) {
     director.set_parameters(1);
     Imp::Fopr_CloverTerm kernel("Dirac");
     kernel.set_parameters(kap, coeff, {1, 1, 1, -1});
-    Field_G u(volume, 4), f(volume, 4), tmp(volume, 4);
+    Field_G u(volume, 4), f(volume, 4), tensor(volume, 6);
     Field_F e(volume, 1), v(volume, 1), g5v(volume, 1);
     for (int i = 0; i < volume; ++i)
         for (int mu = 0; mu < 4; ++mu) {
@@ -72,6 +72,7 @@ void evaluate(double mass, int nf, bool unit, double h) {
         hmc_mpi::report("LOGDET %d %d %d %.17g %.17g\n", nf, cb, int(unit), h, double(total));
         if (!unit && h == 0.) {
             f.set(0.);
+            tensor.set(0.);
             for (int j = 0; j < 12; ++j) {
                 e.set(0.);
                 v.set(0.);
@@ -86,10 +87,10 @@ void evaluate(double mass, int nf, bool unit, double h) {
 #pragma omp parallel if (threads > 1)
                 {
                     kernel.mult_gm5(g5v, v);
-                    derivative.force_udiv1(tmp, g5v, e);
-                    axpy(f, double(nf), tmp);
+                    derivative.accumulate_tensor(tensor, g5v, e, double(nf));
                 }
             }
+            derivative.add_tensor_force(f, tensor);
 #pragma omp parallel if (threads > 1)
             {
                 force.project_fat_force(f);

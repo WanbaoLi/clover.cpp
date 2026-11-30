@@ -24,7 +24,9 @@ private:
         Field_F t{half_volume, 1}, u{half_volume, 1}, v{half_volume, 1};
         Field_F lo{half_volume, 1}, le{half_volume, 1};
         Field_F l{volume, 1}, r{volume, 1}, gl{volume, 1};
-        Field_G term{volume, 4};
+        Field_G term{volume, 4}, tensor{volume, 6};
+
+        ForceWorkspace() { tensor.set(0.); }
     };
     std::unique_ptr<ForceWorkspace> force_work;
 
@@ -93,6 +95,10 @@ public:
         }
     }
 
+    void add_clover_force(Field_G &force) {
+        kernel_force->clover_term().add_tensor_force(force, force_work->tensor);
+    }
+
     void project_force(Field_G &force) {
 #pragma omp parallel if (ThreadManager::get_num_threads_available() > 1)
         {
@@ -110,12 +116,18 @@ private:
         idx.reverseField(s.l, left, cl);
         idx.reverseField(s.r, right, cr);
         mult_GM(s.gl, gamma5, s.l);
-        kernel_force->force_udiv1_parity(s.term, s.gl, s.r, cl == cr);
-        axpy(out, -weight, s.term);
+        if (cl == cr) {
+            auto &clover = kernel_force->clover_term();
+            clover.accumulate_tensor(s.tensor, s.gl, s.r, -weight);
+            clover.accumulate_tensor(s.tensor, s.r, s.gl, -weight);
+        } else {
+            kernel_force->force_udiv1_hopping(s.term, s.gl, s.r);
+            axpy(out, -weight, s.term);
 #pragma omp barrier
-        kernel_force->force_udiv1_parity(s.term, s.r, s.gl, cl == cr);
-        axpy(out, -weight, s.term);
+            kernel_force->force_udiv1_hopping(s.term, s.r, s.gl);
+            axpy(out, -weight, s.term);
 #pragma omp barrier
+        }
     }
 
     void apply_team(Field_F &out, const Field_F &in, bool dagger) {

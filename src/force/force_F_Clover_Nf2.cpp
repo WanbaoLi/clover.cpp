@@ -233,14 +233,10 @@ void Force_F_Clover_Nf2::force_udiv1(Field &force_, const Field &zeta_, const Fi
 #pragma omp barrier
 }
 
-void Force_F_Clover_Nf2::force_udiv1_parity(Field &force, const Field &zeta,
-                                               const Field &eta, bool same_parity) {
-    if (same_parity) {
-        m_force_csw->force_udiv1(force, zeta, eta);
-    } else {
-        m_force_w->set_mode("H");
-        m_force_w->force_udiv1(force, zeta, eta);
-    }
+void Force_F_Clover_Nf2::force_udiv1_hopping(Field &force, const Field &zeta,
+                                            const Field &eta) {
+    m_force_w->set_mode("H");
+    m_force_w->force_udiv1(force, zeta, eta);
 }
 
 void Force_F_Clover_Nf2::force_udiv1_impl(Field_G &force, const Field_F &zeta, const Field_F &eta) {
