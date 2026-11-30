@@ -29,16 +29,16 @@ done
 shape=${given[--lattice]:-}
 method=${given[--method]:-auto}
 threads=${given[--threads]:-16}
-if [[ $threads != 8 && $threads != 16 && $threads != 32 ]]; then
-  echo "The 9755 launcher supports --threads 16 (16 MPI, 2/NUMA), --threads 32 (8 MPI, 1/NUMA), or --threads 8 (32 MPI, 4/NUMA)." >&2
-  exit 2
-fi
+case $threads in
+  1|2|4|8|16|32) ;;
+  *) echo "Use --threads 1, 2, 4, 8, 16 or 32." >&2; exit 2 ;;
+esac
 ranks=$((256 / threads))
 ppr=$((ranks / 8))
 defaults=()
 if [[ ! ${given[--threads]+set} ]]; then defaults+=(--threads "$threads"); fi
 if [[ $shape == 24,24,24,64 && ( $method == mg || $method == auto ) ]]; then
-  if [[ ! ${given[--grid]+set} && ! ${given[--sap-block]+set} ]]; then
+  if (( ranks <= 32 )) && [[ ! ${given[--grid]+set} && ! ${given[--sap-block]+set} ]]; then
     defaults+=(--grid "1,1,2,$((ranks / 2))" --sap-block 4,4,4,4)
   fi
   if [[ ! ${given[--nvec]+set} ]]; then defaults+=(--nvec 24); fi
