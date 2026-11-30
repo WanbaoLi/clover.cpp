@@ -110,6 +110,11 @@ operator onto the retained basis. Use `--light-solver mg-shared` to keep that ba
 when switching to an equal or heavier Hasenbusch mass. The destination mass
 gets its own fine and coarse operators. A lighter encountered mass builds
 a new basis. The strange-quark rational approximation uses multishift CG.
+Use `--strange-solver shared-joint` to solve both sets of poles with one Krylov
+sequence when a request needs both action and force. At 24^3 x 64 this uses
+about 1.9 GiB more spinor storage across all ranks than `shared`. Each pole
+still receives a true-residual check. Force-only requests and heatbath use
+their usual single set of poles with either option.
 
 ## Editing in VS Code
 

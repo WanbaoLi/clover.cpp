@@ -59,6 +59,7 @@ private:
     Field_F *m_eta2;
     Field_F *m_eta3;
     Field_F *m_zeta_mu;
+    Field_F *m_U_zeta_mu;
 
     Field_F *m_vt1;
     Field_F *m_vt2;

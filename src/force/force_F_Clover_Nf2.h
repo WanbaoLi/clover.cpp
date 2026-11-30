@@ -82,6 +82,10 @@ public:
     //! 用于涂抹力的递推计算。
     void force_udiv1(Field &force, const Field &zeta, const Field &eta);
 
+    // Same-parity spinors contribute only the local Clover term. Opposite
+    // parities contribute only the Wilson hopping term.
+    void force_udiv1_parity(Field &force, const Field &zeta, const Field &eta, bool same_parity);
+
 private:
     //! 已过时的初始化。
     void init(const std::string);

@@ -40,6 +40,7 @@ const Rational force_pfe = {
 #include <cstdlib>
 #include <limits>
 #include <string>
+#include <utility>
 
 static int refresh_mode = 0;
 namespace {
@@ -49,9 +50,7 @@ struct ShiftState {
         copy(direction, rhs);
     }
     Field_F x, direction;
-    double z = 1.0, previous_z = 1.0;
     int updates = 0;
-    bool active = true;
 };
 using States = std::vector<std::unique_ptr<ShiftState>>;
 
@@ -103,55 +102,147 @@ int shared_cg(OddSchur &M, States &states, const std::vector<double> &poles, con
               double target_sq, int limit) {
     if (!std::is_sorted(poles.begin(), poles.end()) || !(poles.front() > 0.0))
         throw std::runtime_error("multi-shift CG requires sorted positive poles");
-    Field_F r(half_volume, 1), tmp(half_volume, 1), product(half_volume, 1);
+    Field_F r(half_volume, 1), image(half_volume, 1), product(half_volume, 1);
     copy(r, rhs);
     ShiftState &base = *states.front();
-    double rr = r.norm2(), previous_step = 1.0, previous_beta = 0.0;
-    while (rr > target_sq && base.updates < limit) {
-        normal(M, product, tmp, base.direction, poles.front());
-        const double curvature = shifted_curvature(tmp, base.direction, poles.front());
-        if (!(curvature > 0.0) || !std::isfinite(curvature))
-            throw std::runtime_error("invalid multi-shift CG curvature");
-        const double step = rr / curvature;
-        axpy(base.x, step, base.direction);
-        axpy(r, -step, product);
-        const double next = r.norm2(), beta = next / rr;
-        aypx(beta, base.direction, r);
-        ++base.updates;
-        const double coupling = previous_beta * step / previous_step;
-        for (size_t i = 1; i < poles.size(); ++i) {
-            ShiftState &s = *states[i];
-            if (!s.active)
-                continue;
-            const double reciprocal = (1.0 + coupling + (poles[i] - poles.front()) * step) / s.z -
-                                      coupling / s.previous_z;
-            if (!(reciprocal > 0.0) || !std::isfinite(reciprocal))
-                throw std::runtime_error("invalid shifted residual recurrence");
-            const double z = 1.0 / reciprocal, ratio = z / s.z;
-            axpy(s.x, step * ratio, s.direction);
-            ++s.updates;
-            if (z * z * next <= target_sq)
-                s.active = false;
-            else {
-                scal(s.direction, beta * ratio * ratio);
-                axpy(s.direction, z, r);
+    const double initial_norm = r.norm2();
+    const char *error = nullptr;
+    struct Recurrence {
+        double z = 1.0, previous_z = 1.0;
+        int updates = 0;
+        bool active = true;
+    };
+
+#pragma omp parallel if (ThreadManager::get_num_threads_available() > 1)
+    {
+        const int ith = ThreadManager::get_thread_id(), nth = ThreadManager::get_num_threads();
+        const auto begin = static_cast<size_t>(r.size()) * ith / nth;
+        const auto end = static_cast<size_t>(r.size()) * (ith + 1) / nth;
+        double *residual = r.ptr(0), *direction = base.direction.ptr(0), *x = base.x.ptr(0);
+        const double *normal = product.ptr(0), *first = image.ptr(0);
+        const double shift = poles.front();
+        std::vector<Recurrence> rec(poles.size());
+        double rr = initial_norm, previous_step = 1.0, previous_beta = 0.0;
+        int steps = 0;
+        const char *failure = nullptr;
+
+        while (rr > target_sq && steps < limit) {
+            M.apply_normal_team(product, image, base.direction);
+#pragma omp barrier
+            double norms[2] = {0., 0.};
+            for (auto j = begin; j < end; ++j) {
+                norms[0] += first[j] * first[j];
+                norms[1] += direction[j] * direction[j];
             }
-            s.previous_z = s.z;
-            s.z = z;
+            ThreadManager::reduce_sum_global(norms, 2, ith, nth);
+            const double curvature = norms[0] + shift * norms[1];
+            if (!(curvature > 0.) || !std::isfinite(curvature)) {
+                failure = "invalid multi-shift CG curvature";
+                break;
+            }
+            const double step = rr / curvature;
+            double next = 0.;
+            for (auto j = begin; j < end; ++j) {
+                x[j] += step * direction[j];
+                residual[j] -= step * (normal[j] + shift * direction[j]);
+                next += residual[j] * residual[j];
+            }
+            ThreadManager::reduce_sum_global(next, ith, nth);
+            const double beta = next / rr;
+            for (auto j = begin; j < end; ++j)
+                direction[j] = residual[j] + beta * direction[j];
+            ++steps;
+
+            const double coupling = previous_beta * step / previous_step;
+            for (size_t i = 1; i < poles.size(); ++i) {
+                auto &s = rec[i];
+                if (!s.active)
+                    continue;
+                const double reciprocal =
+                    (1.0 + coupling + (poles[i] - shift) * step) / s.z - coupling / s.previous_z;
+                if (!(reciprocal > 0.) || !std::isfinite(reciprocal)) {
+                    failure = "invalid shifted residual recurrence";
+                    break;
+                }
+                const double z = 1.0 / reciprocal, ratio = z / s.z;
+                const double alpha = step * ratio, shifted_beta = beta * ratio * ratio;
+                s.active = z * z * next > target_sq;
+                double *shift_x = states[i]->x.ptr(0), *shift_p = states[i]->direction.ptr(0);
+                if (s.active) {
+                    for (auto j = begin; j < end; ++j) {
+                        shift_x[j] += alpha * shift_p[j];
+                        shift_p[j] = shifted_beta * shift_p[j] + z * residual[j];
+                    }
+                } else {
+                    for (auto j = begin; j < end; ++j)
+                        shift_x[j] += alpha * shift_p[j];
+                }
+                ++s.updates;
+                s.previous_z = s.z;
+                s.z = z;
+            }
+            if (failure)
+                break;
+            previous_step = step;
+            previous_beta = beta;
+            rr = next;
+#pragma omp barrier
         }
-        previous_step = step;
-        previous_beta = beta;
-        rr = next;
+#pragma omp master
+        {
+            error = failure;
+            base.updates = steps;
+            for (size_t i = 1; i < states.size(); ++i)
+                states[i]->updates = rec[i].updates;
+        }
     }
+    if (error)
+        throw std::runtime_error(error);
     return base.updates;
 }
 
-bool shared_mode() {
+std::string solver_mode() {
     const char *env = std::getenv("CLOVER_HMC_STRANGE_SOLVER");
     const std::string choice = env ? env : "shared";
-    if (choice != "independent" && choice != "shared")
-        throw std::runtime_error("CLOVER_HMC_STRANGE_SOLVER must be shared or independent");
-    return choice == "shared";
+    if (choice != "independent" && choice != "shared" && choice != "shared-joint")
+        throw std::runtime_error("invalid CLOVER_HMC_STRANGE_SOLVER mode");
+    return choice;
+}
+
+void solve_joint(OddSchur &M, States &action, States &md, const Field_F &rhs, double target_sq) {
+    // Both rational functions use the same right-hand side and normal operator.
+    struct Pole {
+        double shift;
+        size_t index;
+        bool for_md;
+    };
+    std::vector<Pole> sorted;
+    sorted.reserve(action_pfe.pole.size() + force_pfe.pole.size());
+    for (size_t i = 0; i < action_pfe.pole.size(); ++i)
+        sorted.push_back({action_pfe.pole[i], i, false});
+    for (size_t i = 0; i < force_pfe.pole.size(); ++i)
+        sorted.push_back({force_pfe.pole[i], i, true});
+    std::sort(sorted.begin(), sorted.end(),
+              [](const Pole &a, const Pole &b) { return a.shift < b.shift; });
+
+    States states;
+    std::vector<double> poles;
+    for (const auto &entry : sorted) {
+        poles.push_back(entry.shift);
+        states.emplace_back(new ShiftState(rhs));
+    }
+    const double start = MPI_Wtime();
+    const int steps = shared_cg(M, states, poles, rhs, target_sq, max_iterations);
+    hmc_mpi::report("KRYLOV joint shared %zu %d 0 0\n", poles.size(), steps);
+    if (std::getenv("CLOVER_HMC_STRANGE_TIMING"))
+        hmc_mpi::report("RHMC_TIMING joint krylov=%.6f\n", MPI_Wtime() - start);
+
+    action.resize(action_pfe.pole.size());
+    md.resize(force_pfe.pole.size());
+    for (size_t i = 0; i < sorted.size(); ++i) {
+        const auto &entry = sorted[i];
+        (entry.for_md ? md : action)[entry.index] = std::move(states[i]);
+    }
 }
 } // 命名空间
 void evaluate(double h, double tol) {
@@ -180,32 +271,38 @@ void evaluate(double h, double tol) {
         f.reset(new Field_G(volume, 4));
         f->set(0.);
     }
-    auto rational = [&](Field_F &out, const char *tag, const Rational &rt, const Field_F &rhs,
-                        bool force) {
-        copy(out, rhs);
+    const std::string strategy = solver_mode();
+    const bool shared = strategy != "independent";
+    const double norm_sq = phi.norm2(), target_sq = norm_sq * tol * tol;
+    if (!std::isfinite(norm_sq) || !(tol > 0.) || max_iterations < 1)
+        throw std::runtime_error("invalid rational solver input");
+    auto rational = [&](Field_F &out, const char *tag, const Rational &rt, bool force,
+                        States states = {}) {
+        copy(out, phi);
         scal(out, rt.c);
-        const bool shared = shared_mode();
-        const double norm_sq = rhs.norm2(), target_sq = norm_sq * tol * tol;
-        if (!std::isfinite(norm_sq) || !(tol > 0) || max_iterations < 1 || rt.pole.empty() ||
-            rt.pole.size() != rt.res.size())
-            throw std::runtime_error("invalid rational solver input");
-        States states;
+        if (rt.pole.empty() || rt.pole.size() != rt.res.size())
+            throw std::runtime_error("invalid rational coefficients");
         int steps = 0, polish = 0, checks = 0;
-        for (size_t i = 0; i < rt.pole.size(); ++i)
-            states.emplace_back(new ShiftState(rhs));
-        if (shared)
-            steps = shared_cg(M, states, rt.pole, rhs, target_sq, max_iterations);
+        const bool solve = states.empty();
+        if (solve)
+            for (size_t i = 0; i < rt.pole.size(); ++i)
+                states.emplace_back(new ShiftState(phi));
+        const double start = MPI_Wtime();
+        if (shared && solve)
+            steps = shared_cg(M, states, rt.pole, phi, target_sq, max_iterations);
+        const double krylov_seconds = MPI_Wtime() - start;
+        double force_seconds = 0.;
         Field_F y(half_volume, 1), q(half_volume, 1);
         for (size_t i = 0; i < rt.pole.size(); ++i) {
             ShiftState &s = *states[i];
             const double pole = rt.pole[i];
             if (!shared) {
-                s.updates = independent_cg(M, s, rhs, pole, target_sq, max_iterations);
+                s.updates = independent_cg(M, s, phi, pole, target_sq, max_iterations);
                 steps += s.updates;
             }
             normal(M, q, y, s.x, pole);
             ++checks;
-            axpy(q, -1., rhs);
+            axpy(q, -1., phi);
             double relative = norm_sq ? q.norm() / std::sqrt(norm_sq) : 0.0;
             if (relative > tol && s.updates < max_iterations) {
                 scal(q, -1.);
@@ -215,7 +312,7 @@ void evaluate(double h, double tol) {
                 s.updates += extra;
                 normal(M, q, y, s.x, pole);
                 ++checks;
-                axpy(q, -1., rhs);
+                axpy(q, -1., phi);
                 relative = q.norm() / std::sqrt(norm_sq);
             }
             hmc_mpi::report("SHIFT %s %.17g %zu %.17g %.17g %d\n", tag, h, i, pole, relative,
@@ -223,26 +320,35 @@ void evaluate(double h, double tol) {
             if (!std::isfinite(relative))
                 throw std::runtime_error("nonfinite true shifted residual");
             axpy(out, rt.res[i], s.x);
-            if (force)
+            if (force) {
+                const double force_start = MPI_Wtime();
                 M.derivative(*f, y, s.x, -rt.res[i]);
+                force_seconds += MPI_Wtime() - force_start;
+            }
         }
         hmc_mpi::report("KRYLOV %s %s %zu %d %d %d\n", tag, shared ? "shared" : "independent",
                         rt.pole.size(), steps, polish, checks);
+        if (std::getenv("CLOVER_HMC_STRANGE_TIMING"))
+            hmc_mpi::report("RHMC_TIMING %s krylov=%.6f force=%.6f total=%.6f\n",
+                            tag, krylov_seconds, force_seconds, MPI_Wtime() - start);
     };
     if (refresh_mode == 2) {
         Field_F heat(half_volume, 1);
-        rational(heat, "heat", action_ipfe, phi, false);
+        rational(heat, "heat", action_ipfe, false);
         write_spinor("refreshed.bin", heat);
         return;
     }
     // 力梯度中点只需 MD 有理函数。
+    States action_states, md_states;
+    if (strategy == "shared-joint" && refresh_mode != 3)
+        solve_joint(M, action_states, md_states, phi, target_sq);
     std::unique_ptr<Field_F> action;
     if (refresh_mode != 3) {
         action.reset(new Field_F(half_volume, 1));
-        rational(*action, "action", action_pfe, phi, false);
+        rational(*action, "action", action_pfe, false, std::move(action_states));
     }
     Field_F md(half_volume, 1);
-    rational(md, "md", force_pfe, phi, h == 0.);
+    rational(md, "md", force_pfe, h == 0., std::move(md_states));
     if (action) {
         const double norm = action->norm2();
         hmc_mpi::report("ACTION %.17g %.17g %.17g %.17g\n", h, norm - global_volume * 6, norm,

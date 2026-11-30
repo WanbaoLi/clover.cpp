@@ -19,6 +19,16 @@
 #include <memory>
 
 struct OddSchur {
+private:
+    struct ForceWorkspace {
+        Field_F t{half_volume, 1}, u{half_volume, 1}, v{half_volume, 1};
+        Field_F lo{half_volume, 1}, le{half_volume, 1};
+        Field_F l{volume, 1}, r{volume, 1}, gl{volume, 1};
+        Field_G term{volume, 4};
+    };
+    std::unique_ptr<ForceWorkspace> force_work;
+
+public:
     Fopr_Wilson_eo hop;
     Fopr_CloverTerm_eo block;
     GammaMatrix gamma5;
@@ -40,6 +50,7 @@ struct OddSchur {
         // 热浴反演只作用 Schur 算符。力计算工作区
         // 包含自己完整的 Clover 算符与涂抹链接导数。
         if (ds) {
+            force_work.reset(new ForceWorkspace);
             kernel_force.reset(new FixedGaugeCloverForce(fat, k, coeff, bc));
             chain.reset(new Force_F_Smeared(kernel_force.get(), ds, &dr));
             chain->set_config(&thin);
@@ -56,49 +67,30 @@ struct OddSchur {
     void apply_normal(Field_F &out, Field_F &image, const Field_F &in) {
 #pragma omp parallel if (ThreadManager::get_num_threads_available() > 1)
         {
-            apply_team(image, in, false);
-#pragma omp barrier
-            apply_team(out, image, true);
+            apply_normal_team(out, image, in);
         }
     }
-    // Accumulate bilinear forces on the fat links before applying the smearing Jacobian.
-    void bilinear(Field_G &out, const Field_F &left, int cl, const Field_F &right, int cr,
-                  double weight) {
-        Field_F l(volume, 1), r(volume, 1), gl(volume, 1);
-        Field_G tmp(volume, 4);
-        // 所有成员以相同的场进入协作式 Clover 与 Stout 力内核。
-        // 下一次力写入 tmp 之前必须读完它。
-#pragma omp parallel if (ThreadManager::get_num_threads_available() > 1)
-        {
-            l.set(0.);
-            r.set(0.);
-            idx.reverseField(l, left, cl);
-            idx.reverseField(r, right, cr);
-            mult_GM(gl, gamma5, l);
-            kernel_force->force_udiv1(tmp, gl, r);
-            axpy(out, -weight, tmp);
+    void apply_normal_team(Field_F &out, Field_F &image, const Field_F &in) {
+        apply_team(image, in, false);
 #pragma omp barrier
-            kernel_force->force_udiv1(tmp, r, gl);
-            axpy(out, -weight, tmp);
-        }
+        apply_team(out, image, true);
     }
     void derivative(Field_G &out, const Field_F &left, const Field_F &right, double w) {
-        Field_F t(half_volume, 1), u(half_volume, 1), v(half_volume, 1), lo(half_volume, 1),
-            le(half_volume, 1);
+        auto &s = *force_work;
 #pragma omp parallel if (ThreadManager::get_num_threads_available() > 1)
         {
-            hop.Meo(t, right, 0);
-            block.mult_csw_inv(u, t, 0);
-            hop.Meo(t, u, 1);
-            block.mult_csw_inv(v, t, 1);
-            block.mult_csw_inv(lo, left, 1);
-            hop.Mdageo(t, lo, 0);
-            block.mult_csw_inv(le, t, 0);
+            hop.Meo(s.t, right, 0);
+            block.mult_csw_inv(s.u, s.t, 0);
+            hop.Meo(s.t, s.u, 1);
+            block.mult_csw_inv(s.v, s.t, 1);
+            block.mult_csw_inv(s.lo, left, 1);
+            hop.Mdageo(s.t, s.lo, 0);
+            block.mult_csw_inv(s.le, s.t, 0);
+            bilinear_team(out, s.lo, 1, s.v, 1, w);
+            bilinear_team(out, s.lo, 1, s.u, 0, -w);
+            bilinear_team(out, s.le, 0, s.u, 0, w);
+            bilinear_team(out, s.le, 0, right, 1, -w);
         }
-        bilinear(out, lo, 1, v, 1, w);
-        bilinear(out, lo, 1, u, 0, -w);
-        bilinear(out, le, 0, u, 0, w);
-        bilinear(out, le, 0, right, 1, -w);
     }
 
     void project_force(Field_G &force) {
@@ -109,6 +101,23 @@ struct OddSchur {
     }
 
 private:
+    // Accumulate the force on the fat links, reusing the team and work fields.
+    void bilinear_team(Field_G &out, const Field_F &left, int cl, const Field_F &right, int cr,
+                       double weight) {
+        auto &s = *force_work;
+        s.l.set(0.);
+        s.r.set(0.);
+        idx.reverseField(s.l, left, cl);
+        idx.reverseField(s.r, right, cr);
+        mult_GM(s.gl, gamma5, s.l);
+        kernel_force->force_udiv1_parity(s.term, s.gl, s.r, cl == cr);
+        axpy(out, -weight, s.term);
+#pragma omp barrier
+        kernel_force->force_udiv1_parity(s.term, s.r, s.gl, cl == cr);
+        axpy(out, -weight, s.term);
+#pragma omp barrier
+    }
+
     void apply_team(Field_F &out, const Field_F &in, bool dagger) {
         auto &a = scratch_a;
         auto &b = scratch_b;

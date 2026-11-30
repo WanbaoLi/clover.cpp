@@ -63,6 +63,7 @@ void Force_F_CloverTerm::init(const Parameters &params) {
     m_eta2 = new Field_F(Nvol, 1);
     m_eta3 = new Field_F(Nvol, 1);
     m_zeta_mu = new Field_F(Nvol, 1);
+    m_U_zeta_mu = new Field_F(Nvol, 1);
 
     m_vt1 = new Field_F(Nvol, 1);
     m_vt2 = new Field_F(Nvol, 1);
@@ -107,6 +108,7 @@ void Force_F_CloverTerm::init(const std::string repr) {
     m_eta2 = new Field_F(Nvol, 1);
     m_eta3 = new Field_F(Nvol, 1);
     m_zeta_mu = new Field_F(Nvol, 1);
+    m_U_zeta_mu = new Field_F(Nvol, 1);
 
     m_vt1 = new Field_F(Nvol, 1);
     m_vt2 = new Field_F(Nvol, 1);
@@ -138,6 +140,7 @@ void Force_F_CloverTerm::tidyup() {
     delete m_eta2;
     delete m_eta3;
     delete m_zeta_mu;
+    delete m_U_zeta_mu;
 
     delete m_vt1;
     delete m_vt2;
@@ -266,6 +269,9 @@ void Force_F_CloverTerm::force_udiv1_impl(Field_G &force, const Field_F &zeta, c
     double fac = -m_kappa * m_cSW / 8.0;
 
     for (int mu = 0; mu < m_Ndim; ++mu) {
+        // These transported fields depend on mu only. Reuse them for all nu.
+        m_shift->backward(*m_zeta_mu, zeta, mu);
+        mult_Field_Gn(*m_U_zeta_mu, 0, *m_U, mu, *m_zeta_mu, 0);
         for (int nu = 0; nu < m_Ndim; ++nu) {
             if (nu == mu)
                 continue;
@@ -294,7 +300,6 @@ void Force_F_CloverTerm::force_udiv1_impl(Field_G &force, const Field_F &zeta, c
 
             // R(4) 与 R(8)
             m_shift->backward(*m_vt1, *m_eta3, mu);
-            m_shift->backward(*m_zeta_mu, zeta, mu);
             mult_Field_Gn(*m_vt4, 0, *m_Cud, index_dir(mu, nu), *m_zeta_mu, 0);
             tensorProd_Field_F(*m_force1, *m_vt4, *m_vt1);
             axpy(force, mu, 1.0, *m_force1, 0);
@@ -304,15 +309,13 @@ void Force_F_CloverTerm::force_udiv1_impl(Field_G &force, const Field_F &zeta, c
             m_shift->backward(*m_vt1, *m_eta3, nu);
             mult_Field_Gn(*m_vt3, 0, *m_U, nu, *m_vt1, 0);
             m_shift->backward(*m_vt1, *m_vt3, mu);
-            mult_Field_Gn(*m_vt4, 0, *m_U, mu, *m_zeta_mu, 0);
-            m_shift->backward(*m_vt2, *m_vt4, nu);
+            m_shift->backward(*m_vt2, *m_U_zeta_mu, nu);
             mult_Field_Gn(*m_vt4, 0, *m_U, nu, *m_vt2, 0);
             tensorProd_Field_F(*m_force1, *m_vt4, *m_vt1);
             axpy(force, mu, 1.0, *m_force1, 0);
 #pragma omp barrier
 
-            // R(6)
-            m_shift->backward(*m_Ut1, *m_Unu, mu);
+            // R(6) reuses the shifted gauge link from R(2).
             mult_Field_Gdd(*m_Ut2, 0, *m_Ut1, 0, *m_U, mu);
             mult_Field_Gn(*m_vt1, 0, *m_Ut2, 0, *m_eta3, 0);
             mult_Field_Gd(*m_vt2, 0, *m_U, nu, zeta, 0);
@@ -324,10 +327,9 @@ void Force_F_CloverTerm::force_udiv1_impl(Field_G &force, const Field_F &zeta, c
 
             // R(7)
             mult_Field_Gd(*m_vt1, 0, *m_U, nu, *m_eta3, 0);
-            mult_Field_Gn(*m_vt2, 0, *m_U, mu, *m_zeta_mu, 0);
             m_shift->backward(*m_vt3, *m_vt1, mu);
             m_shift->forward(*m_vt1, *m_vt3, nu);
-            mult_Field_Gd(*m_vt4, 0, *m_U, nu, *m_vt2, 0);
+            mult_Field_Gd(*m_vt4, 0, *m_U, nu, *m_U_zeta_mu, 0);
             m_shift->forward(*m_vt2, *m_vt4, nu);
             tensorProd_Field_F(*m_force1, *m_vt2, *m_vt1);
             axpy(force, mu, -1.0, *m_force1, 0);

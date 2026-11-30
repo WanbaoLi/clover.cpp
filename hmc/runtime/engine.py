@@ -140,6 +140,7 @@ class Native:
                 "KRYLOV",
                 "MG_NORMAL",
                 "HMC_LIGHT_TIMING",
+                "RHMC_TIMING",
             ):
                 rows.append(fields)
         raise RuntimeError(self.kind + " worker failed: " + "\n".join(dict.fromkeys(errors + tail)))
@@ -171,7 +172,7 @@ class Dynamics:
     ):
         require(0 <= chrono_depth <= 7, "chrono depth must be 0..7")
         require(light_solver in ("cg", "mg", "mg-reuse", "mg-shared"), "unsupported light solver")
-        require(strange_solver in ("shared", "independent"), "unsupported strange solver")
+        require(strange_solver in ("shared", "shared-joint", "independent"), "unsupported strange solver")
         validate_cg_budget(light_solver, light_cg_max_iterations)
         self.light_cg_max_iterations = light_cg_max_iterations
         self.chrono_depth = chrono_depth

@@ -172,7 +172,7 @@ def fresh(args):
     )
     require(math.prod(dims) <= 2147483647 // 72, "volume too large for this Bridge++ configuration")
     require(
-        args.strange_solver in ("shared", "independent"), "unsupported strange solver environment"
+        args.strange_solver in ("shared", "shared-joint", "independent"), "unsupported strange solver environment"
     )
     validate_light_solver(args.light_solver, dims)
     cfg = dict(
@@ -378,7 +378,7 @@ def main():
     )
     start.add_argument(
         "--strange-solver",
-        choices=("shared", "independent"),
+        choices=("shared", "shared-joint", "independent"),
         default=os.environ.get("CLOVER_HMC_STRANGE_SOLVER", "shared"),
         help="strange shifted-system strategy",
     )
