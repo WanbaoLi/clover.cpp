@@ -119,6 +119,14 @@ about 1.9 GiB more spinor storage across all ranks than `shared`. Each pole
 still receives a true-residual check. Force-only requests and heatbath use
 their usual single set of poles with either option.
 
+For HMC with `mg-shared`, `CLOVER_HMC_BASIS_UPDATE_INTERVAL=4` refreshes
+the retained low-mode basis after every fourth gauge change. This option
+defaults to zero. Experiments can enable `CLOVER_HMC_AFFINE_COARSE=1`
+at the same time. Use the same solver settings when resuming a timed run.
+
+`CLOVER_HMC_ARRAY_THREADS` sets the CPU threads used for the controller's
+independent site ranges during momentum updates. The default is one thread.
+
 ## Editing in VS Code
 
 The workspace uses four spaces for C, C++ and Python. In VS Code, the C/C++

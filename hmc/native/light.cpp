@@ -171,6 +171,11 @@ public:
 
 struct Multigrid {
     const std::string mode = solver_mode();
+    const int basis_interval = [] {
+        const char *value = std::getenv("CLOVER_HMC_BASIS_UPDATE_INTERVAL");
+        return value ? std::stoi(value) : 0;
+    }();
+    int gauge_changes = 0;
 #if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
     std::unique_ptr<LightHierarchy> cached;
 #endif
@@ -178,6 +183,7 @@ struct Multigrid {
     bool enabled() const { return mode == "mg" || mode == "mg-reuse" || mode == "mg-shared"; }
 
     void reset() {
+        gauge_changes = 0;
 #if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
         cached.reset();
 #endif
@@ -192,10 +198,16 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
     const double start = MPI_Wtime();
     std::unique_ptr<LightHierarchy> temporary;
     auto &hierarchy = mg.mode == "mg" ? temporary : mg.cached;
+    const bool refresh_basis = mg.mode == "mg-shared" && mg.basis_interval > 0 &&
+                               hierarchy && !hierarchy->same_gauge(fat) &&
+                               ++mg.gauge_changes % mg.basis_interval == 0;
+    bool reused = false;
     if (hierarchy && hierarchy->matches(mass, tolerance)) {
+        reused = true;
         timing.hierarchy = hierarchy->update(fat) ? "update" : "reuse";
         timing.update += MPI_Wtime() - start;
     } else if (mg.mode == "mg-shared" && hierarchy && hierarchy->can_seed(mass)) {
+        reused = true;
         hierarchy.reset(new LightHierarchy(fat, mass, tolerance, hierarchy.get()));
         timing.hierarchy = hierarchy->affine_retarget ? "affine" : "share";
         timing.update += MPI_Wtime() - start;
@@ -204,6 +216,12 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
         hierarchy.reset(new LightHierarchy(fat, mass, tolerance, nullptr));
         timing.hierarchy = "build";
         timing.setup += MPI_Wtime() - start;
+    }
+    if (refresh_basis && reused) {
+        const double refresh_start = MPI_Wtime();
+        hierarchy->solver.improve_setup_basis();
+        timing.update += MPI_Wtime() - refresh_start;
+        timing.hierarchy = "adaptive";
     }
     const double solve_start = MPI_Wtime();
     auto &dirac = *hierarchy->dirac;

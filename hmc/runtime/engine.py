@@ -1,5 +1,6 @@
 """Bridge++ process adapter and the two-level force-gradient update."""
 
+from concurrent.futures import ThreadPoolExecutor
 import contextlib
 import json
 import math
@@ -184,6 +185,9 @@ class Dynamics:
         self.shape = (self.vol, 4, 3, 3)
         self.work = {}
         self.stack = contextlib.ExitStack()
+        array_threads = int(os.environ.get("CLOVER_HMC_ARRAY_THREADS", "1"))
+        require(array_threads > 0, "CLOVER_HMC_ARRAY_THREADS must be positive")
+        self.momentum_pool = None
         options = {
             "light": {"CLOVER_HMC_LIGHT_SOLVER": light_solver},
             "strange": {"CLOVER_HMC_STRANGE_SOLVER": strange_solver},
@@ -193,6 +197,8 @@ class Dynamics:
                 w = Native(kind, dims, scratch, options.get(kind))
                 self.stack.callback(w.close)
                 self.work[kind] = w
+            if array_threads > 1:
+                self.momentum_pool = self.stack.enter_context(ThreadPoolExecutor(array_threads))
         except BaseException:
             self.stack.close()
             raise
@@ -380,14 +386,34 @@ class Dynamics:
         w.call(u, mode=1, mass=dt)
         return w.gauge("moved.bin")
 
+    def projected_kick(self, force, scale, momentum=None):
+        block = 8192
+
+        def tile(sites):
+            increment = scale * force[sites]
+            return project(increment if momentum is None else momentum[sites] + increment)
+
+        if self.momentum_pool is None or len(force) <= block:
+            return tile(slice(None))
+
+        result = np.empty_like(force)
+
+        def write_tile(begin):
+            sites = slice(begin, begin + block)
+            result[sites] = tile(sites)
+
+        for _ in self.momentum_pool.map(write_tile, range(0, len(force), block)):
+            pass
+        return result
+
     def kick(self, u, p, dt, group, force_only=False):
         f, _, _ = self.field(group, u, md=True, force_only=force_only)
-        return project(p + (0.5 * dt) * f)
+        return self.projected_kick(f, 0.5 * dt, p)
 
     def middle(self, u, p, h, group):
         force_only = group == "outer"
         f, _, _ = self.field(group, u, md=True, force_only=force_only)
-        shift = self.drift(u, project(0.5 * h * h / 24 * f), 1.0)
+        shift = self.drift(u, self.projected_kick(f, 0.5 * h * h / 24), 1.0)
         return self.kick(shift, p, h * 2 / 3, group, force_only=force_only)
 
     def inner(self, u, p, length, n):

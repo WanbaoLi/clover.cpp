@@ -114,6 +114,8 @@ public:
     void run_setup();
     // Rebuild the coarse operator after updating the fine gauge, using the current basis.
     void refresh_coarse_operator();
+    // Apply one adaptive setup iteration to the current basis on the current gauge.
+    void improve_setup_basis();
     // Copy a compatible setup basis, then project this hierarchy's fine operator.
     void reuse_basis_from(const ASolver_MG &source, double hopping_ratio = 0.0);
     void run_setup(std::vector<SetupField> &testvec_work);

@@ -1038,81 +1038,40 @@ void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afop
 
 #pragma omp barrier
 
-    // 粗粒度 clover：
-    //  I = 2*i1 + chirality1
-    //  J = 2*i2 + chirality2
-    //  JI = (2*num_vectors)*J + I
-    //  <J|D|I>
+    // The inner product and matrix assembly use the same block partition.
+    // Synchronize only before another thread can overwrite a projected field.
+    assert(index_block.coarse_nvol() == coarse_nvol);
+    const auto project_column = [&](real_t *out, int column) {
+        fine_afopr->project_chiral(workvec3, workvec2, -1);
+        fine_afopr->project_chiral(workvec4, workvec2, 1);
+#pragma omp barrier
+        for (int vector = 0; vector < num_vectors; ++vector) {
+            block_dotc(tmp_buffer1.data(), atestvec[vector], workvec3, index_block);
+            block_dotc(tmp_buffer2.data(), atestvec[vector], workvec4, index_block);
+            const int row = 2 * vector;
+            for (int site = coarse_is; site < coarse_ns; ++site) {
+                out[index_coarse.idx_Gr(row, column, site, 0)] += real(tmp_buffer1[site]);
+                out[index_coarse.idx_Gi(row, column, site, 0)] += imag(tmp_buffer1[site]);
+                out[index_coarse.idx_Gr(row + 1, column, site, 0)] += real(tmp_buffer2[site]);
+                out[index_coarse.idx_Gi(row + 1, column, site, 0)] += imag(tmp_buffer2[site]);
+            }
+        }
+#pragma omp barrier
+    };
 
-    for (int i1 = 0; i1 < num_vectors; ++i1) {
-        for (int ch1 = -1; ch1 < 2; ch1 += 2) { // ch=-1,+1
-            fine_afopr->project_chiral(workvec1, atestvec[i1], ch1);
-
-            // 对角块：“clover”
+    for (int vector = 0; vector < num_vectors; ++vector) {
+        for (int chirality = -1; chirality <= 1; chirality += 2) {
+            const int column = 2 * vector + (chirality + 1) / 2;
+            fine_afopr->project_chiral(workvec1, atestvec[vector], chirality);
             fine_afopr->mult_dd(workvec2, workvec1);
-            real_t *out = out_clov;
-            int I = 2 * i1 + (ch1 + 1) / 2;
-
-            fine_afopr->project_chiral(workvec3, workvec2, -1);
-            fine_afopr->project_chiral(workvec4, workvec2, 1);
-#pragma omp barrier
-            for (int i2 = 0; i2 < num_vectors; ++i2) {
-                block_dotc(&tmp_buffer1[0], atestvec[i2], workvec3, index_block);
-                block_dotc(&tmp_buffer2[0], atestvec[i2], workvec4, index_block);
-
-                int J = 2 * i2;
-                for (int s = coarse_is; s < coarse_ns; s++) {
-                    int idx_r = index_coarse.idx_Gr(J, I, s, 0);
-                    int idx_i = index_coarse.idx_Gi(J, I, s, 0);
-                    out[idx_r] += real(tmp_buffer1[s]);
-                    out[idx_i] += imag(tmp_buffer1[s]);
-                }
-
-                ++J;
-                for (int s = coarse_is; s < coarse_ns; s++) {
-                    int idx_r = index_coarse.idx_Gr(J, I, s, 0);
-                    int idx_i = index_coarse.idx_Gi(J, I, s, 0);
-                    out[idx_r] += real(tmp_buffer2[s]);
-                    out[idx_i] += imag(tmp_buffer2[s]);
-                }
-#pragma omp barrier
-            } // i2
-
-            // 跳跃块：“gauge”
-            for (int mu = 0; mu < 4; mu++) {
+            project_column(out_clov, column);
+            for (int mu = 0; mu < 4; ++mu) {
                 workvec2.set(0.0);
                 fine_afopr->mult_dup(workvec2, workvec1, mu);
-                real_t *out = out_gauge + mu * 2 * coarse_Nc2 * coarse_nvol;
-                // mu 放在最后
-
-                int I = 2 * i1 + (ch1 + 1) / 2;
-                fine_afopr->project_chiral(workvec3, workvec2, -1);
-                fine_afopr->project_chiral(workvec4, workvec2, 1);
-#pragma omp barrier
-                for (int i2 = 0; i2 < num_vectors; ++i2) {
-                    block_dotc(&tmp_buffer1[0], atestvec[i2], workvec3, index_block);
-                    block_dotc(&tmp_buffer2[0], atestvec[i2], workvec4, index_block);
-
-                    int J = 2 * i2;
-                    for (int s = coarse_is; s < coarse_ns; ++s) {
-                        int idx_r = index_coarse.idx_Gr(J, I, s, 0);
-                        int idx_i = index_coarse.idx_Gi(J, I, s, 0);
-                        out[idx_r] += real(tmp_buffer1[s]);
-                        out[idx_i] += imag(tmp_buffer1[s]);
-                    }
-
-                    ++J;
-                    for (int s = coarse_is; s < coarse_ns; ++s) {
-                        int idx_r = index_coarse.idx_Gr(J, I, s, 0);
-                        int idx_i = index_coarse.idx_Gi(J, I, s, 0);
-                        out[idx_r] += real(tmp_buffer2[s]);
-                        out[idx_i] += imag(tmp_buffer2[s]);
-                    }
-#pragma omp barrier
-                } // i2
-            } // mu
+                project_column(out_gauge + mu * 2 * coarse_Nc2 * coarse_nvol, column);
+            }
         }
-    } // i1, ch1
+    }
     // 重新缩放算符，因为 project_chiral 不含 1/2 因子
     m_U.scal(0.25);
     m_Clov.scal(0.25);

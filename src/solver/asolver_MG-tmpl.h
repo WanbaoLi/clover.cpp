@@ -318,6 +318,20 @@ template <typename FineField> void ASolver_MG<FineField>::run_setup() {
     timer_setup.report();
 }
 
+template <typename FineField> void ASolver_MG<FineField>::improve_setup_basis() {
+    ThreadManager::assert_single_thread(class_name);
+    m_timer_gramschmidt.reset(new Timer("Gramschmidt during basis update"));
+    m_timer_generate_coarse_op.reset(new Timer("Coarse projection during basis update"));
+    std::vector<SetupField> work(m_nvec);
+    for (auto &v : work)
+        v.reset(m_afopr_fineF->field_nin(), m_afopr_fineF->field_nvol(),
+                m_afopr_fineF->field_nex());
+#pragma omp parallel
+    {
+        run_setup_iterative(1, work);
+    }
+}
+
 template <typename FineField>
 void ASolver_MG<FineField>::run_setup_initial(std::vector<SetupField> &testvec_work) {
 
