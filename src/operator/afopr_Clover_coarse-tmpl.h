@@ -1002,6 +1002,9 @@ template <typename AFIELD> void AFopr_Clover_coarse<AFIELD>::set_list() {
 template <typename AFIELD>
 void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afopr_,
                                                      const std::vector<AFIELD> &atestvec) {
+#pragma omp single
+    m_basis_gram.reset();
+
     int ith, nth, coarse_is, coarse_ns;
     const int coarse_nvol = m_U.nvol();
     set_threadtask(ith, nth, coarse_is, coarse_ns, coarse_nvol);
@@ -1114,6 +1117,71 @@ void AFopr_Clover_coarse<AFIELD>::generate_coarse_op(AFopr_dd<AFIELD> *fine_afop
     m_U.scal(0.25);
     m_Clov.scal(0.25);
 #pragma omp barrier
+
+    finish_coarse_op();
+}
+
+template <typename AFIELD>
+void AFopr_Clover_coarse<AFIELD>::retarget_mass(const AFopr_Clover_coarse &source,
+                                               AFopr_dd<AFIELD> *fine,
+                                               const std::vector<AFIELD> &testvec, double ratio) {
+    assert(ratio > 0.0 && m_U.check_size(source.m_U) && m_Clov.check_size(source.m_Clov));
+    const bool build_gram = !source.m_basis_gram;
+#pragma omp single
+    {
+        m_basis_gram = source.m_basis_gram;
+        if (build_gram) {
+            m_basis_gram.reset(new AFIELD(m_Clov.nin(), m_Clov.nvol(), m_Clov.nex()));
+        }
+    }
+
+    if (build_gram) {
+        // Keep P^dagger P explicitly to account for finite-precision orthogonalization.
+        m_basis_gram->set(0.0);
+        const std::vector<int> coarse_lattice = {m_Nx, m_Ny, m_Nz, m_Nt};
+        AIndex_block_lex<real_t, QXS> block(coarse_lattice);
+        AIndex_coarse_lex<real_t, QXS> index(m_Nx, m_Ny, m_Nz, m_Nt, m_num_testvectors, 2);
+        auto *clover = static_cast<AFopr_Clover_dd<AFIELD> *>(fine);
+        int ith, nth, begin, end;
+        set_threadtask(ith, nth, begin, end, m_Clov.nvol());
+#pragma omp barrier
+        for (int i = 0; i < m_num_testvectors; ++i) {
+            for (int ch = 0; ch < 2; ++ch) {
+                clover->project_chiral(workvec1, testvec[i], 2 * ch - 1);
+                for (int j = 0; j < m_num_testvectors; ++j) {
+                    block_dotc(tmp_buffer1.data(), testvec[j], workvec1, block);
+                    const int row = 2 * j + ch, col = 2 * i + ch;
+                    for (int site = begin; site < end; ++site) {
+                        const auto value = tmp_buffer1[site] * real_t(0.5);
+                        m_basis_gram->set(index.idx_Gr(row, col, site, 0), real(value));
+                        m_basis_gram->set(index.idx_Gi(row, col, site, 0), imag(value));
+                    }
+#pragma omp barrier
+                }
+            }
+        }
+    }
+
+    // For D(kappa) = I - kappa K and unchanged P and gauge:
+    // P^dag D(kappa') P = ratio * P^dag D(kappa) P + (1-ratio) * P^dag P.
+    const auto *gram = m_basis_gram->ptr(0);
+#pragma omp for
+    for (int i = 0; i < m_Clov.ntot(); ++i) {
+        m_Clov.ptr(0)[i] = real_t(ratio * source.m_Clov.ptr(0)[i] + (1.0 - ratio) * gram[i]);
+    }
+#pragma omp for
+    for (int i = 0; i < m_U.ntot(); ++i) {
+        m_U.ptr(0)[i] = real_t(ratio * source.m_U.ptr(0)[i]);
+    }
+    finish_coarse_op();
+}
+
+template <typename AFIELD>
+void AFopr_Clover_coarse<AFIELD>::finish_coarse_op() {
+    int ith, nth, coarse_is, coarse_ns;
+    set_threadtask(ith, nth, coarse_is, coarse_ns, m_Clov.nvol());
+    const int num_vectors = m_num_testvectors;
+    AIndex_coarse_lex<real_t, QXS> index_coarse(m_Nx, m_Ny, m_Nz, m_Nt, num_vectors, 2);
 
     // 预计算每个粗格点上的 ncol x ncol 复数对角块逆矩阵 m_Clov_inv（借鉴 QUDA Xinv）
     {

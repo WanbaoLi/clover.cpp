@@ -108,7 +108,10 @@ mass and tolerance. Pseudofermion refresh clears the cache. When the gauge
 changes, the worker updates the fine operators and projects the new coarse
 operator onto the retained basis. Use `--light-solver mg-shared` to keep that basis
 when switching to an equal or heavier Hasenbusch mass. The destination mass
-gets its own fine and coarse operators. A lighter encountered mass builds
+gets its own fine and coarse operators. Set `CLOVER_HMC_AFFINE_COARSE=1`
+with `mg-shared` to test scaling the existing projected matrices when both
+the gauge and basis are shared. This experimental option retains the
+fine-grid true-residual check and defaults to off. A lighter encountered mass builds
 a new basis. The strange-quark rational approximation uses multishift CG.
 Use `--strange-solver shared-joint` to solve both sets of poles with one Krylov
 sequence when a request needs both action and force. At 24^3 x 64 this uses

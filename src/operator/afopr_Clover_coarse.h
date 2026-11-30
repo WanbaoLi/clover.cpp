@@ -9,6 +9,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <memory>
 
 #include <string>
 using std::string;
@@ -54,6 +55,7 @@ protected:
     AFIELD m_U;
     AFIELD m_Clov;
     AFIELD m_Clov_inv;
+    std::shared_ptr<AFIELD> m_basis_gram;
     AFIELD m_v1;
 
     std::string m_repr; //!< gamma 矩阵表示
@@ -137,6 +139,9 @@ public:
 
     void generate_coarse_op(AFopr_dd<AFIELD> *fine_afopr, const std::vector<AFIELD> &testvec);
 
+    void retarget_mass(const AFopr_Clover_coarse &source, AFopr_dd<AFIELD> *fine,
+                       const std::vector<AFIELD> &testvec, double ratio);
+
     //! 返回内部自由度大小参数。
     int field_nin() { return 2 * m_Nc; }
 
@@ -169,6 +174,8 @@ public:
     }
 
 private:
+    void finish_coarse_op();
+
     //! 初始化设置。
     void init();
 

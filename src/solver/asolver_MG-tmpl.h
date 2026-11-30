@@ -272,7 +272,7 @@ template <typename FineField> void ASolver_MG<FineField>::refresh_coarse_operato
 }
 
 template <typename FineField>
-void ASolver_MG<FineField>::reuse_basis_from(const ASolver_MG &source) {
+void ASolver_MG<FineField>::reuse_basis_from(const ASolver_MG &source, double hopping_ratio) {
     ThreadManager::assert_single_thread(class_name);
     assert(m_nvec == source.m_nvec && m_sap_block_size == source.m_sap_block_size);
     const auto &vectors = *source.m_multigrid->get_testvectors();
@@ -280,7 +280,17 @@ void ASolver_MG<FineField>::reuse_basis_from(const ASolver_MG &source) {
     {
         m_multigrid->set_testvectors(vectors);
     }
-    refresh_coarse_operator();
+    if (hopping_ratio > 0.0) {
+        auto *coarse = static_cast<FoprCoarse_t *>(m_afopr_coarse.get());
+        const auto *old = static_cast<const FoprCoarse_t *>(source.m_afopr_coarse.get());
+#pragma omp parallel
+        {
+            coarse->retarget_mass(*old, m_afopr_fineF, *m_multigrid->get_testvectors(),
+                                  hopping_ratio);
+        }
+    } else {
+        refresh_coarse_operator();
+    }
 }
 
 template <typename FineField> void ASolver_MG<FineField>::run_setup() {

@@ -128,10 +128,14 @@ public:
         solver.set_foprD(dirac.get());
         solver.set_foprF(packed.get());
         solver.init_solver();
-        if (previous)
-            solver.reuse_basis_from(previous->solver);
-        else
+        if (previous) {
+            const char *opt = std::getenv("CLOVER_HMC_AFFINE_COARSE");
+            affine_retarget = opt && std::strcmp(opt, "1") == 0 && previous->same_gauge(gauge);
+            const double ratio = affine_retarget ? (4.0 + previous->mass) / (4.0 + mass) : 0.0;
+            solver.reuse_basis_from(previous->solver, ratio);
+        } else {
             solver.run_setup();
+        }
     }
 
     bool matches(double requested_mass, double requested_tolerance) const {
@@ -140,12 +144,16 @@ public:
 
     bool can_seed(double requested_mass) const { return requested_mass >= basis_mass; }
 
-    bool update(Field &fat) {
+    bool same_gauge(const Field &fat) const {
         const auto bytes = static_cast<size_t>(fat.ntot()) * sizeof(double);
         int changed = std::memcmp(gauge.ptr(0), fat.ptr(0), bytes) != 0;
         int changed_any = 0;
         Communicator::reduce_max(1, &changed_any, &changed, 0);
-        if (!changed_any)
+        return !changed_any;
+    }
+
+    bool update(Field &fat) {
+        if (same_gauge(fat))
             return false;
         copy(gauge, fat);
         dirac->set_config(&gauge);
@@ -154,6 +162,7 @@ public:
         return true;
     }
 
+    bool affine_retarget = false;
     std::unique_ptr<AFopr_Clover<DoubleField>> dirac;
     std::unique_ptr<AFopr_Clover_dd<FloatField>> packed;
     ASolver_MG<DoubleField> solver;
@@ -188,7 +197,7 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
         timing.update += MPI_Wtime() - start;
     } else if (mg.mode == "mg-shared" && hierarchy && hierarchy->can_seed(mass)) {
         hierarchy.reset(new LightHierarchy(fat, mass, tolerance, hierarchy.get()));
-        timing.hierarchy = "share";
+        timing.hierarchy = hierarchy->affine_retarget ? "affine" : "share";
         timing.update += MPI_Wtime() - start;
     } else {
         hierarchy.reset();
