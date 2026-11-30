@@ -106,7 +106,10 @@ optional MG correction via `clover-hmc run --light-solver mg`. Use
 `--light-solver mg-reuse` to retain one hierarchy per light worker for a given
 mass and tolerance. Pseudofermion refresh clears the cache. When the gauge
 changes, the worker updates the fine operators and projects the new coarse
-operator onto the retained basis. The strange-quark rational approximation uses multishift CG.
+operator onto the retained basis. Use `--light-solver mg-shared` to keep that basis
+when switching to an equal or heavier Hasenbusch mass. The destination mass
+gets its own fine and coarse operators. A lighter encountered mass builds
+a new basis. The strange-quark rational approximation uses multishift CG.
 
 ## Editing in VS Code
 

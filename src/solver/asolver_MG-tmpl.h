@@ -271,6 +271,18 @@ template <typename FineField> void ASolver_MG<FineField>::refresh_coarse_operato
     }
 }
 
+template <typename FineField>
+void ASolver_MG<FineField>::reuse_basis_from(const ASolver_MG &source) {
+    ThreadManager::assert_single_thread(class_name);
+    assert(m_nvec == source.m_nvec && m_sap_block_size == source.m_sap_block_size);
+    const auto &vectors = *source.m_multigrid->get_testvectors();
+#pragma omp parallel
+    {
+        m_multigrid->set_testvectors(vectors);
+    }
+    refresh_coarse_operator();
+}
+
 template <typename FineField> void ASolver_MG<FineField>::run_setup() {
     ThreadManager::assert_single_thread(class_name);
 

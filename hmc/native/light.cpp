@@ -87,12 +87,13 @@ using DoubleField = AField<double, QXS>;
 using FloatField = AField<float, QXS>;
 
 class LightHierarchy {
-    const double mass, tolerance;
+    const double mass, tolerance, basis_mass;
     Field_G gauge;
 
 public:
-    LightHierarchy(Field &fat, double mass, double tolerance)
-        : mass(mass), tolerance(tolerance), gauge(fat) {
+    LightHierarchy(Field &fat, double mass, double tolerance, const LightHierarchy *previous)
+        : mass(mass), tolerance(tolerance), basis_mass(previous ? previous->basis_mass : mass),
+          gauge(fat) {
         const auto block = sap_blocks(dimensions);
         Parameters fermion, level, settings;
         fermion.set_string("fermion_type", "Clover");
@@ -127,12 +128,17 @@ public:
         solver.set_foprD(dirac.get());
         solver.set_foprF(packed.get());
         solver.init_solver();
-        solver.run_setup();
+        if (previous)
+            solver.reuse_basis_from(previous->solver);
+        else
+            solver.run_setup();
     }
 
     bool matches(double requested_mass, double requested_tolerance) const {
         return mass == requested_mass && tolerance == requested_tolerance;
     }
+
+    bool can_seed(double requested_mass) const { return requested_mass >= basis_mass; }
 
     bool update(Field &fat) {
         const auto bytes = static_cast<size_t>(fat.ntot()) * sizeof(double);
@@ -160,7 +166,7 @@ struct Multigrid {
     std::unique_ptr<LightHierarchy> cached;
 #endif
 
-    bool enabled() const { return mode == "mg" || mode == "mg-reuse"; }
+    bool enabled() const { return mode == "mg" || mode == "mg-reuse" || mode == "mg-shared"; }
 
     void reset() {
 #if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
@@ -176,13 +182,17 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
 #if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
     const double start = MPI_Wtime();
     std::unique_ptr<LightHierarchy> temporary;
-    auto &hierarchy = mg.mode == "mg-reuse" ? mg.cached : temporary;
+    auto &hierarchy = mg.mode == "mg" ? temporary : mg.cached;
     if (hierarchy && hierarchy->matches(mass, tolerance)) {
         timing.hierarchy = hierarchy->update(fat) ? "update" : "reuse";
         timing.update += MPI_Wtime() - start;
+    } else if (mg.mode == "mg-shared" && hierarchy && hierarchy->can_seed(mass)) {
+        hierarchy.reset(new LightHierarchy(fat, mass, tolerance, hierarchy.get()));
+        timing.hierarchy = "share";
+        timing.update += MPI_Wtime() - start;
     } else {
         hierarchy.reset();
-        hierarchy.reset(new LightHierarchy(fat, mass, tolerance));
+        hierarchy.reset(new LightHierarchy(fat, mass, tolerance, nullptr));
         timing.hierarchy = "build";
         timing.setup += MPI_Wtime() - start;
     }

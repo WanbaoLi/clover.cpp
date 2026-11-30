@@ -1,7 +1,7 @@
 #include "runtime/bridge_setup.h"
-#include "operator/fopr_Clover.h"
-#include "operator/fopr_Smeared.h"
+#include "operator/fopr_CloverTerm.h"
 #include "force/force_F_Smeared.h"
+#include "force/force_F_CloverTerm.h"
 #include "gauge/forceSmear_APE.h"
 #include "gauge/projection_Stout_SU3.h"
 #include "gauge/smear_APE.h"
@@ -21,9 +21,8 @@ void evaluate(double mass, int nf, bool unit, double h) {
     ForceSmear_APE ds(&proj, sp);
     Director_Smear director(&smear);
     director.set_parameters(1);
-    Fopr_Clover kernel("Dirac");
+    Imp::Fopr_CloverTerm kernel("Dirac");
     kernel.set_parameters(kap, coeff, {1, 1, 1, -1});
-    Fopr_Smeared op(&kernel, &director);
     Field_G u(volume, 4), f(volume, 4), tmp(volume, 4);
     Field_F e(volume, 1), v(volume, 1), g5v(volume, 1);
     for (int i = 0; i < volume; ++i)
@@ -32,24 +31,39 @@ void evaluate(double mass, int nf, bool unit, double h) {
             for (int n = 0; n < 9; ++n)
                 u.set_ri(n, i, mu, m[n].real(), m[n].imag());
         }
-    op.set_config(&u);
-    op.set_mode("D");
-    FixedGaugeCloverForce derivative(director.get_config(), kap, coeff, {1, 1, 1, -1});
+    director.set_config(&u);
+    kernel.set_config(director.get_config());
+    kernel.set_mode("D");
+    // Both vectors lie on the same parity. The Wilson hopping derivative vanishes.
+    Force_F_CloverTerm derivative("Dirac");
+    derivative.set_parameters(kap, coeff, {1, 1, 1, -1});
     Force_F_Smeared force(&derivative, &ds, &director);
+    if (!unit && h == 0.)
+        force.set_config(&u);
     for (int cb = 0; cb < 2; ++cb) {
         // 局部 x 长度为偶数时，每个 x 对中恰好有一个该宇称的格点。
+        std::vector<int> sites(half_volume);
+        for (int i = 0; i < half_volume; ++i)
+            sites[i] = 2 * i + (parity(2 * i) != cb);
         std::vector<Mat12> blocks(half_volume);
+        const int threads = ThreadManager::get_num_threads_available();
         for (int j = 0; j < 12; ++j) {
             e.set(0.);
-            for (int i = 0; i < volume; ++i)
-                if (parity(i) == cb)
-                    e.set_ri(j % 3, j / 3, i, 0, 1., 0.);
-            op.mult(v, e);
-            for (int i = 0; i < volume; ++i)
-                if (parity(i) == cb)
-                    for (int k = 0; k < 12; ++k)
-                        blocks[i / 2][12 * k + j] =
-                            Z(v.cmp_r(k % 3, k / 3, i), v.cmp_i(k % 3, k / 3, i));
+#pragma omp parallel for if (threads > 1)
+            for (int i = 0; i < half_volume; ++i)
+                e.set_ri(j % 3, j / 3, sites[i], 0, 1., 0.);
+            // The Wilson hopping term joins opposite parities. Only I - sigmaF
+            // enters the local determinant block.
+#pragma omp parallel if (threads > 1)
+            {
+                kernel.mult(v, e);
+            }
+#pragma omp parallel for if (threads > 1)
+            for (int i = 0; i < half_volume; ++i)
+                for (int k = 0; k < 12; ++k) {
+                    const auto value = Z(v.cmp_r(k % 3, k / 3, sites[i]), v.cmp_i(k % 3, k / 3, sites[i]));
+                    blocks[i][12 * k + j] = double(k == j) - value;
+                }
         }
         long double total = 0;
         for (auto &block : blocks)
@@ -58,23 +72,27 @@ void evaluate(double mass, int nf, bool unit, double h) {
         hmc_mpi::report("LOGDET %d %d %d %.17g %.17g\n", nf, cb, int(unit), h, double(total));
         if (!unit && h == 0.) {
             f.set(0.);
-            force.set_config(&u);
             for (int j = 0; j < 12; ++j) {
                 e.set(0.);
                 v.set(0.);
-                for (int i = 0; i < volume; ++i)
-                    if (parity(i) == cb) {
-                        e.set_ri(j % 3, j / 3, i, 0, 1., 0.);
-                        auto col = inverse_column(blocks[i / 2], j);
-                        for (int k = 0; k < 12; ++k)
-                            v.set_ri(k % 3, k / 3, i, 0, col[k].real(), col[k].imag());
-                    }
-#pragma omp parallel if (ThreadManager::get_num_threads_available() > 1)
+#pragma omp parallel for if (threads > 1)
+                for (int i = 0; i < half_volume; ++i) {
+                    const auto site = sites[i];
+                    e.set_ri(j % 3, j / 3, site, 0, 1., 0.);
+                    const auto col = inverse_column(blocks[i], j);
+                    for (int k = 0; k < 12; ++k)
+                        v.set_ri(k % 3, k / 3, site, 0, col[k].real(), col[k].imag());
+                }
+#pragma omp parallel if (threads > 1)
                 {
                     kernel.mult_gm5(g5v, v);
-                    force.force_core1(tmp, g5v, e);
+                    derivative.force_udiv1(tmp, g5v, e);
                     axpy(f, double(nf), tmp);
                 }
+            }
+#pragma omp parallel if (threads > 1)
+            {
+                force.project_fat_force(f);
             }
             hmc_mpi::report("DERIV %d %d %.17g\n", nf, cb, f.cmp_r(3, 0, 0) - f.cmp_r(1, 0, 0));
             save_force(f, "nf" + std::to_string(nf) + "_cb" + std::to_string(cb) + ".bin");
