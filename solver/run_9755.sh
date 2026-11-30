@@ -29,8 +29,8 @@ done
 shape=${given[--lattice]:-}
 method=${given[--method]:-auto}
 threads=${given[--threads]:-16}
-if [[ $threads != 16 && $threads != 32 ]]; then
-  echo "The 9755 launcher supports --threads 16 (16 MPI, 2/NUMA) or --threads 32 (8 MPI, 1/NUMA)." >&2
+if [[ $threads != 8 && $threads != 16 && $threads != 32 ]]; then
+  echo "The 9755 launcher supports --threads 16 (16 MPI, 2/NUMA), --threads 32 (8 MPI, 1/NUMA), or --threads 8 (32 MPI, 4/NUMA)." >&2
   exit 2
 fi
 ranks=$((256 / threads))
@@ -39,11 +39,7 @@ defaults=()
 if [[ ! ${given[--threads]+set} ]]; then defaults+=(--threads "$threads"); fi
 if [[ $shape == 24,24,24,64 && ( $method == mg || $method == auto ) ]]; then
   if [[ ! ${given[--grid]+set} && ! ${given[--sap-block]+set} ]]; then
-    if [[ $ranks == 16 ]]; then
-      defaults+=(--grid 1,1,2,8 --sap-block 4,4,4,4)
-    else
-      defaults+=(--grid 1,1,2,4 --sap-block 4,4,4,4)
-    fi
+    defaults+=(--grid "1,1,2,$((ranks / 2))" --sap-block 4,4,4,4)
   fi
   if [[ ! ${given[--nvec]+set} ]]; then defaults+=(--nvec 24); fi
   if [[ ! ${given[--setup-steps]+set} ]]; then defaults+=(--setup-steps 2); fi
