@@ -475,6 +475,12 @@ void ASolver_MG<FineField>::solve_batch(FineField *const *xs, const FineField *c
     m_outer_solver->solve_batch(xs, bs, nrhs, nconvs, diffs, iters_out);
 }
 
+template <typename FineField>
+void ASolver_MG<FineField>::solve_with_guess(FineField &x, const FineField &b, int &nconv,
+                                           real_t &diff) {
+    static_cast<ASolver_GCR<FineField> &>(*m_outer_solver).solve_with_guess(x, b, nconv, diff, true);
+}
+
 template <typename FineField> int ASolver_MG<FineField>::outer_iterations() const {
     return static_cast<const ASolver_GCR<FineField> &>(*m_outer_solver).iterations();
 }

@@ -134,6 +134,13 @@ Set `CLOVER_HMC_MG_TERMINAL_GCR_RESTART=8` to try a shorter GCR restart
 window for the terminal two-flavor solve. The default is 16, which is also
 the window used for the Hasenbusch mass-ratio solves.
 
+Set `CLOVER_HMC_TERMINAL_DIRAC_HISTORY=1` to reuse the two latest Dirac
+solutions for the terminal two-flavor force, one per inverse. GCR checks
+the initial residual using the current operator and falls back to a zero
+initial guess if its norm is at least half the zero-start norm. The
+solver keeps the original right-hand side for relative convergence
+checks. The history is cleared during the heatbath.
+
 `CLOVER_HMC_ARRAY_THREADS` sets the CPU threads used for the controller's
 independent site ranges during momentum updates. The default is one thread.
 

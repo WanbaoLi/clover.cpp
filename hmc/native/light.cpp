@@ -197,9 +197,14 @@ struct Multigrid {
         const char *value = std::getenv("CLOVER_HMC_MG_TERMINAL_GCR_RESTART");
         return value ? std::stoi(value) : 16;
     }();
+    const bool terminal_history = [] {
+        const char *value = std::getenv("CLOVER_HMC_TERMINAL_DIRAC_HISTORY");
+        return value && std::strcmp(value, "1") == 0;
+    }();
     int gauge_changes = 0;
 #if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
     std::unique_ptr<LightHierarchy> cached;
+    std::unique_ptr<DoubleField> history[2];
 #endif
 
     bool enabled() const { return mode == "mg" || mode == "mg-reuse" || mode == "mg-shared"; }
@@ -208,6 +213,8 @@ struct Multigrid {
         gauge_changes = 0;
 #if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
         cached.reset();
+        for (auto &previous : history)
+            previous.reset();
 #endif
     }
 };
@@ -256,14 +263,26 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
     Field_F source(volume, 1), full(volume, 1), odd(half_volume, 1), weighted(half_volume, 1);
     DoubleField b(source.nin(), volume, 1), solution(source.nin(), volume, 1);
     int calls = 0;
-    auto invert = [&](const Field_F &in, Field_F &out) {
+    auto invert = [&](const Field_F &in, Field_F &out, int slot) {
+        auto &previous = mg.history[slot];
+        const bool keep_history = terminal && mg.terminal_history;
+        const bool warm = keep_history && previous;
+        if (keep_history && !previous)
+            previous.reset(new DoubleField(source.nin(), volume, 1));
         int count = 0;
         double diff = 0;
 #pragma omp parallel
         {
             dirac.convert(b, in);
             solution.set(0.0);
-            solver.solve(solution, b, count, diff);
+            if (warm) {
+                copy(solution, *previous);
+                solver.solve_with_guess(solution, b, count, diff);
+            } else {
+                solver.solve(solution, b, count, diff);
+            }
+            if (keep_history)
+                copy(*previous, solution);
             dirac.reverse(out, solution);
         }
         calls += count;
@@ -272,14 +291,14 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
     source.set(0.0);
     op.idx.reverseField(source, residual, 1);
     mult_GM(full, op.gamma5, source);
-    invert(full, source);
+    invert(full, source, 0);
     mult_GM(full, op.gamma5, source);
     op.idx.convertField(odd, full, 1);
     op.block.D(weighted, odd, 1); // (M^dag)^{-1}r = A_o S^{-dag} r
     op.block.D(odd, weighted, 1); // M^{-1} 的右端项：A_o (M^dag)^{-1}r
     source.set(0.0);
     op.idx.reverseField(source, odd, 1);
-    invert(source, full);
+    invert(source, full, 1);
     op.idx.convertField(odd, full, 1);
     axpy(x, 1.0, odd);
     timing.mg += MPI_Wtime() - solve_start;

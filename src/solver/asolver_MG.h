@@ -152,6 +152,7 @@ public:
     //! 返回浮点运算次数 [setup]。
     double flop_count_setup();
 
+    void solve_with_guess(FineField &x, const FineField &b, int &nconv, real_t &diff);
     int outer_iterations() const;
     void reset_flop_count();
 

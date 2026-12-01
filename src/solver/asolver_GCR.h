@@ -64,6 +64,10 @@ public:
     }
 
     void solve(Field &x, const Field &b, int &nconv, Real &diff) override {
+        solve_with_guess(x, b, nconv, diff, false);
+    }
+
+    void solve_with_guess(Field &x, const Field &b, int &nconv, Real &diff, bool warm) {
 #pragma omp master
         {
             m_preconditioner->reset_flop_count();
@@ -74,9 +78,13 @@ public:
         double vector_cost = 0, residual2 = 0;
         bool refreshed = true;
         if (b2 > 0) {
-            x.set(Real(0));
-            copy(m_residual, b);
-            residual2 = b2;
+            if (warm)
+                residual2 = refresh(x, b, applications, vector_cost);
+            if (!warm || !(residual2 < .25 * b2)) {
+                x.set(Real(0));
+                copy(m_residual, b);
+                residual2 = b2;
+            }
             while (iterations < m_budget && std::isfinite(residual2) &&
                    (refreshed ? residual2 > b2 * m_verified : residual2 > 0)) {
                 Field &z = m_directions[active];
