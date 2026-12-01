@@ -69,8 +69,14 @@ to select an interpreter. To run one small test trajectory:
     build/bin/clover-hmc run --dims 2 2 2 2 --seed 1703 --tau 0.12 \
       --outer-steps 1 --inner-steps 1 --output build/hmc-smoke
 
-The resume and export commands share the same checkpoint format. See
-build/bin/clover-hmc run --help for the archived Chroma restart option.
+The resume and export commands share the same checkpoint format. Use
+
+    build/bin/clover-hmc run --chroma-restart /path/to/archive.lime \
+      --light-solver mg-shared --strange-solver shared-joint --output build/hmc-replay
+
+for the supported 24³×64 cfg3000 and 32³×64 cfg10000 Chroma archives.
+The restart reads the embedded QDP++ seed, trajectory length, step counts,
+Clover coefficient and gauge-action tadpole factor.
 
 ## CPU kernels and source layout
 
@@ -80,7 +86,8 @@ Use the same CMake targets for all three CPU modes.
 - `avx512` compiles the portable kernels with AVX-512F and prefers 512-bit
   auto-vectorization. Run this build on an AVX-512F CPU.
 - `sve512` uses ARM ACLE intrinsics. It requires an SVE2 toolchain and
-  512-bit SVE vector length at runtime.
+  512-bit SVE vector length at runtime. It shares the 16-lane even-odd SAP
+  smoother for 4⁴ blocks with the AVX-512 build.
 
 Select a mode with `cmake -S . -B build -DCLOVER_QXS=avx512` or use the
 corresponding value above. The selected ISA flags also apply to code that includes the packed kernel headers.

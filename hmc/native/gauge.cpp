@@ -36,7 +36,8 @@ int main(int argc, char **argv) {
     Parameters pars;
     pars.set_double("beta", 6.2);
     pars.set_double("c_plaq", 1.0);
-    pars.set_double("c_rect", -1.0 / (20 * 0.855520 * 0.855520));
+    const double u0 = worker_parameter("CLOVER_HMC_WORKER_U0", 0.855520);
+    pars.set_double("c_rect", -1.0 / (20 * u0 * u0));
     pars.set_string("verbose_level", "Crucial");
     Action_G_Rectangle action(pars);
     Field_G u(volume, 4), force(volume, 4);

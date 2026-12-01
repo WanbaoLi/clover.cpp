@@ -171,6 +171,9 @@ class Dynamics:
         light_solver="cg",
         strange_solver="shared",
         light_cg_max_iterations=None,
+        *,
+        clover_coefficient=None,
+        gauge_u0=None,
     ):
         require(0 <= chrono_depth <= 7, "chrono depth must be 0..7")
         require(light_solver in ("cg", "mg", "mg-reuse", "mg-shared"), "unsupported light solver")
@@ -193,9 +196,18 @@ class Dynamics:
             "light": {"CLOVER_HMC_LIGHT_SOLVER": light_solver},
             "strange": {"CLOVER_HMC_STRANGE_SOLVER": strange_solver},
         }
+        profile_env = {}
+        for name, value in (
+            ("CLOVER_HMC_WORKER_CSW", clover_coefficient),
+            ("CLOVER_HMC_WORKER_U0", gauge_u0),
+        ):
+            if value is not None:
+                require(math.isfinite(value) and value > 0, f"invalid HMC parameter {name}")
+                profile_env[name] = str(value)
         try:
             for kind in ("light", "strange", "logdet", "gauge"):
-                w = Native(kind, dims, scratch, options.get(kind))
+                worker_env = dict(profile_env, **options.get(kind, {}))
+                w = Native(kind, dims, scratch, worker_env)
                 self.stack.callback(w.close)
                 self.work[kind] = w
             if array_threads > 1:

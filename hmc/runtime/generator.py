@@ -150,14 +150,10 @@ def validate_light_solver(solver, dims):
 def fresh(args):
     if args.chroma_restart is not None:
         require(args.gauge is None, "the Chroma checkpoint already supplies the initial gauge")
-        dims, number, words = chroma_restart(args.chroma_restart)
-        require(args.dims is None or tuple(args.dims) == dims, "Chroma restart geometry mismatch")
-        settings = PROFILE["default_integration"]
-        require(
-            (args.tau, args.outer_steps, args.inner_steps)
-            == (settings["tau"], settings["outer_steps"], settings["inner_steps"]),
-            "Chroma restart requires the embedded trajectory length and integration steps",
+        dims, number, words, settings = chroma_restart(
+            args.chroma_restart, include_parameters=True
         )
+        require(args.dims is None or tuple(args.dims) == dims, "Chroma restart geometry mismatch")
         gauge = args.chroma_restart
         pack_seed(words)
         rng_state = {"bit_generator": "QDP47", "words": words}
@@ -167,6 +163,15 @@ def fresh(args):
         gauge = args.gauge
         require(args.seed >= 0, "seed must be nonnegative")
         rng_state = np.random.PCG64(args.seed).state
+        settings = PROFILE["default_integration"]
+    integration = {}
+    for name in ("tau", "outer_steps", "inner_steps"):
+        override = getattr(args, name)
+        require(
+            args.chroma_restart is None or override is None or override == settings[name],
+            "Chroma restart requires the embedded trajectory length and integration steps",
+        )
+        integration[name] = settings[name] if override is None else override
     require(
         all(n >= 2 and n % 2 == 0 for n in dims), "all four extents must be even and at least 2"
     )
@@ -176,14 +181,14 @@ def fresh(args):
     )
     validate_light_solver(args.light_solver, dims)
     cfg = dict(
-        tau=args.tau,
-        outer_steps=args.outer_steps,
-        inner_steps=args.inner_steps,
+        **integration,
         light_solver=args.light_solver,
         strange_solver=args.strange_solver,
     )
     if args.chroma_restart is not None:
         cfg["delta_h_method"] = "chroma"
+        cfg["clover_coefficient"] = settings["clover_coefficient"]
+        cfg["gauge_u0"] = settings["gauge_u0"]
     require(
         0 < cfg["tau"]
         and math.isfinite(cfg["tau"])
@@ -227,12 +232,13 @@ def chroma_kinetic_energy(momentum):
     return value
 
 
-def chroma_action_offsets(volume):
+def chroma_action_offsets(volume, gauge_u0=None):
     # Native gauge actions subtract the cold field. The clover blocks use
     # hopping normalization. Restore the reference monomials' constant terms
     # before summing the potential in the order of the production XML.
     ref = PROFILE["chroma_action_conventions"]
-    c_rect = -1.0 / (20 * ref["gauge_u0"] * ref["gauge_u0"])
+    u0 = ref["gauge_u0"] if gauge_u0 is None else gauge_u0
+    c_rect = -1.0 / (20 * u0 * u0)
     return {
         "lw_tree_gauge": -ref["gauge_beta"] * volume * (6 + 12 * c_rect),
         "logdet_1flav": -12 * volume * math.log(4 + ref["strange_mass"]),
@@ -283,7 +289,7 @@ def step(dyn, u, state, rng, timings=False):
     reference = None
     if method == "chroma":
         reference = chroma_energy_difference(
-            start, end, chroma_action_offsets(math.prod(state["dims"]))
+            start, end, chroma_action_offsets(math.prod(state["dims"]), state["config"].get("gauge_u0"))
         )
         delta = reference["delta_h"]
     else:
@@ -360,12 +366,11 @@ def main():
     stream.add_argument(
         "--chroma-restart",
         type=Path,
-        help="continue an archived cfg3000-profile Chroma LIME checkpoint with its QDP++ seed",
+        help="continue a supported L24 or L32 Chroma LIME checkpoint with its QDP++ seed",
     )
     start.add_argument("--dims", type=int, nargs=4)
     start.add_argument("--gauge", type=Path, help="initial gauge; default is the identity")
-    default = PROFILE["default_integration"]
-    start.add_argument("--tau", type=float, default=default["tau"])
+    start.add_argument("--tau", type=float)
     start.add_argument(
         "--light-solver",
         choices=("cg", "mg", "mg-reuse", "mg-shared"),
@@ -389,8 +394,8 @@ def main():
         default=0,
         help="MD light normal-equation minimum-residual history (0..7)",
     )
-    start.add_argument("--outer-steps", type=int, default=default["outer_steps"])
-    start.add_argument("--inner-steps", type=int, default=default["inner_steps"])
+    start.add_argument("--outer-steps", type=int)
+    start.add_argument("--inner-steps", type=int)
     args = parser.parse_args()
     folder = args.output.resolve()
     args.output = folder
@@ -460,6 +465,8 @@ def main():
                     light,
                     strange,
                     cfg.get("light_cg_max_iterations"),
+                    clover_coefficient=cfg.get("clover_coefficient"),
+                    gauge_u0=cfg.get("gauge_u0"),
                 )
             ) as dyn,
         ):

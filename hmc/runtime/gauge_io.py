@@ -97,7 +97,7 @@ def read_lime(path, dims):
     )
 
 
-def chroma_restart(path):
+def chroma_restart(path, *, include_parameters=False):
     """Read the embedded production HMC profile and its checkpoint seed."""
     with open(path, "rb") as f:
         while True:
@@ -121,11 +121,12 @@ def chroma_restart(path):
         raise ValueError("expected four HMCTrj dimensions")
     traj.remove(traj.find("nrow"))
     canonical = ET.canonicalize(ET.tostring(traj), strip_text=True)
-    # Both archived L24 checkpoints contain this exact action/integrator.
-    if (
-        hashlib.sha256(canonical.encode()).hexdigest()
-        != "6c5085765b6f9f1c2cd02516de03c5cf04be6e6442e9ae9b92e2b927d4d83dc6"
-    ):
+    # The digests pin the Hamiltonian, integrator and solver settings in the archive.
+    supported = (
+        "6c5085765b6f9f1c2cd02516de03c5cf04be6e6442e9ae9b92e2b927d4d83dc6",
+        "0b4e3f7a8355595f254a992889ec0db9c3dd3b86d794d77b6fdfcd95a37fb807",
+    )
+    if hashlib.sha256(canonical.encode()).hexdigest() not in supported:
         raise ValueError("unsupported Chroma HMCTrj profile")
     mc = doc.find("MCControl")
     if mc is None or mc.findtext("NWarmUpUpdates") != "0" or mc.findtext("Cfg/reunit") != "false":
@@ -134,6 +135,16 @@ def chroma_restart(path):
     if number < 0:
         raise ValueError("invalid Chroma starting update")
     words = [int(node.text) for node in mc.findall("RNG/Seed/elem")]
+    if include_parameters:
+        integrator = traj.find("MDIntegrator")
+        parameters = dict(
+            tau=float(integrator.findtext("tau0")),
+            outer_steps=int(integrator.findtext("Integrator/n_steps")),
+            inner_steps=int(integrator.findtext("Integrator/SubIntegrator/n_steps")),
+            clover_coefficient=float(traj.findtext(".//clovCoeff")),
+            gauge_u0=float(traj.findtext(".//u0")),
+        )
+        return dims, number, words, parameters
     return dims, number, words
 
 

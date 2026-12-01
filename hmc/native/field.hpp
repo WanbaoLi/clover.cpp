@@ -194,9 +194,22 @@ static int volume = 0, half_volume = 0, global_volume = 0, max_iterations = 0;
 static double target = 0.0;
 static std::vector<int> dimensions;
 static std::vector<Matrix> gauge_store;
-constexpr double light_mass = -0.279, coeff = 1.160678675188, rho = 0.125;
+constexpr double light_mass = -0.279, rho = 0.125;
+static double coeff = 1.160678675188;
+
+inline double worker_parameter(const char *name, double fallback) {
+    const char *text = std::getenv(name);
+    if (!text)
+        return fallback;
+    size_t consumed = 0;
+    const double value = std::stod(text, &consumed);
+    if (text[consumed] || !std::isfinite(value) || value <= 0.0)
+        throw std::runtime_error(std::string("invalid HMC worker parameter: ") + name);
+    return value;
+}
 
 inline void initialize(int &argc, char **&argv, const char *thread_setting = nullptr) {
+    coeff = worker_parameter("CLOVER_HMC_WORKER_CSW", coeff);
     if (argc != 5 && argc != 9)
         throw std::runtime_error(
             "four lattice extents and an optional four-dimensional MPI grid required");
