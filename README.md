@@ -124,6 +124,12 @@ the retained low-mode basis after every fourth gauge change. This option
 defaults to zero. Experiments can enable `CLOVER_HMC_AFFINE_COARSE=1`
 at the same time. Use the same solver settings when resuming a timed run.
 
+For the terminal two-flavor force with `mg-shared`,
+`CLOVER_HMC_TERMINAL_PROJECTION_INTERVAL=4` allows the coarse preconditioner
+to span up to four gauge changes between projections. The fine operators
+and true-residual check use the current links. A low-mode basis update
+forces a projection. The default is one gauge change per projection.
+
 `CLOVER_HMC_ARRAY_THREADS` sets the CPU threads used for the controller's
 independent site ranges during momentum updates. The default is one thread.
 

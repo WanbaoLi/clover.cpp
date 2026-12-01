@@ -130,7 +130,8 @@ public:
         solver.init_solver();
         if (previous) {
             const char *opt = std::getenv("CLOVER_HMC_AFFINE_COARSE");
-            affine_retarget = opt && std::strcmp(opt, "1") == 0 && previous->same_gauge(gauge);
+            affine_retarget = opt && std::strcmp(opt, "1") == 0 &&
+                              previous->deferred_projections == 0 && previous->same_gauge(gauge);
             const double ratio = affine_retarget ? (4.0 + previous->mass) / (4.0 + mass) : 0.0;
             solver.reuse_basis_from(previous->solver, ratio);
         } else {
@@ -152,17 +153,26 @@ public:
         return !changed_any;
     }
 
-    bool update(Field &fat) {
-        if (same_gauge(fat))
-            return false;
-        copy(gauge, fat);
-        dirac->set_config(&gauge);
-        packed->set_config(&gauge);
+    const char *update(Field &fat, int projection_interval, bool force_projection) {
+        const bool changed = !same_gauge(fat);
+        if (changed) {
+            copy(gauge, fat);
+            dirac->set_config(&gauge);
+            packed->set_config(&gauge);
+            ++deferred_projections;
+        }
+        if (deferred_projections == 0)
+            return "reuse";
+        // Only the preconditioner may lag. Both fine operators use the current gauge.
+        if (!force_projection && deferred_projections < projection_interval)
+            return "lagged";
         solver.refresh_coarse_operator();
-        return true;
+        deferred_projections = 0;
+        return "update";
     }
 
     bool affine_retarget = false;
+    int deferred_projections = 0;
     std::unique_ptr<AFopr_Clover<DoubleField>> dirac;
     std::unique_ptr<AFopr_Clover_dd<FloatField>> packed;
     ASolver_MG<DoubleField> solver;
@@ -174,6 +184,10 @@ struct Multigrid {
     const int basis_interval = [] {
         const char *value = std::getenv("CLOVER_HMC_BASIS_UPDATE_INTERVAL");
         return value ? std::stoi(value) : 0;
+    }();
+    const int terminal_projection_interval = [] {
+        const char *value = std::getenv("CLOVER_HMC_TERMINAL_PROJECTION_INTERVAL");
+        return value ? std::max(1, std::stoi(value)) : 1;
     }();
     int gauge_changes = 0;
 #if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
@@ -193,7 +207,8 @@ struct Multigrid {
 // M=A_o^{-1} S，其中 S 为奇子空间的 Schur 补。完整 D 之逆的
 // 奇块即 S^{-1}。在 fat 链接上 D^dag=gamma5 D gamma5。
 inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Field &fat,
-                          double mass, double tolerance, Multigrid &mg, Timings &timing) {
+                          double mass, double tolerance, Multigrid &mg, Timings &timing,
+                          bool terminal = false) {
 #if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
     const double start = MPI_Wtime();
     std::unique_ptr<LightHierarchy> temporary;
@@ -204,7 +219,10 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
     bool reused = false;
     if (hierarchy && hierarchy->matches(mass, tolerance)) {
         reused = true;
-        timing.hierarchy = hierarchy->update(fat) ? "update" : "reuse";
+        const int projection_interval = terminal && mg.mode == "mg-shared"
+                                            ? mg.terminal_projection_interval
+                                            : 1;
+        timing.hierarchy = hierarchy->update(fat, projection_interval, refresh_basis);
         timing.update += MPI_Wtime() - start;
     } else if (mg.mode == "mg-shared" && hierarchy && hierarchy->can_seed(mass)) {
         reused = true;
@@ -404,7 +422,7 @@ void evaluate(double num, double den, bool ratio, int refresh_mode, LightGauge &
     timing.prepare = MPI_Wtime() - prepare_start;
     int it = 0;
     if (mg.enabled() && rr > initial * target * target) {
-        const int calls = hmc_light::correct_normal(x, r, M, *dr.get_config(), num, target, mg, timing);
+        const int calls = hmc_light::correct_normal(x, r, M, *dr.get_config(), num, target, mg, timing, !ratio);
         M.apply_normal(q, y, x);
         copy(r, rhs);
         axpy(r, -1., q);
