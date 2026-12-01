@@ -1,29 +1,32 @@
 /*!
-    @file    sap_eo_avx512.hpp
-    @brief   4x4x4x4 SAP 块奇偶分离 16 宽 AVX-512 ZMM MINRES 求解器（单精度）
+    @file    sap_eo_simd512.hpp
+    @brief   4x4x4x4 SAP 块奇偶分离 16 宽 AVX-512 / SVE-512 MINRES 求解器（单精度）
     @details
-      针对 4x4x4x4 SAP 块（128 偶格点 + 128 奇格点 = 各 8 条完整 512-bit ZMM 向量）：
+      针对 4x4x4x4 SAP 块（128 偶格点 + 128 奇格点 = 各 8 条完整 512-bit SIMD 向量）：
         1. 将规范场 U（含 ±mu 预聚集）及手征 Clover 矩阵 T_e / Tinv_o 预打包为块局域
            16 宽 SoA 布局，单块工作集 ~220 KB 完整驻留单核 1 MB L2 缓存；
         2. 奇偶完全分离，零无效掩码通道，全部 8 个跳跃方向 ±x/±y/±z/±t 均为单条
-           AVX-512 向量加载/置换指令，零标量循环；
+           SIMD 向量加载/置换，零标量循环；
         3. 块内 4 步 EO-Schur 补 MINRES 向量仅 12 KB，全程驻留 L1 缓存。
 */
 
-#ifndef SAP_EO_AVX512_HPP
-#define SAP_EO_AVX512_HPP
+#ifndef SAP_EO_SIMD512_HPP
+#define SAP_EO_SIMD512_HPP
 
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <vector>
 
-#ifdef __AVX512F__
-#include <immintrin.h>
+#include "kernels/sap_simd512.h"
+
+#if defined(CLOVER_SAP_SIMD512)
+
 
 #include "runtime/threadManager.h"
 
-namespace SapEOAVX512 {
+namespace SapEOSimd512 {
+using namespace SapSimd512;
 
 static constexpr int BLK_L = 4;
 static constexpr int HALF_SITES = 128; // 4^4 / 2
@@ -32,7 +35,7 @@ static constexpr int SAP_NVCD = 24;        // 3 colors * 4 spinors * 2 (re/im)
 static constexpr int SAP_NDF = 18;         // 3 * 3 * 2
 static constexpr int NCLV = 72;        // 36 upper + 36 lower (chiral Hermitian)
 
-// 16 字节护栏填充，保证 loadu_ps(k ± 8) 永不越界
+// 16 个 float 护栏填充，保证 loadu_ps(k ± 8) 永不越界
 static constexpr int VEC_STRIDE = HALF_SITES + 32; // 160 floats per component
 static constexpr int VEC_OFFSET = 16;              // data starts at +16
 
@@ -231,30 +234,30 @@ struct BlockPack {
 
 // SU(3) 矩阵乘 3-色复向量（2-spinor，同时对 16 个格点执行）
 // u 按列主序存 18 个向量：u[2*ic + 6*jc] = U(ic, jc).re, u[2*ic + 6*jc + 1] = U(ic, jc).im
-inline void su3_uv_16(const float *__restrict__ u, const __m512 vr[3], const __m512 vi[3],
-                      __m512 yr[3], __m512 yi[3]) {
+inline void su3_uv_16(const float *__restrict__ u, const Float vr[3], const Float vi[3],
+                      Float yr[3], Float yi[3]) {
     for (int ic = 0; ic < 3; ++ic) {
-        const __m512 u0r = _mm512_load_ps(u + (2 * ic + 0) * 16);
-        const __m512 u0i = _mm512_load_ps(u + (2 * ic + 1) * 16);
-        const __m512 u1r = _mm512_load_ps(u + (2 * ic + 6) * 16);
-        const __m512 u1i = _mm512_load_ps(u + (2 * ic + 7) * 16);
-        const __m512 u2r = _mm512_load_ps(u + (2 * ic + 12) * 16);
-        const __m512 u2i = _mm512_load_ps(u + (2 * ic + 13) * 16);
+        const Float u0r = load(u + (2 * ic + 0) * 16);
+        const Float u0i = load(u + (2 * ic + 1) * 16);
+        const Float u1r = load(u + (2 * ic + 6) * 16);
+        const Float u1i = load(u + (2 * ic + 7) * 16);
+        const Float u2r = load(u + (2 * ic + 12) * 16);
+        const Float u2i = load(u + (2 * ic + 13) * 16);
 
-        __m512 rr = _mm512_mul_ps(u0r, vr[0]);
-        __m512 ri = _mm512_mul_ps(u0r, vi[0]);
-        rr = _mm512_fnmadd_ps(u0i, vi[0], rr);
-        ri = _mm512_fmadd_ps(u0i, vr[0], ri);
+        Float rr = mul(u0r, vr[0]);
+        Float ri = mul(u0r, vi[0]);
+        rr = fnma(u0i, vi[0], rr);
+        ri = fma(u0i, vr[0], ri);
 
-        rr = _mm512_fmadd_ps(u1r, vr[1], rr);
-        ri = _mm512_fmadd_ps(u1r, vi[1], ri);
-        rr = _mm512_fnmadd_ps(u1i, vi[1], rr);
-        ri = _mm512_fmadd_ps(u1i, vr[1], ri);
+        rr = fma(u1r, vr[1], rr);
+        ri = fma(u1r, vi[1], ri);
+        rr = fnma(u1i, vi[1], rr);
+        ri = fma(u1i, vr[1], ri);
 
-        rr = _mm512_fmadd_ps(u2r, vr[2], rr);
-        ri = _mm512_fmadd_ps(u2r, vi[2], ri);
-        rr = _mm512_fnmadd_ps(u2i, vi[2], rr);
-        ri = _mm512_fmadd_ps(u2i, vr[2], ri);
+        rr = fma(u2r, vr[2], rr);
+        ri = fma(u2r, vi[2], ri);
+        rr = fnma(u2i, vi[2], rr);
+        ri = fma(u2i, vr[2], ri);
 
         yr[ic] = rr;
         yi[ic] = ri;
@@ -262,30 +265,30 @@ inline void su3_uv_16(const float *__restrict__ u, const __m512 vr[3], const __m
 }
 
 // SU(3) 共轭转置 U^\dagger 乘 3-色复向量
-inline void su3_udv_16(const float *__restrict__ u, const __m512 vr[3], const __m512 vi[3],
-                       __m512 yr[3], __m512 yi[3]) {
+inline void su3_udv_16(const float *__restrict__ u, const Float vr[3], const Float vi[3],
+                       Float yr[3], Float yi[3]) {
     for (int ic = 0; ic < 3; ++ic) {
-        const __m512 u0r = _mm512_load_ps(u + (6 * ic + 0) * 16);
-        const __m512 u0i = _mm512_load_ps(u + (6 * ic + 1) * 16);
-        const __m512 u1r = _mm512_load_ps(u + (6 * ic + 2) * 16);
-        const __m512 u1i = _mm512_load_ps(u + (6 * ic + 3) * 16);
-        const __m512 u2r = _mm512_load_ps(u + (6 * ic + 4) * 16);
-        const __m512 u2i = _mm512_load_ps(u + (6 * ic + 5) * 16);
+        const Float u0r = load(u + (6 * ic + 0) * 16);
+        const Float u0i = load(u + (6 * ic + 1) * 16);
+        const Float u1r = load(u + (6 * ic + 2) * 16);
+        const Float u1i = load(u + (6 * ic + 3) * 16);
+        const Float u2r = load(u + (6 * ic + 4) * 16);
+        const Float u2i = load(u + (6 * ic + 5) * 16);
 
-        __m512 rr = _mm512_mul_ps(u0r, vr[0]);
-        __m512 ri = _mm512_mul_ps(u0r, vi[0]);
-        rr = _mm512_fmadd_ps(u0i, vi[0], rr);
-        ri = _mm512_fnmadd_ps(u0i, vr[0], ri);
+        Float rr = mul(u0r, vr[0]);
+        Float ri = mul(u0r, vi[0]);
+        rr = fma(u0i, vi[0], rr);
+        ri = fnma(u0i, vr[0], ri);
 
-        rr = _mm512_fmadd_ps(u1r, vr[1], rr);
-        ri = _mm512_fmadd_ps(u1r, vi[1], ri);
-        rr = _mm512_fmadd_ps(u1i, vi[1], rr);
-        ri = _mm512_fnmadd_ps(u1i, vr[1], ri);
+        rr = fma(u1r, vr[1], rr);
+        ri = fma(u1r, vi[1], ri);
+        rr = fma(u1i, vi[1], rr);
+        ri = fnma(u1i, vr[1], ri);
 
-        rr = _mm512_fmadd_ps(u2r, vr[2], rr);
-        ri = _mm512_fmadd_ps(u2r, vi[2], ri);
-        rr = _mm512_fmadd_ps(u2i, vi[2], rr);
-        ri = _mm512_fnmadd_ps(u2i, vr[2], ri);
+        rr = fma(u2r, vr[2], rr);
+        ri = fma(u2r, vi[2], ri);
+        rr = fma(u2i, vi[2], rr);
+        ri = fnma(u2i, vr[2], ri);
 
         yr[ic] = rr;
         yi[ic] = ri;
@@ -293,13 +296,13 @@ inline void su3_udv_16(const float *__restrict__ u, const __m512 vr[3], const __
 }
 
 // 6x6 厄米矩阵乘 6-向量（16 格点并行），使用与 Bridge++ 一致的 36-float 紧凑索引
-inline void clv6x6_herm_16(const float *__restrict__ c, const __m512 vr[6], const __m512 vi[6],
-                           __m512 wr[6], __m512 wi[6]) {
+inline void clv6x6_herm_16(const float *__restrict__ c, const Float vr[6], const Float vi[6],
+                           Float wr[6], Float wi[6]) {
     // 对角元（实数）：索引 0..5
     for (int i = 0; i < 6; ++i) {
-        const __m512 d = _mm512_load_ps(c + i * 16);
-        wr[i] = _mm512_mul_ps(d, vr[i]);
-        wi[i] = _mm512_mul_ps(d, vi[i]);
+        const Float d = load(c + i * 16);
+        wr[i] = mul(d, vr[i]);
+        wi[i] = mul(d, vi[i]);
     }
     // 15 个严格上三角元 (i, j) 对应索引表（来自 mult_Clover_parts_qxs-inc.h::clv_idx）
     static constexpr int pairs[15][3] = {
@@ -311,45 +314,45 @@ inline void clv6x6_herm_16(const float *__restrict__ c, const __m512 vr[6], cons
         const int i = pairs[p][0];
         const int j = pairs[p][1];
         const int idx = pairs[p][2];
-        const __m512 ur = _mm512_load_ps(c + idx * 16);
-        const __m512 ui = _mm512_load_ps(c + (idx + 1) * 16);
+        const Float ur = load(c + idx * 16);
+        const Float ui = load(c + (idx + 1) * 16);
 
         // w[i] += U_ij * v[j]
-        wr[i] = _mm512_fmadd_ps(ur, vr[j], wr[i]);
-        wr[i] = _mm512_fnmadd_ps(ui, vi[j], wr[i]);
-        wi[i] = _mm512_fmadd_ps(ur, vi[j], wi[i]);
-        wi[i] = _mm512_fmadd_ps(ui, vr[j], wi[i]);
+        wr[i] = fma(ur, vr[j], wr[i]);
+        wr[i] = fnma(ui, vi[j], wr[i]);
+        wi[i] = fma(ur, vi[j], wi[i]);
+        wi[i] = fma(ui, vr[j], wi[i]);
 
         // w[j] += conj(U_ij) * v[i]
-        wr[j] = _mm512_fmadd_ps(ur, vr[i], wr[j]);
-        wr[j] = _mm512_fmadd_ps(ui, vi[i], wr[j]);
-        wi[j] = _mm512_fmadd_ps(ur, vi[i], wi[j]);
-        wi[j] = _mm512_fnmadd_ps(ui, vr[i], wi[j]);
+        wr[j] = fma(ur, vr[i], wr[j]);
+        wr[j] = fma(ui, vi[i], wr[j]);
+        wi[j] = fma(ur, vi[i], wi[j]);
+        wi[j] = fnma(ui, vr[i], wi[j]);
     }
 }
 
 // 手征旋转 Clover 乘加：out = a * (h_acc + T_chrot * v1) + v1 （16 格点并行）
 // 若 has_h == false，则 h_acc 视为 0（用于 T_o^{-1} 乘法，a = 1.0）
 inline void apply_clover_chrot_16(float *__restrict__ out_base, float a_scalar,
-                                  const __m512 *__restrict__ h_acc, const float *__restrict__ ct,
+                                  const Float *__restrict__ h_acc, const float *__restrict__ ct,
                                   const float *__restrict__ v1_base, int v_off, bool has_h) {
-    const __m512 va = _mm512_set1_ps(a_scalar);
+    const Float va = broadcast(a_scalar);
 
     // 加载 v1 的 24 个分量
-    __m512 v1[SAP_NVCD];
+    Float v1[SAP_NVCD];
     for (int in = 0; in < SAP_NVCD; ++in) {
-        v1[in] = _mm512_load_ps(v1_base + in * VEC_STRIDE + v_off);
+        v1[in] = load(v1_base + in * VEC_STRIDE + v_off);
     }
 
     // 上块：vt_up(id, ic) = v1(id+2, ic) - v1(id, ic), 顺序: (id=0,ic=0,1,2), (id=1,ic=0,1,2)
-    __m512 vtr[6], vti[6], wtr_up[6], wti_up[6], wtr_dn[6], wti_dn[6];
+    Float vtr[6], vti[6], wtr_up[6], wti_up[6], wtr_dn[6], wti_dn[6];
     for (int id = 0; id < 2; ++id) {
         for (int ic = 0; ic < 3; ++ic) {
             int k = ic + 3 * id;
             int b0 = 2 * id + 8 * ic;
             int b2 = 2 * (id + 2) + 8 * ic;
-            vtr[k] = _mm512_sub_ps(v1[b2], v1[b0]);
-            vti[k] = _mm512_sub_ps(v1[b2 + 1], v1[b0 + 1]);
+            vtr[k] = sub(v1[b2], v1[b0]);
+            vti[k] = sub(v1[b2 + 1], v1[b0 + 1]);
         }
     }
     clv6x6_herm_16(ct, vtr, vti, wtr_up, wti_up);
@@ -360,8 +363,8 @@ inline void apply_clover_chrot_16(float *__restrict__ out_base, float a_scalar,
             int k = ic + 3 * id;
             int b0 = 2 * id + 8 * ic;
             int b2 = 2 * (id + 2) + 8 * ic;
-            vtr[k] = _mm512_add_ps(v1[b2], v1[b0]);
-            vti[k] = _mm512_add_ps(v1[b2 + 1], v1[b0 + 1]);
+            vtr[k] = add(v1[b2], v1[b0]);
+            vti[k] = add(v1[b2 + 1], v1[b0 + 1]);
         }
     }
     clv6x6_herm_16(ct + 36 * 16, vtr, vti, wtr_dn, wti_dn);
@@ -373,24 +376,24 @@ inline void apply_clover_chrot_16(float *__restrict__ out_base, float a_scalar,
             int b0 = 2 * id + 8 * ic;
             int b2 = 2 * (id + 2) + 8 * ic;
 
-            __m512 r0 = _mm512_sub_ps(wtr_dn[k], wtr_up[k]);
-            __m512 i0 = _mm512_sub_ps(wti_dn[k], wti_up[k]);
-            __m512 r2 = _mm512_add_ps(wtr_dn[k], wtr_up[k]);
-            __m512 i2 = _mm512_add_ps(wti_dn[k], wti_up[k]);
+            Float r0 = sub(wtr_dn[k], wtr_up[k]);
+            Float i0 = sub(wti_dn[k], wti_up[k]);
+            Float r2 = add(wtr_dn[k], wtr_up[k]);
+            Float i2 = add(wti_dn[k], wti_up[k]);
 
             if (has_h) {
-                r0 = _mm512_add_ps(r0, h_acc[b0]);
-                i0 = _mm512_add_ps(i0, h_acc[b0 + 1]);
-                r2 = _mm512_add_ps(r2, h_acc[b2]);
-                i2 = _mm512_add_ps(i2, h_acc[b2 + 1]);
+                r0 = add(r0, h_acc[b0]);
+                i0 = add(i0, h_acc[b0 + 1]);
+                r2 = add(r2, h_acc[b2]);
+                i2 = add(i2, h_acc[b2 + 1]);
             }
 
-            _mm512_store_ps(out_base + b0 * VEC_STRIDE + v_off, _mm512_fmadd_ps(va, r0, v1[b0]));
-            _mm512_store_ps(out_base + (b0 + 1) * VEC_STRIDE + v_off,
-                            _mm512_fmadd_ps(va, i0, v1[b0 + 1]));
-            _mm512_store_ps(out_base + b2 * VEC_STRIDE + v_off, _mm512_fmadd_ps(va, r2, v1[b2]));
-            _mm512_store_ps(out_base + (b2 + 1) * VEC_STRIDE + v_off,
-                            _mm512_fmadd_ps(va, i2, v1[b2 + 1]));
+            store(out_base + b0 * VEC_STRIDE + v_off, fma(va, r0, v1[b0]));
+            store(out_base + (b0 + 1) * VEC_STRIDE + v_off,
+                            fma(va, i0, v1[b0 + 1]));
+            store(out_base + b2 * VEC_STRIDE + v_off, fma(va, r2, v1[b2]));
+            store(out_base + (b2 + 1) * VEC_STRIDE + v_off,
+                            fma(va, i2, v1[b2 + 1]));
         }
     }
 }
@@ -398,9 +401,9 @@ inline void apply_clover_chrot_16(float *__restrict__ out_base, float a_scalar,
 // 块内 Wilson 跳跃算符（仅 1 个目标奇偶性 dst_p，从 src_q 计算 8 方向跳跃累加至 h_acc[24]）
 // 随后直接与可选操作融合（调用者拿到 h_acc[24] 在寄存器中零落地！）
 inline void wilson_hop_chunk_16(int dst_p, int v, const float *__restrict__ src_q,
-                                const float *__restrict__ ub_p, __m512 h[SAP_NVCD]) {
+                                const float *__restrict__ ub_p, Float h[SAP_NVCD]) {
     for (int in = 0; in < SAP_NVCD; ++in)
-        h[in] = _mm512_setzero_ps();
+        h[in] = zero();
 
     const int k_base = VEC_OFFSET + v * 16;
     const int t = v >> 1;
@@ -410,57 +413,57 @@ inline void wilson_hop_chunk_16(int dst_p, int v, const float *__restrict__ src_
     // 预计算的 ±x 置换索引与 Dirichlet 掩码（仅 2 种 par_tp）
     // lane = kx + 2*y + 8*kz; parity_x = (y + kz + par_tp) & 1
     // +x: parity_x==0 -> same lane; parity_x==1 && kx==0 -> lane+1; parity_x==1 && kx==1 -> masked 0
-    static const __m512i idx_xp0 =
-        _mm512_setr_epi32(0, 1, 3, 3, 4, 5, 7, 7, 9, 9, 10, 11, 13, 13, 14, 15);
-    static const __m512i idx_xp1 =
-        _mm512_setr_epi32(1, 1, 2, 3, 5, 5, 6, 7, 8, 9, 11, 11, 12, 13, 15, 15);
-    static constexpr __mmask16 mask_xp[2] = {0xDD77, 0x77DD};
+    const Index idx_xp0 =
+        index({0, 1, 3, 3, 4, 5, 7, 7, 9, 9, 10, 11, 13, 13, 14, 15});
+    const Index idx_xp1 =
+        index({1, 1, 2, 3, 5, 5, 6, 7, 8, 9, 11, 11, 12, 13, 15, 15});
+    static constexpr unsigned mask_xp[2] = {0xDD77, 0x77DD};
 
     // -x: parity_x==1 -> same lane; parity_x==0 && kx==1 -> lane-1; parity_x==0 && kx==0 -> masked 0
-    static const __m512i idx_xm0 =
-        _mm512_setr_epi32(0, 0, 2, 3, 4, 4, 6, 7, 8, 9, 10, 10, 12, 13, 14, 14);
-    static const __m512i idx_xm1 =
-        _mm512_setr_epi32(0, 1, 2, 2, 4, 5, 6, 6, 8, 8, 10, 11, 12, 12, 14, 15);
-    static constexpr __mmask16 mask_xm[2] = {0xBBEE, 0xEEBB};
+    const Index idx_xm0 =
+        index({0, 0, 2, 3, 4, 4, 6, 7, 8, 9, 10, 10, 12, 13, 14, 14});
+    const Index idx_xm1 =
+        index({0, 1, 2, 2, 4, 5, 6, 6, 8, 8, 10, 11, 12, 12, 14, 15});
+    static constexpr unsigned mask_xm[2] = {0xBBEE, 0xEEBB};
 
-    const __m512i ix_xp = (par_tp == 0) ? idx_xp0 : idx_xp1;
-    const __m512i ix_xm = (par_tp == 0) ? idx_xm0 : idx_xm1;
-    const __mmask16 mk_xp = mask_xp[par_tp];
-    const __mmask16 mk_xm = mask_xm[par_tp];
+    const Index ix_xp = (par_tp == 0) ? idx_xp0 : idx_xp1;
+    const Index ix_xm = (par_tp == 0) ? idx_xm0 : idx_xm1;
+    const Mask mk_xp = mask(mask_xp[par_tp]);
+    const Mask mk_xm = mask(mask_xm[par_tp]);
 
-    __m512 t1r[3], t1i[3], t2r[3], t2i[3];
-    __m512 w1r[3], w1i[3], w2r[3], w2i[3];
+    Float t1r[3], t1i[3], t2r[3], t2i[3];
+    Float w1r[3], w1i[3], w2r[3], w2i[3];
 
     // --- 1. +x (dir = 0) ---
     {
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            const __m512 q0r = _mm512_maskz_permutexvar_ps(mk_xp, ix_xp, _mm512_load_ps(src_q + (b + 0) * VEC_STRIDE + k_base));
-            const __m512 q0i = _mm512_maskz_permutexvar_ps(mk_xp, ix_xp, _mm512_load_ps(src_q + (b + 1) * VEC_STRIDE + k_base));
-            const __m512 q1r = _mm512_maskz_permutexvar_ps(mk_xp, ix_xp, _mm512_load_ps(src_q + (b + 2) * VEC_STRIDE + k_base));
-            const __m512 q1i = _mm512_maskz_permutexvar_ps(mk_xp, ix_xp, _mm512_load_ps(src_q + (b + 3) * VEC_STRIDE + k_base));
-            const __m512 q2r = _mm512_maskz_permutexvar_ps(mk_xp, ix_xp, _mm512_load_ps(src_q + (b + 4) * VEC_STRIDE + k_base));
-            const __m512 q2i = _mm512_maskz_permutexvar_ps(mk_xp, ix_xp, _mm512_load_ps(src_q + (b + 5) * VEC_STRIDE + k_base));
-            const __m512 q3r = _mm512_maskz_permutexvar_ps(mk_xp, ix_xp, _mm512_load_ps(src_q + (b + 6) * VEC_STRIDE + k_base));
-            const __m512 q3i = _mm512_maskz_permutexvar_ps(mk_xp, ix_xp, _mm512_load_ps(src_q + (b + 7) * VEC_STRIDE + k_base));
-            t1r[ic] = _mm512_add_ps(q0r, q3i);
-            t1i[ic] = _mm512_sub_ps(q0i, q3r);
-            t2r[ic] = _mm512_add_ps(q1r, q2i);
-            t2i[ic] = _mm512_sub_ps(q1i, q2r);
+            const Float q0r = permute_masked(mk_xp, ix_xp, load(src_q + (b + 0) * VEC_STRIDE + k_base));
+            const Float q0i = permute_masked(mk_xp, ix_xp, load(src_q + (b + 1) * VEC_STRIDE + k_base));
+            const Float q1r = permute_masked(mk_xp, ix_xp, load(src_q + (b + 2) * VEC_STRIDE + k_base));
+            const Float q1i = permute_masked(mk_xp, ix_xp, load(src_q + (b + 3) * VEC_STRIDE + k_base));
+            const Float q2r = permute_masked(mk_xp, ix_xp, load(src_q + (b + 4) * VEC_STRIDE + k_base));
+            const Float q2i = permute_masked(mk_xp, ix_xp, load(src_q + (b + 5) * VEC_STRIDE + k_base));
+            const Float q3r = permute_masked(mk_xp, ix_xp, load(src_q + (b + 6) * VEC_STRIDE + k_base));
+            const Float q3i = permute_masked(mk_xp, ix_xp, load(src_q + (b + 7) * VEC_STRIDE + k_base));
+            t1r[ic] = add(q0r, q3i);
+            t1i[ic] = sub(q0i, q3r);
+            t2r[ic] = add(q1r, q2i);
+            t2i[ic] = sub(q1i, q2r);
         }
         const float *u = ub_p + (0 * NCHUNK + v) * (SAP_NDF * 16);
         su3_uv_16(u, t1r, t1i, w1r, w1i);
         su3_uv_16(u, t2r, t2i, w2r, w2i);
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            h[b + 0] = _mm512_add_ps(h[b + 0], w1r[ic]);
-            h[b + 1] = _mm512_add_ps(h[b + 1], w1i[ic]);
-            h[b + 2] = _mm512_add_ps(h[b + 2], w2r[ic]);
-            h[b + 3] = _mm512_add_ps(h[b + 3], w2i[ic]);
-            h[b + 4] = _mm512_sub_ps(h[b + 4], w2i[ic]);
-            h[b + 5] = _mm512_add_ps(h[b + 5], w2r[ic]);
-            h[b + 6] = _mm512_sub_ps(h[b + 6], w1i[ic]);
-            h[b + 7] = _mm512_add_ps(h[b + 7], w1r[ic]);
+            h[b + 0] = add(h[b + 0], w1r[ic]);
+            h[b + 1] = add(h[b + 1], w1i[ic]);
+            h[b + 2] = add(h[b + 2], w2r[ic]);
+            h[b + 3] = add(h[b + 3], w2i[ic]);
+            h[b + 4] = sub(h[b + 4], w2i[ic]);
+            h[b + 5] = add(h[b + 5], w2r[ic]);
+            h[b + 6] = sub(h[b + 6], w1i[ic]);
+            h[b + 7] = add(h[b + 7], w1r[ic]);
         }
     }
 
@@ -468,32 +471,32 @@ inline void wilson_hop_chunk_16(int dst_p, int v, const float *__restrict__ src_
     {
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            const __m512 q0r = _mm512_maskz_permutexvar_ps(mk_xm, ix_xm, _mm512_load_ps(src_q + (b + 0) * VEC_STRIDE + k_base));
-            const __m512 q0i = _mm512_maskz_permutexvar_ps(mk_xm, ix_xm, _mm512_load_ps(src_q + (b + 1) * VEC_STRIDE + k_base));
-            const __m512 q1r = _mm512_maskz_permutexvar_ps(mk_xm, ix_xm, _mm512_load_ps(src_q + (b + 2) * VEC_STRIDE + k_base));
-            const __m512 q1i = _mm512_maskz_permutexvar_ps(mk_xm, ix_xm, _mm512_load_ps(src_q + (b + 3) * VEC_STRIDE + k_base));
-            const __m512 q2r = _mm512_maskz_permutexvar_ps(mk_xm, ix_xm, _mm512_load_ps(src_q + (b + 4) * VEC_STRIDE + k_base));
-            const __m512 q2i = _mm512_maskz_permutexvar_ps(mk_xm, ix_xm, _mm512_load_ps(src_q + (b + 5) * VEC_STRIDE + k_base));
-            const __m512 q3r = _mm512_maskz_permutexvar_ps(mk_xm, ix_xm, _mm512_load_ps(src_q + (b + 6) * VEC_STRIDE + k_base));
-            const __m512 q3i = _mm512_maskz_permutexvar_ps(mk_xm, ix_xm, _mm512_load_ps(src_q + (b + 7) * VEC_STRIDE + k_base));
-            t1r[ic] = _mm512_sub_ps(q0r, q3i);
-            t1i[ic] = _mm512_add_ps(q0i, q3r);
-            t2r[ic] = _mm512_sub_ps(q1r, q2i);
-            t2i[ic] = _mm512_add_ps(q1i, q2r);
+            const Float q0r = permute_masked(mk_xm, ix_xm, load(src_q + (b + 0) * VEC_STRIDE + k_base));
+            const Float q0i = permute_masked(mk_xm, ix_xm, load(src_q + (b + 1) * VEC_STRIDE + k_base));
+            const Float q1r = permute_masked(mk_xm, ix_xm, load(src_q + (b + 2) * VEC_STRIDE + k_base));
+            const Float q1i = permute_masked(mk_xm, ix_xm, load(src_q + (b + 3) * VEC_STRIDE + k_base));
+            const Float q2r = permute_masked(mk_xm, ix_xm, load(src_q + (b + 4) * VEC_STRIDE + k_base));
+            const Float q2i = permute_masked(mk_xm, ix_xm, load(src_q + (b + 5) * VEC_STRIDE + k_base));
+            const Float q3r = permute_masked(mk_xm, ix_xm, load(src_q + (b + 6) * VEC_STRIDE + k_base));
+            const Float q3i = permute_masked(mk_xm, ix_xm, load(src_q + (b + 7) * VEC_STRIDE + k_base));
+            t1r[ic] = sub(q0r, q3i);
+            t1i[ic] = add(q0i, q3r);
+            t2r[ic] = sub(q1r, q2i);
+            t2i[ic] = add(q1i, q2r);
         }
         const float *u = ub_p + (1 * NCHUNK + v) * (SAP_NDF * 16);
         su3_udv_16(u, t1r, t1i, w1r, w1i);
         su3_udv_16(u, t2r, t2i, w2r, w2i);
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            h[b + 0] = _mm512_add_ps(h[b + 0], w1r[ic]);
-            h[b + 1] = _mm512_add_ps(h[b + 1], w1i[ic]);
-            h[b + 2] = _mm512_add_ps(h[b + 2], w2r[ic]);
-            h[b + 3] = _mm512_add_ps(h[b + 3], w2i[ic]);
-            h[b + 4] = _mm512_add_ps(h[b + 4], w2i[ic]);
-            h[b + 5] = _mm512_sub_ps(h[b + 5], w2r[ic]);
-            h[b + 6] = _mm512_add_ps(h[b + 6], w1i[ic]);
-            h[b + 7] = _mm512_sub_ps(h[b + 7], w1r[ic]);
+            h[b + 0] = add(h[b + 0], w1r[ic]);
+            h[b + 1] = add(h[b + 1], w1i[ic]);
+            h[b + 2] = add(h[b + 2], w2r[ic]);
+            h[b + 3] = add(h[b + 3], w2i[ic]);
+            h[b + 4] = add(h[b + 4], w2i[ic]);
+            h[b + 5] = sub(h[b + 5], w2r[ic]);
+            h[b + 6] = add(h[b + 6], w1i[ic]);
+            h[b + 7] = sub(h[b + 7], w1r[ic]);
         }
     }
 
@@ -501,32 +504,32 @@ inline void wilson_hop_chunk_16(int dst_p, int v, const float *__restrict__ src_
     {
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            const __m512 q0r = _mm512_maskz_loadu_ps(0x3F3F, src_q + (b + 0) * VEC_STRIDE + k_base + 2);
-            const __m512 q0i = _mm512_maskz_loadu_ps(0x3F3F, src_q + (b + 1) * VEC_STRIDE + k_base + 2);
-            const __m512 q1r = _mm512_maskz_loadu_ps(0x3F3F, src_q + (b + 2) * VEC_STRIDE + k_base + 2);
-            const __m512 q1i = _mm512_maskz_loadu_ps(0x3F3F, src_q + (b + 3) * VEC_STRIDE + k_base + 2);
-            const __m512 q2r = _mm512_maskz_loadu_ps(0x3F3F, src_q + (b + 4) * VEC_STRIDE + k_base + 2);
-            const __m512 q2i = _mm512_maskz_loadu_ps(0x3F3F, src_q + (b + 5) * VEC_STRIDE + k_base + 2);
-            const __m512 q3r = _mm512_maskz_loadu_ps(0x3F3F, src_q + (b + 6) * VEC_STRIDE + k_base + 2);
-            const __m512 q3i = _mm512_maskz_loadu_ps(0x3F3F, src_q + (b + 7) * VEC_STRIDE + k_base + 2);
-            t1r[ic] = _mm512_sub_ps(q0r, q3r);
-            t1i[ic] = _mm512_sub_ps(q0i, q3i);
-            t2r[ic] = _mm512_add_ps(q1r, q2r);
-            t2i[ic] = _mm512_add_ps(q1i, q2i);
+            const Float q0r = load_masked(mask(0x3F3F), src_q + (b + 0) * VEC_STRIDE + k_base + 2);
+            const Float q0i = load_masked(mask(0x3F3F), src_q + (b + 1) * VEC_STRIDE + k_base + 2);
+            const Float q1r = load_masked(mask(0x3F3F), src_q + (b + 2) * VEC_STRIDE + k_base + 2);
+            const Float q1i = load_masked(mask(0x3F3F), src_q + (b + 3) * VEC_STRIDE + k_base + 2);
+            const Float q2r = load_masked(mask(0x3F3F), src_q + (b + 4) * VEC_STRIDE + k_base + 2);
+            const Float q2i = load_masked(mask(0x3F3F), src_q + (b + 5) * VEC_STRIDE + k_base + 2);
+            const Float q3r = load_masked(mask(0x3F3F), src_q + (b + 6) * VEC_STRIDE + k_base + 2);
+            const Float q3i = load_masked(mask(0x3F3F), src_q + (b + 7) * VEC_STRIDE + k_base + 2);
+            t1r[ic] = sub(q0r, q3r);
+            t1i[ic] = sub(q0i, q3i);
+            t2r[ic] = add(q1r, q2r);
+            t2i[ic] = add(q1i, q2i);
         }
         const float *u = ub_p + (2 * NCHUNK + v) * (SAP_NDF * 16);
         su3_uv_16(u, t1r, t1i, w1r, w1i);
         su3_uv_16(u, t2r, t2i, w2r, w2i);
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            h[b + 0] = _mm512_add_ps(h[b + 0], w1r[ic]);
-            h[b + 1] = _mm512_add_ps(h[b + 1], w1i[ic]);
-            h[b + 2] = _mm512_add_ps(h[b + 2], w2r[ic]);
-            h[b + 3] = _mm512_add_ps(h[b + 3], w2i[ic]);
-            h[b + 4] = _mm512_add_ps(h[b + 4], w2r[ic]);
-            h[b + 5] = _mm512_add_ps(h[b + 5], w2i[ic]);
-            h[b + 6] = _mm512_sub_ps(h[b + 6], w1r[ic]);
-            h[b + 7] = _mm512_sub_ps(h[b + 7], w1i[ic]);
+            h[b + 0] = add(h[b + 0], w1r[ic]);
+            h[b + 1] = add(h[b + 1], w1i[ic]);
+            h[b + 2] = add(h[b + 2], w2r[ic]);
+            h[b + 3] = add(h[b + 3], w2i[ic]);
+            h[b + 4] = add(h[b + 4], w2r[ic]);
+            h[b + 5] = add(h[b + 5], w2i[ic]);
+            h[b + 6] = sub(h[b + 6], w1r[ic]);
+            h[b + 7] = sub(h[b + 7], w1i[ic]);
         }
     }
 
@@ -534,144 +537,144 @@ inline void wilson_hop_chunk_16(int dst_p, int v, const float *__restrict__ src_
     {
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            const __m512 q0r = _mm512_maskz_loadu_ps(0xFCFC, src_q + (b + 0) * VEC_STRIDE + k_base - 2);
-            const __m512 q0i = _mm512_maskz_loadu_ps(0xFCFC, src_q + (b + 1) * VEC_STRIDE + k_base - 2);
-            const __m512 q1r = _mm512_maskz_loadu_ps(0xFCFC, src_q + (b + 2) * VEC_STRIDE + k_base - 2);
-            const __m512 q1i = _mm512_maskz_loadu_ps(0xFCFC, src_q + (b + 3) * VEC_STRIDE + k_base - 2);
-            const __m512 q2r = _mm512_maskz_loadu_ps(0xFCFC, src_q + (b + 4) * VEC_STRIDE + k_base - 2);
-            const __m512 q2i = _mm512_maskz_loadu_ps(0xFCFC, src_q + (b + 5) * VEC_STRIDE + k_base - 2);
-            const __m512 q3r = _mm512_maskz_loadu_ps(0xFCFC, src_q + (b + 6) * VEC_STRIDE + k_base - 2);
-            const __m512 q3i = _mm512_maskz_loadu_ps(0xFCFC, src_q + (b + 7) * VEC_STRIDE + k_base - 2);
-            t1r[ic] = _mm512_add_ps(q0r, q3r);
-            t1i[ic] = _mm512_add_ps(q0i, q3i);
-            t2r[ic] = _mm512_sub_ps(q1r, q2r);
-            t2i[ic] = _mm512_sub_ps(q1i, q2i);
+            const Float q0r = load_masked(mask(0xFCFC), src_q + (b + 0) * VEC_STRIDE + k_base - 2);
+            const Float q0i = load_masked(mask(0xFCFC), src_q + (b + 1) * VEC_STRIDE + k_base - 2);
+            const Float q1r = load_masked(mask(0xFCFC), src_q + (b + 2) * VEC_STRIDE + k_base - 2);
+            const Float q1i = load_masked(mask(0xFCFC), src_q + (b + 3) * VEC_STRIDE + k_base - 2);
+            const Float q2r = load_masked(mask(0xFCFC), src_q + (b + 4) * VEC_STRIDE + k_base - 2);
+            const Float q2i = load_masked(mask(0xFCFC), src_q + (b + 5) * VEC_STRIDE + k_base - 2);
+            const Float q3r = load_masked(mask(0xFCFC), src_q + (b + 6) * VEC_STRIDE + k_base - 2);
+            const Float q3i = load_masked(mask(0xFCFC), src_q + (b + 7) * VEC_STRIDE + k_base - 2);
+            t1r[ic] = add(q0r, q3r);
+            t1i[ic] = add(q0i, q3i);
+            t2r[ic] = sub(q1r, q2r);
+            t2i[ic] = sub(q1i, q2i);
         }
         const float *u = ub_p + (3 * NCHUNK + v) * (SAP_NDF * 16);
         su3_udv_16(u, t1r, t1i, w1r, w1i);
         su3_udv_16(u, t2r, t2i, w2r, w2i);
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            h[b + 0] = _mm512_add_ps(h[b + 0], w1r[ic]);
-            h[b + 1] = _mm512_add_ps(h[b + 1], w1i[ic]);
-            h[b + 2] = _mm512_add_ps(h[b + 2], w2r[ic]);
-            h[b + 3] = _mm512_add_ps(h[b + 3], w2i[ic]);
-            h[b + 4] = _mm512_sub_ps(h[b + 4], w2r[ic]);
-            h[b + 5] = _mm512_sub_ps(h[b + 5], w2i[ic]);
-            h[b + 6] = _mm512_add_ps(h[b + 6], w1r[ic]);
-            h[b + 7] = _mm512_add_ps(h[b + 7], w1i[ic]);
+            h[b + 0] = add(h[b + 0], w1r[ic]);
+            h[b + 1] = add(h[b + 1], w1i[ic]);
+            h[b + 2] = add(h[b + 2], w2r[ic]);
+            h[b + 3] = add(h[b + 3], w2i[ic]);
+            h[b + 4] = sub(h[b + 4], w2r[ic]);
+            h[b + 5] = sub(h[b + 5], w2i[ic]);
+            h[b + 6] = add(h[b + 6], w1r[ic]);
+            h[b + 7] = add(h[b + 7], w1i[ic]);
         }
     }
 
     // --- 5. +z (dir = 4), offset +8, mask 0xFFFF (z_hi==0) or 0x00FF (z_hi==1) ---
     {
-        const __mmask16 mk_zp = (z_hi == 0) ? 0xFFFF : 0x00FF;
+        const Mask mk_zp = (z_hi == 0) ? mask(0xFFFF) : mask(0x00FF);
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            const __m512 q0r = _mm512_maskz_loadu_ps(mk_zp, src_q + (b + 0) * VEC_STRIDE + k_base + 8);
-            const __m512 q0i = _mm512_maskz_loadu_ps(mk_zp, src_q + (b + 1) * VEC_STRIDE + k_base + 8);
-            const __m512 q1r = _mm512_maskz_loadu_ps(mk_zp, src_q + (b + 2) * VEC_STRIDE + k_base + 8);
-            const __m512 q1i = _mm512_maskz_loadu_ps(mk_zp, src_q + (b + 3) * VEC_STRIDE + k_base + 8);
-            const __m512 q2r = _mm512_maskz_loadu_ps(mk_zp, src_q + (b + 4) * VEC_STRIDE + k_base + 8);
-            const __m512 q2i = _mm512_maskz_loadu_ps(mk_zp, src_q + (b + 5) * VEC_STRIDE + k_base + 8);
-            const __m512 q3r = _mm512_maskz_loadu_ps(mk_zp, src_q + (b + 6) * VEC_STRIDE + k_base + 8);
-            const __m512 q3i = _mm512_maskz_loadu_ps(mk_zp, src_q + (b + 7) * VEC_STRIDE + k_base + 8);
-            t1r[ic] = _mm512_add_ps(q0r, q2i);
-            t1i[ic] = _mm512_sub_ps(q0i, q2r);
-            t2r[ic] = _mm512_sub_ps(q1r, q3i);
-            t2i[ic] = _mm512_add_ps(q1i, q3r);
+            const Float q0r = load_masked(mk_zp, src_q + (b + 0) * VEC_STRIDE + k_base + 8);
+            const Float q0i = load_masked(mk_zp, src_q + (b + 1) * VEC_STRIDE + k_base + 8);
+            const Float q1r = load_masked(mk_zp, src_q + (b + 2) * VEC_STRIDE + k_base + 8);
+            const Float q1i = load_masked(mk_zp, src_q + (b + 3) * VEC_STRIDE + k_base + 8);
+            const Float q2r = load_masked(mk_zp, src_q + (b + 4) * VEC_STRIDE + k_base + 8);
+            const Float q2i = load_masked(mk_zp, src_q + (b + 5) * VEC_STRIDE + k_base + 8);
+            const Float q3r = load_masked(mk_zp, src_q + (b + 6) * VEC_STRIDE + k_base + 8);
+            const Float q3i = load_masked(mk_zp, src_q + (b + 7) * VEC_STRIDE + k_base + 8);
+            t1r[ic] = add(q0r, q2i);
+            t1i[ic] = sub(q0i, q2r);
+            t2r[ic] = sub(q1r, q3i);
+            t2i[ic] = add(q1i, q3r);
         }
         const float *u = ub_p + (4 * NCHUNK + v) * (SAP_NDF * 16);
         su3_uv_16(u, t1r, t1i, w1r, w1i);
         su3_uv_16(u, t2r, t2i, w2r, w2i);
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            h[b + 0] = _mm512_add_ps(h[b + 0], w1r[ic]);
-            h[b + 1] = _mm512_add_ps(h[b + 1], w1i[ic]);
-            h[b + 2] = _mm512_add_ps(h[b + 2], w2r[ic]);
-            h[b + 3] = _mm512_add_ps(h[b + 3], w2i[ic]);
-            h[b + 4] = _mm512_sub_ps(h[b + 4], w1i[ic]);
-            h[b + 5] = _mm512_add_ps(h[b + 5], w1r[ic]);
-            h[b + 6] = _mm512_add_ps(h[b + 6], w2i[ic]);
-            h[b + 7] = _mm512_sub_ps(h[b + 7], w2r[ic]);
+            h[b + 0] = add(h[b + 0], w1r[ic]);
+            h[b + 1] = add(h[b + 1], w1i[ic]);
+            h[b + 2] = add(h[b + 2], w2r[ic]);
+            h[b + 3] = add(h[b + 3], w2i[ic]);
+            h[b + 4] = sub(h[b + 4], w1i[ic]);
+            h[b + 5] = add(h[b + 5], w1r[ic]);
+            h[b + 6] = add(h[b + 6], w2i[ic]);
+            h[b + 7] = sub(h[b + 7], w2r[ic]);
         }
     }
 
     // --- 6. -z (dir = 5), offset -8, mask 0xFF00 (z_hi==0) or 0xFFFF (z_hi==1) ---
     {
-        const __mmask16 mk_zm = (z_hi == 0) ? 0xFF00 : 0xFFFF;
+        const Mask mk_zm = (z_hi == 0) ? mask(0xFF00) : mask(0xFFFF);
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            const __m512 q0r = _mm512_maskz_loadu_ps(mk_zm, src_q + (b + 0) * VEC_STRIDE + k_base - 8);
-            const __m512 q0i = _mm512_maskz_loadu_ps(mk_zm, src_q + (b + 1) * VEC_STRIDE + k_base - 8);
-            const __m512 q1r = _mm512_maskz_loadu_ps(mk_zm, src_q + (b + 2) * VEC_STRIDE + k_base - 8);
-            const __m512 q1i = _mm512_maskz_loadu_ps(mk_zm, src_q + (b + 3) * VEC_STRIDE + k_base - 8);
-            const __m512 q2r = _mm512_maskz_loadu_ps(mk_zm, src_q + (b + 4) * VEC_STRIDE + k_base - 8);
-            const __m512 q2i = _mm512_maskz_loadu_ps(mk_zm, src_q + (b + 5) * VEC_STRIDE + k_base - 8);
-            const __m512 q3r = _mm512_maskz_loadu_ps(mk_zm, src_q + (b + 6) * VEC_STRIDE + k_base - 8);
-            const __m512 q3i = _mm512_maskz_loadu_ps(mk_zm, src_q + (b + 7) * VEC_STRIDE + k_base - 8);
-            t1r[ic] = _mm512_sub_ps(q0r, q2i);
-            t1i[ic] = _mm512_add_ps(q0i, q2r);
-            t2r[ic] = _mm512_add_ps(q1r, q3i);
-            t2i[ic] = _mm512_sub_ps(q1i, q3r);
+            const Float q0r = load_masked(mk_zm, src_q + (b + 0) * VEC_STRIDE + k_base - 8);
+            const Float q0i = load_masked(mk_zm, src_q + (b + 1) * VEC_STRIDE + k_base - 8);
+            const Float q1r = load_masked(mk_zm, src_q + (b + 2) * VEC_STRIDE + k_base - 8);
+            const Float q1i = load_masked(mk_zm, src_q + (b + 3) * VEC_STRIDE + k_base - 8);
+            const Float q2r = load_masked(mk_zm, src_q + (b + 4) * VEC_STRIDE + k_base - 8);
+            const Float q2i = load_masked(mk_zm, src_q + (b + 5) * VEC_STRIDE + k_base - 8);
+            const Float q3r = load_masked(mk_zm, src_q + (b + 6) * VEC_STRIDE + k_base - 8);
+            const Float q3i = load_masked(mk_zm, src_q + (b + 7) * VEC_STRIDE + k_base - 8);
+            t1r[ic] = sub(q0r, q2i);
+            t1i[ic] = add(q0i, q2r);
+            t2r[ic] = add(q1r, q3i);
+            t2i[ic] = sub(q1i, q3r);
         }
         const float *u = ub_p + (5 * NCHUNK + v) * (SAP_NDF * 16);
         su3_udv_16(u, t1r, t1i, w1r, w1i);
         su3_udv_16(u, t2r, t2i, w2r, w2i);
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            h[b + 0] = _mm512_add_ps(h[b + 0], w1r[ic]);
-            h[b + 1] = _mm512_add_ps(h[b + 1], w1i[ic]);
-            h[b + 2] = _mm512_add_ps(h[b + 2], w2r[ic]);
-            h[b + 3] = _mm512_add_ps(h[b + 3], w2i[ic]);
-            h[b + 4] = _mm512_add_ps(h[b + 4], w1i[ic]);
-            h[b + 5] = _mm512_sub_ps(h[b + 5], w1r[ic]);
-            h[b + 6] = _mm512_sub_ps(h[b + 6], w2i[ic]);
-            h[b + 7] = _mm512_add_ps(h[b + 7], w2r[ic]);
+            h[b + 0] = add(h[b + 0], w1r[ic]);
+            h[b + 1] = add(h[b + 1], w1i[ic]);
+            h[b + 2] = add(h[b + 2], w2r[ic]);
+            h[b + 3] = add(h[b + 3], w2i[ic]);
+            h[b + 4] = add(h[b + 4], w1i[ic]);
+            h[b + 5] = sub(h[b + 5], w1r[ic]);
+            h[b + 6] = sub(h[b + 6], w2i[ic]);
+            h[b + 7] = add(h[b + 7], w2r[ic]);
         }
     }
 
     // --- 7. +t (dir = 6), Dirac: 2*(ID3, ID4) -> (ID3, ID4), offset +32 ---
     if (t < 3) {
-        const __m512 v2 = _mm512_set1_ps(2.0f);
+        const Float v2 = broadcast(2.0f);
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            t1r[ic] = _mm512_mul_ps(v2, _mm512_load_ps(src_q + (b + 4) * VEC_STRIDE + k_base + 32));
-            t1i[ic] = _mm512_mul_ps(v2, _mm512_load_ps(src_q + (b + 5) * VEC_STRIDE + k_base + 32));
-            t2r[ic] = _mm512_mul_ps(v2, _mm512_load_ps(src_q + (b + 6) * VEC_STRIDE + k_base + 32));
-            t2i[ic] = _mm512_mul_ps(v2, _mm512_load_ps(src_q + (b + 7) * VEC_STRIDE + k_base + 32));
+            t1r[ic] = mul(v2, load(src_q + (b + 4) * VEC_STRIDE + k_base + 32));
+            t1i[ic] = mul(v2, load(src_q + (b + 5) * VEC_STRIDE + k_base + 32));
+            t2r[ic] = mul(v2, load(src_q + (b + 6) * VEC_STRIDE + k_base + 32));
+            t2i[ic] = mul(v2, load(src_q + (b + 7) * VEC_STRIDE + k_base + 32));
         }
         const float *u = ub_p + (6 * NCHUNK + v) * (SAP_NDF * 16);
         su3_uv_16(u, t1r, t1i, w1r, w1i);
         su3_uv_16(u, t2r, t2i, w2r, w2i);
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            h[b + 4] = _mm512_add_ps(h[b + 4], w1r[ic]);
-            h[b + 5] = _mm512_add_ps(h[b + 5], w1i[ic]);
-            h[b + 6] = _mm512_add_ps(h[b + 6], w2r[ic]);
-            h[b + 7] = _mm512_add_ps(h[b + 7], w2i[ic]);
+            h[b + 4] = add(h[b + 4], w1r[ic]);
+            h[b + 5] = add(h[b + 5], w1i[ic]);
+            h[b + 6] = add(h[b + 6], w2r[ic]);
+            h[b + 7] = add(h[b + 7], w2i[ic]);
         }
     }
 
     // --- 8. -t (dir = 7), Dirac: 2*(ID1, ID2) -> (ID1, ID2), offset -32 ---
     if (t > 0) {
-        const __m512 v2 = _mm512_set1_ps(2.0f);
+        const Float v2 = broadcast(2.0f);
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            t1r[ic] = _mm512_mul_ps(v2, _mm512_load_ps(src_q + (b + 0) * VEC_STRIDE + k_base - 32));
-            t1i[ic] = _mm512_mul_ps(v2, _mm512_load_ps(src_q + (b + 1) * VEC_STRIDE + k_base - 32));
-            t2r[ic] = _mm512_mul_ps(v2, _mm512_load_ps(src_q + (b + 2) * VEC_STRIDE + k_base - 32));
-            t2i[ic] = _mm512_mul_ps(v2, _mm512_load_ps(src_q + (b + 3) * VEC_STRIDE + k_base - 32));
+            t1r[ic] = mul(v2, load(src_q + (b + 0) * VEC_STRIDE + k_base - 32));
+            t1i[ic] = mul(v2, load(src_q + (b + 1) * VEC_STRIDE + k_base - 32));
+            t2r[ic] = mul(v2, load(src_q + (b + 2) * VEC_STRIDE + k_base - 32));
+            t2i[ic] = mul(v2, load(src_q + (b + 3) * VEC_STRIDE + k_base - 32));
         }
         const float *u = ub_p + (7 * NCHUNK + v) * (SAP_NDF * 16);
         su3_udv_16(u, t1r, t1i, w1r, w1i);
         su3_udv_16(u, t2r, t2i, w2r, w2i);
         for (int ic = 0; ic < 3; ++ic) {
             const int b = 8 * ic;
-            h[b + 0] = _mm512_add_ps(h[b + 0], w1r[ic]);
-            h[b + 1] = _mm512_add_ps(h[b + 1], w1i[ic]);
-            h[b + 2] = _mm512_add_ps(h[b + 2], w2r[ic]);
-            h[b + 3] = _mm512_add_ps(h[b + 3], w2i[ic]);
+            h[b + 0] = add(h[b + 0], w1r[ic]);
+            h[b + 1] = add(h[b + 1], w1i[ic]);
+            h[b + 2] = add(h[b + 2], w2r[ic]);
+            h[b + 3] = add(h[b + 3], w2i[ic]);
         }
     }
 }
@@ -715,8 +718,8 @@ inline void solve_eo_blocks(float *__restrict__ x_qxs, const float *__restrict__
     const int ib_s = ith * b_per_th;
     const int ib_e = (ib_s + b_per_th < Nblock) ? (ib_s + b_per_th) : Nblock;
 
-    const __m512 vmkappa = _mm512_set1_ps(-kappa);
-    const __m512 vkappa = _mm512_set1_ps(kappa);
+    const Float vmkappa = broadcast(-kappa);
+    const Float vkappa = broadcast(kappa);
 
     for (int ib = ib_s; ib < ib_e; ++ib) {
         const int bx = ib % Nbx;
@@ -792,12 +795,12 @@ inline void solve_eo_blocks(float *__restrict__ x_qxs, const float *__restrict__
                                   VEC_OFFSET + v * 16, false);
         }
         for (int v = 0; v < NCHUNK; ++v) {
-            __m512 h[SAP_NVCD];
+            Float h[SAP_NVCD];
             wilson_hop_chunk_16(0, v, to, ub_e, h);
             const int off = VEC_OFFSET + v * 16;
             for (int in = 0; in < SAP_NVCD; ++in) {
                 float *rp = re + in * VEC_STRIDE + off;
-                _mm512_store_ps(rp, _mm512_fmadd_ps(vkappa, h[in], _mm512_load_ps(rp)));
+                store(rp, fma(vkappa, h[in], load(rp)));
             }
         }
 
@@ -805,12 +808,12 @@ inline void solve_eo_blocks(float *__restrict__ x_qxs, const float *__restrict__
         for (int it = 0; it < niter; ++it) {
             // (a) to = T_o^{-1} (H_oe * re)
             for (int v = 0; v < NCHUNK; ++v) {
-                __m512 h[SAP_NVCD];
+                Float h[SAP_NVCD];
                 wilson_hop_chunk_16(1, v, re, ub_o, h);
                 const int off = VEC_OFFSET + v * 16;
                 // 暂存 h 到 pe (或直接写入 to 再乘 T_o^{-1}，用 pe 暂存避免额外缓冲)
                 for (int in = 0; in < SAP_NVCD; ++in) {
-                    _mm512_store_ps(pe + in * VEC_STRIDE + off, h[in]);
+                    store(pe + in * VEC_STRIDE + off, h[in]);
                 }
                 apply_clover_chrot_16(to, 1.0f, nullptr, ti_base + v * (NCLV * 16), pe, off, false);
             }
@@ -820,40 +823,40 @@ inline void solve_eo_blocks(float *__restrict__ x_qxs, const float *__restrict__
             //     合并 H_eo * to: h_total = kappa * (H_eo * to)，
             //     则 (-kappa) * (h_total + T_chrot * re) + re = T_e * re - kappa^2 * H_eo * to!
             //     同时融合内积 <pe, re> 和 <pe, pe>！
-            __m512 acc_pr = _mm512_setzero_ps();
-            __m512 acc_pi = _mm512_setzero_ps();
-            __m512 acc_pp = _mm512_setzero_ps();
+            Float acc_pr = zero();
+            Float acc_pi = zero();
+            Float acc_pp = zero();
 
             for (int v = 0; v < NCHUNK; ++v) {
-                __m512 h[SAP_NVCD];
+                Float h[SAP_NVCD];
                 wilson_hop_chunk_16(0, v, to, ub_e, h);
                 for (int in = 0; in < SAP_NVCD; ++in)
-                    h[in] = _mm512_mul_ps(vkappa, h[in]);
+                    h[in] = mul(vkappa, h[in]);
                 const int off = VEC_OFFSET + v * 16;
                 apply_clover_chrot_16(pe, -kappa, h, te_base + v * (NCLV * 16), re, off, true);
 
                 for (int ic = 0; ic < SAP_NVCD; ic += 2) {
-                    const __m512 pr = _mm512_load_ps(pe + ic * VEC_STRIDE + off);
-                    const __m512 pi = _mm512_load_ps(pe + (ic + 1) * VEC_STRIDE + off);
-                    const __m512 rr = _mm512_load_ps(re + ic * VEC_STRIDE + off);
-                    const __m512 ri = _mm512_load_ps(re + (ic + 1) * VEC_STRIDE + off);
+                    const Float pr = load(pe + ic * VEC_STRIDE + off);
+                    const Float pi = load(pe + (ic + 1) * VEC_STRIDE + off);
+                    const Float rr = load(re + ic * VEC_STRIDE + off);
+                    const Float ri = load(re + (ic + 1) * VEC_STRIDE + off);
 
-                    acc_pp = _mm512_fmadd_ps(pr, pr, acc_pp);
-                    acc_pp = _mm512_fmadd_ps(pi, pi, acc_pp);
-                    acc_pr = _mm512_fmadd_ps(pr, rr, acc_pr);
-                    acc_pr = _mm512_fmadd_ps(pi, ri, acc_pr);
-                    acc_pi = _mm512_fmadd_ps(pr, ri, acc_pi);
-                    acc_pi = _mm512_fnmadd_ps(pi, rr, acc_pi);
+                    acc_pp = fma(pr, pr, acc_pp);
+                    acc_pp = fma(pi, pi, acc_pp);
+                    acc_pr = fma(pr, rr, acc_pr);
+                    acc_pr = fma(pi, ri, acc_pr);
+                    acc_pi = fma(pr, ri, acc_pi);
+                    acc_pi = fnma(pi, rr, acc_pi);
                 }
             }
 
-            const float pp = _mm512_reduce_add_ps(acc_pp);
+            const float pp = sum(acc_pp);
             if (pp <= 1e-30f)
                 break;
-            const float alpha_r = _mm512_reduce_add_ps(acc_pr) / pp;
-            const float alpha_i = _mm512_reduce_add_ps(acc_pi) / pp;
-            const __m512 var = _mm512_set1_ps(alpha_r);
-            const __m512 vai = _mm512_set1_ps(alpha_i);
+            const float alpha_r = sum(acc_pr) / pp;
+            const float alpha_i = sum(acc_pi) / pp;
+            const Float var = broadcast(alpha_r);
+            const Float vai = broadcast(alpha_i);
 
             // (c) xe += alpha * re; re -= alpha * pe
             for (int v = 0; v < NCHUNK; ++v) {
@@ -863,39 +866,39 @@ inline void solve_eo_blocks(float *__restrict__ x_qxs, const float *__restrict__
                     float *xip = xe + (ic + 1) * VEC_STRIDE + off;
                     float *rrp = re + ic * VEC_STRIDE + off;
                     float *rip = re + (ic + 1) * VEC_STRIDE + off;
-                    const __m512 rr = _mm512_load_ps(rrp);
-                    const __m512 ri = _mm512_load_ps(rip);
-                    const __m512 pr = _mm512_load_ps(pe + ic * VEC_STRIDE + off);
-                    const __m512 pi = _mm512_load_ps(pe + (ic + 1) * VEC_STRIDE + off);
+                    const Float rr = load(rrp);
+                    const Float ri = load(rip);
+                    const Float pr = load(pe + ic * VEC_STRIDE + off);
+                    const Float pi = load(pe + (ic + 1) * VEC_STRIDE + off);
 
-                    __m512 xr = _mm512_load_ps(xrp);
-                    __m512 xi = _mm512_load_ps(xip);
-                    xr = _mm512_fmadd_ps(var, rr, xr);
-                    xr = _mm512_fnmadd_ps(vai, ri, xr);
-                    xi = _mm512_fmadd_ps(var, ri, xi);
-                    xi = _mm512_fmadd_ps(vai, rr, xi);
-                    _mm512_store_ps(xrp, xr);
-                    _mm512_store_ps(xip, xi);
+                    Float xr = load(xrp);
+                    Float xi = load(xip);
+                    xr = fma(var, rr, xr);
+                    xr = fnma(vai, ri, xr);
+                    xi = fma(var, ri, xi);
+                    xi = fma(vai, rr, xi);
+                    store(xrp, xr);
+                    store(xip, xi);
 
-                    __m512 nr = _mm512_fnmadd_ps(var, pr, rr);
-                    nr = _mm512_fmadd_ps(vai, pi, nr);
-                    __m512 ni = _mm512_fnmadd_ps(var, pi, ri);
-                    ni = _mm512_fnmadd_ps(vai, pr, ni);
-                    _mm512_store_ps(rrp, nr);
-                    _mm512_store_ps(rip, ni);
+                    Float nr = fnma(var, pr, rr);
+                    nr = fma(vai, pi, nr);
+                    Float ni = fnma(var, pi, ri);
+                    ni = fnma(vai, pr, ni);
+                    store(rrp, nr);
+                    store(rip, ni);
                 }
             }
         }
 
         // 4. 精确回代奇格点：x_o = T_o^{-1} (b_o + kappa * H_oe * x_e)
         for (int v = 0; v < NCHUNK; ++v) {
-            __m512 h[SAP_NVCD];
+            Float h[SAP_NVCD];
             wilson_hop_chunk_16(1, v, xe, ub_o, h);
             const int off = VEC_OFFSET + v * 16;
             for (int in = 0; in < SAP_NVCD; ++in) {
-                __m512 rhs_o = _mm512_fmadd_ps(vkappa, h[in],
-                                               _mm512_load_ps(bo + in * VEC_STRIDE + off));
-                _mm512_store_ps(pe + in * VEC_STRIDE + off, rhs_o);
+                Float rhs_o = fma(vkappa, h[in],
+                                               load(bo + in * VEC_STRIDE + off));
+                store(pe + in * VEC_STRIDE + off, rhs_o);
             }
             apply_clover_chrot_16(to, 1.0f, nullptr, ti_base + v * (NCLV * 16), pe, off, false);
         }
@@ -968,7 +971,7 @@ inline void solve_eo_blocks_rb_batch(float *const *xs_qxs, float *const *rs_qxs,
     const int b_per_th = (Nblock + nth - 1) / nth;
     const int ib_s = ith * b_per_th;
     const int ib_e = (ib_s + b_per_th < Nblock) ? (ib_s + b_per_th) : Nblock;
-    const __m512 vkappa = _mm512_set1_ps(kappa);
+    const Float vkappa = broadcast(kappa);
 
     for (int ib = ib_s; ib < ib_e; ++ib) {
         const int bx = ib % Nbx;
@@ -1062,61 +1065,61 @@ inline void solve_eo_blocks_rb_batch(float *const *xs_qxs, float *const *rs_qxs,
                                   VEC_OFFSET + v * 16, false);
         }
         for (int v = 0; v < NCHUNK; ++v) {
-            __m512 h[SAP_NVCD];
+            Float h[SAP_NVCD];
             wilson_hop_chunk_16(0, v, to, ub_e, h);
             const int off = VEC_OFFSET + v * 16;
             for (int in = 0; in < SAP_NVCD; ++in) {
                 float *rp = re + in * VEC_STRIDE + off;
-                _mm512_store_ps(rp, _mm512_fmadd_ps(vkappa, h[in], _mm512_load_ps(rp)));
+                store(rp, fma(vkappa, h[in], load(rp)));
             }
         }
 
         // 3. 4 步偶格点 MINRES
         for (int it = 0; it < niter; ++it) {
             for (int v = 0; v < NCHUNK; ++v) {
-                __m512 h[SAP_NVCD];
+                Float h[SAP_NVCD];
                 wilson_hop_chunk_16(1, v, re, ub_o, h);
                 const int off = VEC_OFFSET + v * 16;
                 for (int in = 0; in < SAP_NVCD; ++in) {
-                    _mm512_store_ps(pe + in * VEC_STRIDE + off, h[in]);
+                    store(pe + in * VEC_STRIDE + off, h[in]);
                 }
                 apply_clover_chrot_16(to, 1.0f, nullptr, ti_base + v * (NCLV * 16), pe, off, false);
             }
 
-            __m512 acc_pr = _mm512_setzero_ps();
-            __m512 acc_pi = _mm512_setzero_ps();
-            __m512 acc_pp = _mm512_setzero_ps();
+            Float acc_pr = zero();
+            Float acc_pi = zero();
+            Float acc_pp = zero();
 
             for (int v = 0; v < NCHUNK; ++v) {
-                __m512 h[SAP_NVCD];
+                Float h[SAP_NVCD];
                 wilson_hop_chunk_16(0, v, to, ub_e, h);
                 for (int in = 0; in < SAP_NVCD; ++in)
-                    h[in] = _mm512_mul_ps(vkappa, h[in]);
+                    h[in] = mul(vkappa, h[in]);
                 const int off = VEC_OFFSET + v * 16;
                 apply_clover_chrot_16(pe, -kappa, h, te_base + v * (NCLV * 16), re, off, true);
 
                 for (int ic = 0; ic < SAP_NVCD; ic += 2) {
-                    const __m512 pr = _mm512_load_ps(pe + ic * VEC_STRIDE + off);
-                    const __m512 pi = _mm512_load_ps(pe + (ic + 1) * VEC_STRIDE + off);
-                    const __m512 rr = _mm512_load_ps(re + ic * VEC_STRIDE + off);
-                    const __m512 ri = _mm512_load_ps(re + (ic + 1) * VEC_STRIDE + off);
+                    const Float pr = load(pe + ic * VEC_STRIDE + off);
+                    const Float pi = load(pe + (ic + 1) * VEC_STRIDE + off);
+                    const Float rr = load(re + ic * VEC_STRIDE + off);
+                    const Float ri = load(re + (ic + 1) * VEC_STRIDE + off);
 
-                    acc_pp = _mm512_fmadd_ps(pr, pr, acc_pp);
-                    acc_pp = _mm512_fmadd_ps(pi, pi, acc_pp);
-                    acc_pr = _mm512_fmadd_ps(pr, rr, acc_pr);
-                    acc_pr = _mm512_fmadd_ps(pi, ri, acc_pr);
-                    acc_pi = _mm512_fmadd_ps(pr, ri, acc_pi);
-                    acc_pi = _mm512_fnmadd_ps(pi, rr, acc_pi);
+                    acc_pp = fma(pr, pr, acc_pp);
+                    acc_pp = fma(pi, pi, acc_pp);
+                    acc_pr = fma(pr, rr, acc_pr);
+                    acc_pr = fma(pi, ri, acc_pr);
+                    acc_pi = fma(pr, ri, acc_pi);
+                    acc_pi = fnma(pi, rr, acc_pi);
                 }
             }
 
-            const float pp = _mm512_reduce_add_ps(acc_pp);
+            const float pp = sum(acc_pp);
             if (pp <= 1e-30f)
                 break;
-            const float alpha_r = _mm512_reduce_add_ps(acc_pr) / pp;
-            const float alpha_i = _mm512_reduce_add_ps(acc_pi) / pp;
-            const __m512 var = _mm512_set1_ps(alpha_r);
-            const __m512 vai = _mm512_set1_ps(alpha_i);
+            const float alpha_r = sum(acc_pr) / pp;
+            const float alpha_i = sum(acc_pi) / pp;
+            const Float var = broadcast(alpha_r);
+            const Float vai = broadcast(alpha_i);
 
             for (int v = 0; v < NCHUNK; ++v) {
                 const int off = VEC_OFFSET + v * 16;
@@ -1125,39 +1128,39 @@ inline void solve_eo_blocks_rb_batch(float *const *xs_qxs, float *const *rs_qxs,
                     float *xip = xe + (ic + 1) * VEC_STRIDE + off;
                     float *rrp = re + ic * VEC_STRIDE + off;
                     float *rip = re + (ic + 1) * VEC_STRIDE + off;
-                    const __m512 rr = _mm512_load_ps(rrp);
-                    const __m512 ri = _mm512_load_ps(rip);
-                    const __m512 pr = _mm512_load_ps(pe + ic * VEC_STRIDE + off);
-                    const __m512 pi = _mm512_load_ps(pe + (ic + 1) * VEC_STRIDE + off);
+                    const Float rr = load(rrp);
+                    const Float ri = load(rip);
+                    const Float pr = load(pe + ic * VEC_STRIDE + off);
+                    const Float pi = load(pe + (ic + 1) * VEC_STRIDE + off);
 
-                    __m512 xr = _mm512_load_ps(xrp);
-                    __m512 xi = _mm512_load_ps(xip);
-                    xr = _mm512_fmadd_ps(var, rr, xr);
-                    xr = _mm512_fnmadd_ps(vai, ri, xr);
-                    xi = _mm512_fmadd_ps(var, ri, xi);
-                    xi = _mm512_fmadd_ps(vai, rr, xi);
-                    _mm512_store_ps(xrp, xr);
-                    _mm512_store_ps(xip, xi);
+                    Float xr = load(xrp);
+                    Float xi = load(xip);
+                    xr = fma(var, rr, xr);
+                    xr = fnma(vai, ri, xr);
+                    xi = fma(var, ri, xi);
+                    xi = fma(vai, rr, xi);
+                    store(xrp, xr);
+                    store(xip, xi);
 
-                    __m512 nr = _mm512_fnmadd_ps(var, pr, rr);
-                    nr = _mm512_fmadd_ps(vai, pi, nr);
-                    __m512 ni = _mm512_fnmadd_ps(var, pi, ri);
-                    ni = _mm512_fnmadd_ps(vai, pr, ni);
-                    _mm512_store_ps(rrp, nr);
-                    _mm512_store_ps(rip, ni);
+                    Float nr = fnma(var, pr, rr);
+                    nr = fma(vai, pi, nr);
+                    Float ni = fnma(var, pi, ri);
+                    ni = fnma(vai, pr, ni);
+                    store(rrp, nr);
+                    store(rip, ni);
                 }
             }
         }
 
         // 4. 回代奇格点 dx_o = T_o^{-1} (b_o + kappa * H_oe * dx_e)
         for (int v = 0; v < NCHUNK; ++v) {
-            __m512 h[SAP_NVCD];
+            Float h[SAP_NVCD];
             wilson_hop_chunk_16(1, v, xe, ub_o, h);
             const int off = VEC_OFFSET + v * 16;
             for (int in = 0; in < SAP_NVCD; ++in) {
-                __m512 rhs_o = _mm512_fmadd_ps(vkappa, h[in],
-                                               _mm512_load_ps(bo + in * VEC_STRIDE + off));
-                _mm512_store_ps(pe + in * VEC_STRIDE + off, rhs_o);
+                Float rhs_o = fma(vkappa, h[in],
+                                               load(bo + in * VEC_STRIDE + off));
+                store(pe + in * VEC_STRIDE + off, rhs_o);
             }
             apply_clover_chrot_16(to, 1.0f, nullptr, ti_base + v * (NCLV * 16), pe, off, false);
         }
@@ -1579,7 +1582,7 @@ inline void add_hop_eo_blocks_local(float *__restrict__ r_qxs, const float *__re
     }
 }
 
-} // namespace SapEOAVX512
+} // namespace SapEOSimd512
 
-#endif // __AVX512F__
-#endif // SAP_EO_AVX512_HPP
+#endif // CLOVER_SAP_SIMD512
+#endif // SAP_EO_SIMD512_HPP

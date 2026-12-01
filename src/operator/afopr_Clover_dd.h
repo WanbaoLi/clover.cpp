@@ -17,7 +17,7 @@ using std::string;
 using std::vector;
 
 #include "operator/afopr_dd.h"
-#include "kernels/sap_eo_avx512.hpp"
+#include "kernels/sap_eo_simd512.hpp"
 #include "kernels/bridgeQXS_Wilson.h"
 
 #include "runtime/commonParameters.h"
@@ -228,30 +228,30 @@ private:
 
     void scal_local(real_t *, real_t);
     void aypx(real_t, real_t *, real_t *);
-#ifdef __AVX512F__
-    unique_ptr<SapEOAVX512::BlockPack> m_sap_pack;
-    void build_sap_eo_avx512(AField<float, QXS> &ub, AField<float, QXS> &t, AField<float, QXS> &tinv) {
+#if defined(CLOVER_SAP_SIMD512)
+    unique_ptr<SapEOSimd512::BlockPack> m_sap_pack;
+    void build_sap_eo_simd512(AField<float, QXS> &ub, AField<float, QXS> &t, AField<float, QXS> &tinv) {
         if (m_block_size[0] != 4 || m_block_size[1] != 4 || m_block_size[2] != 4 || m_block_size[3] != 4)
             return;
 #pragma omp master
         {
             if (!m_sap_pack)
-                m_sap_pack.reset(new SapEOAVX512::BlockPack());
+                m_sap_pack.reset(new SapEOSimd512::BlockPack());
         }
 #pragma omp barrier
         m_sap_pack->build(ub.ptr(0), t.ptr(0), tinv.ptr(0), m_Nsize, &m_block_size[0], VLENXS, VLENYS);
     }
     template <typename OTHER_FIELD>
-    void build_sap_eo_avx512(OTHER_FIELD &, OTHER_FIELD &, OTHER_FIELD &) {}
-    bool run_sap_eo_avx512(AField<float, QXS> &x, const AField<float, QXS> &b, int jeo, int niter) {
+    void build_sap_eo_simd512(OTHER_FIELD &, OTHER_FIELD &, OTHER_FIELD &) {}
+    bool run_sap_eo_simd512(AField<float, QXS> &x, const AField<float, QXS> &b, int jeo, int niter) {
         if (!m_sap_pack || !m_sap_pack->valid || jeo < 0)
             return false;
-        SapEOAVX512::solve_eo_blocks(x.ptr(0), const_cast<AField<float, QXS> &>(b).ptr(0),
+        SapEOSimd512::solve_eo_blocks(x.ptr(0), const_cast<AField<float, QXS> &>(b).ptr(0),
                                      *m_sap_pack, m_CKs, niter, jeo);
         return true;
     }
     template <typename OTHER_FIELD>
-    bool run_sap_eo_avx512(OTHER_FIELD &, const OTHER_FIELD &, int, int) { return false; }
+    bool run_sap_eo_simd512(OTHER_FIELD &, const OTHER_FIELD &, int, int) { return false; }
     void add_hop_eo_blocks_float(AField<float, QXS> &r, const AField<float, QXS> &dx,
                                  int target_eo) {
         float *rp = r.ptr(0);
@@ -279,7 +279,7 @@ private:
                 chset_send.start();
         }
 
-        SapEOAVX512::add_hop_eo_blocks_local(rp, up, dxp, *m_sap_pack, m_CKs, do_comm, target_jeo);
+        SapEOSimd512::add_hop_eo_blocks_local(rp, up, dxp, *m_sap_pack, m_CKs, do_comm, target_jeo);
 
         if (do_comm_any > 0) {
             if (ith == 0)
@@ -325,11 +325,11 @@ private:
         const int jeo0 = (0 + m_Ieo) % 2;
         const int jeo1 = (1 + m_Ieo) % 2;
         for (int it = 0; it < niter; ++it) {
-            SapEOAVX512::solve_eo_blocks_rb(x.ptr(0), r.ptr(0), dx.ptr(0), *m_sap_pack, m_CKs,
+            SapEOSimd512::solve_eo_blocks_rb(x.ptr(0), r.ptr(0), dx.ptr(0), *m_sap_pack, m_CKs,
                                             minres_niter, jeo0, true);
             add_hop_eo_blocks_float(r, dx, 1);
             const bool need_next = (it + 1 < niter);
-            SapEOAVX512::solve_eo_blocks_rb(x.ptr(0), r.ptr(0), dx.ptr(0), *m_sap_pack, m_CKs,
+            SapEOSimd512::solve_eo_blocks_rb(x.ptr(0), r.ptr(0), dx.ptr(0), *m_sap_pack, m_CKs,
                                             minres_niter, jeo1, need_next);
             if (need_next) {
                 add_hop_eo_blocks_float(r, dx, 0);
@@ -369,12 +369,12 @@ private:
         const int jeo0 = (0 + m_Ieo) % 2;
         const int jeo1 = (1 + m_Ieo) % 2;
         for (int it = 0; it < niter; ++it) {
-            SapEOAVX512::solve_eo_blocks_rb_batch(x_ptrs, r_ptrs, dx_ptrs, nrhs, *m_sap_pack,
+            SapEOSimd512::solve_eo_blocks_rb_batch(x_ptrs, r_ptrs, dx_ptrs, nrhs, *m_sap_pack,
                                                   m_CKs, minres_niter, jeo0, true);
             for (int r = 0; r < nrhs; ++r)
                 add_hop_eo_blocks_float(rs[r], dxs[r], 1);
             const bool need_next = (it + 1 < niter);
-            SapEOAVX512::solve_eo_blocks_rb_batch(x_ptrs, r_ptrs, dx_ptrs, nrhs, *m_sap_pack,
+            SapEOSimd512::solve_eo_blocks_rb_batch(x_ptrs, r_ptrs, dx_ptrs, nrhs, *m_sap_pack,
                                                   m_CKs, minres_niter, jeo1, need_next);
             if (need_next) {
                 for (int r = 0; r < nrhs; ++r)
@@ -391,9 +391,9 @@ private:
                            const int, const int) { return false; }
 #else
     template <typename OTHER_FIELD>
-    void build_sap_eo_avx512(OTHER_FIELD &, OTHER_FIELD &, OTHER_FIELD &) {}
+    void build_sap_eo_simd512(OTHER_FIELD &, OTHER_FIELD &, OTHER_FIELD &) {}
     template <typename OTHER_FIELD>
-    bool run_sap_eo_avx512(OTHER_FIELD &, const OTHER_FIELD &, int, int) { return false; }
+    bool run_sap_eo_simd512(OTHER_FIELD &, const OTHER_FIELD &, int, int) { return false; }
     template <typename OTHER_FIELD>
     bool solve_sap_rb_impl(OTHER_FIELD &, const OTHER_FIELD &, OTHER_FIELD &, OTHER_FIELD &, const int, const int) { return false; }
     template <typename OTHER_FIELD>

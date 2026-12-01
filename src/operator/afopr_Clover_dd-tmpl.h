@@ -305,7 +305,7 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::set_config_impl(Field *
 
 #ifdef CHIRAL_ROTATION
     set_csw_chrot();
-    build_sap_eo_avx512(m_Ublock, m_T, m_Tinv);
+    build_sap_eo_simd512(m_Ublock, m_T, m_Tinv);
 #else
     set_csw();
 #endif
@@ -1048,7 +1048,7 @@ bool AFopr_Clover_dd<AFIELD>::solve_sap_minres(AFIELD &x, const AFIELD &b, AFIEL
 #pragma omp barrier
 
 #ifdef CHIRAL_ROTATION
-    if (run_sap_eo_avx512(x, b, jeo, niter)) {
+    if (run_sap_eo_simd512(x, b, jeo, niter)) {
         return true;
     }
     BridgeQXS::sap_minres_dd_dirac_chrot(xp, rp, pp, bp, up, ct, ct_inv, m_CKs, &m_boundary[0],
