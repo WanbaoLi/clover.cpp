@@ -67,6 +67,7 @@ namespace hmc_light {
 struct Timings {
     double read = 0., prepare = 0., setup = 0., update = 0., mg = 0., cg = 0., force = 0.;
     const char *hierarchy = "none";
+    int gcr_iterations = 0;
 };
 
 inline std::string solver_mode() {
@@ -88,12 +89,14 @@ using FloatField = AField<float, QXS>;
 
 class LightHierarchy {
     const double mass, tolerance, basis_mass;
+    const int restart;
     Field_G gauge;
 
 public:
-    LightHierarchy(Field &fat, double mass, double tolerance, const LightHierarchy *previous)
+    LightHierarchy(Field &fat, double mass, double tolerance, int restart,
+                   const LightHierarchy *previous)
         : mass(mass), tolerance(tolerance), basis_mass(previous ? previous->basis_mass : mass),
-          gauge(fat) {
+          restart(restart), gauge(fat) {
         const auto block = sap_blocks(dimensions);
         Parameters fermion, level, settings;
         fermion.set_string("fermion_type", "Clover");
@@ -116,6 +119,7 @@ public:
         settings.set_Parameters("MultiGrid_Level1", level);
         settings.set_int("maximum_number_of_iteration", 500);
         settings.set_int("maximum_number_of_restart", 10);
+        settings.set_int("gcr_restart", restart);
         settings.set_double("convergence_criterion_squared", .01 * tolerance * tolerance);
         settings.set_string("verbose_level", "Crucial");
 
@@ -139,8 +143,8 @@ public:
         }
     }
 
-    bool matches(double requested_mass, double requested_tolerance) const {
-        return mass == requested_mass && tolerance == requested_tolerance;
+    bool matches(double requested_mass, double requested_tolerance, int requested_restart) const {
+        return mass == requested_mass && tolerance == requested_tolerance && restart == requested_restart;
     }
 
     bool can_seed(double requested_mass) const { return requested_mass >= basis_mass; }
@@ -189,6 +193,10 @@ struct Multigrid {
         const char *value = std::getenv("CLOVER_HMC_TERMINAL_PROJECTION_INTERVAL");
         return value ? std::max(1, std::stoi(value)) : 1;
     }();
+    const int terminal_gcr_restart = [] {
+        const char *value = std::getenv("CLOVER_HMC_MG_TERMINAL_GCR_RESTART");
+        return value ? std::stoi(value) : 16;
+    }();
     int gauge_changes = 0;
 #if defined(USE_ALT_CODE) && defined(USE_ALT_QXS)
     std::unique_ptr<LightHierarchy> cached;
@@ -216,8 +224,9 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
     const bool refresh_basis = mg.mode == "mg-shared" && mg.basis_interval > 0 &&
                                hierarchy && !hierarchy->same_gauge(fat) &&
                                ++mg.gauge_changes % mg.basis_interval == 0;
+    const int restart = terminal ? mg.terminal_gcr_restart : 16;
     bool reused = false;
-    if (hierarchy && hierarchy->matches(mass, tolerance)) {
+    if (hierarchy && hierarchy->matches(mass, tolerance, restart)) {
         reused = true;
         const int projection_interval = terminal && mg.mode == "mg-shared"
                                             ? mg.terminal_projection_interval
@@ -226,12 +235,12 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
         timing.update += MPI_Wtime() - start;
     } else if (mg.mode == "mg-shared" && hierarchy && hierarchy->can_seed(mass)) {
         reused = true;
-        hierarchy.reset(new LightHierarchy(fat, mass, tolerance, hierarchy.get()));
+        hierarchy.reset(new LightHierarchy(fat, mass, tolerance, restart, hierarchy.get()));
         timing.hierarchy = hierarchy->affine_retarget ? "affine" : "share";
         timing.update += MPI_Wtime() - start;
     } else {
         hierarchy.reset();
-        hierarchy.reset(new LightHierarchy(fat, mass, tolerance, nullptr));
+        hierarchy.reset(new LightHierarchy(fat, mass, tolerance, restart, nullptr));
         timing.hierarchy = "build";
         timing.setup += MPI_Wtime() - start;
     }
@@ -258,6 +267,7 @@ inline int correct_normal(Field_F &x, const Field_F &residual, OddSchur &op, Fie
             dirac.reverse(out, solution);
         }
         calls += count;
+        timing.gcr_iterations += solver.outer_iterations();
     };
     source.set(0.0);
     op.idx.reverseField(source, residual, 1);
@@ -369,8 +379,8 @@ void evaluate(double num, double den, bool ratio, int refresh_mode, LightGauge &
                 denominator.apply_normal(q, y, z);
                 copy(r, rhs);
                 axpy(r, -1., q);
-                hmc_mpi::report("MG_NORMAL refresh %d %.17g\n", calls,
-                                r.norm() / std::sqrt(initial));
+                hmc_mpi::report("MG_NORMAL refresh %d %.17g %d\n", calls,
+                                r.norm() / std::sqrt(initial), timing.gcr_iterations);
             }
             const double cg_start = MPI_Wtime();
             copy(p, r);
@@ -428,7 +438,8 @@ void evaluate(double num, double den, bool ratio, int refresh_mode, LightGauge &
         axpy(r, -1., q);
         rr = r.norm2();
         copy(p, r);
-        hmc_mpi::report("MG_NORMAL action %d %.17g\n", calls, std::sqrt(rr / initial));
+        hmc_mpi::report("MG_NORMAL action %d %.17g %d\n", calls, std::sqrt(rr / initial),
+                        timing.gcr_iterations);
     }
     const double cg_start = MPI_Wtime();
     while (rr > initial * target * target && it < max_iterations) {

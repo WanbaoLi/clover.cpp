@@ -130,6 +130,10 @@ to span up to four gauge changes between projections. The fine operators
 and true-residual check use the current links. A low-mode basis update
 forces a projection. The default is one gauge change per projection.
 
+Set `CLOVER_HMC_MG_TERMINAL_GCR_RESTART=8` to try a shorter GCR restart
+window for the terminal two-flavor solve. The default is 16, which is also
+the window used for the Hasenbusch mass-ratio solves.
+
 `CLOVER_HMC_ARRAY_THREADS` sets the CPU threads used for the controller's
 independent site ranges during momentum updates. The default is one thread.
 

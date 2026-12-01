@@ -290,8 +290,6 @@ template <typename AFIELD> void AFopr_Clover_dd<AFIELD>::set_config_impl(Field *
     if (ith == 0)
         m_conf = u;
 
-    m_fopr_csw->set_config(u);
-
     AIndex_lex<real_t, AFIELD::IMPL> index;
 
     convert_gauge(index, m_U, *u);
