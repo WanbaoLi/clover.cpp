@@ -45,10 +45,6 @@ file(CONFIGURE OUTPUT "${generated}/version.h"
   CONTENT "#define BRIDGE_VERSION \"${PROJECT_VERSION}\"\n")
 
 file(GLOB_RECURSE bridge_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
-file(GLOB kernel_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/kernels/*.cpp")
-if(kernel_flags)
-  set_source_files_properties(${kernel_sources} PROPERTIES COMPILE_OPTIONS "${kernel_flags}")
-endif()
 set(qxs_precision_sources)
 foreach(name afield afopr_Clover asolver_SAP_MINRES bridgeQXS_Clover bridgeQXS_Wilson)
   list(APPEND qxs_precision_sources "${CMAKE_CURRENT_SOURCE_DIR}/src/kernels/${name}.cpp")

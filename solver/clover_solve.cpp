@@ -151,6 +151,15 @@ struct ColumnResult {
     double solver_error = 0;
     double seconds = 0;
     bool converged = true;
+
+    static ColumnResult from_mg(const MultigridResult &mg) {
+        ColumnResult result;
+        result.applications = mg.applications;
+        result.outer_loops = mg.iterations;
+        result.solver_error = mg.relative_residual;
+        result.seconds = mg.seconds;
+        return result;
+    }
 };
 
 // 一次求解任务的全部状态。方法按执行顺序排列，run() 是唯一的顶层入口。
@@ -173,38 +182,7 @@ public:
         open_result_files();
         if (options_.method == "mg" && !options_.profile_mg && options_.rhs.size() >= 4 &&
             !options_.checkpoint && options_.resume_from.empty()) {
-            const int ntotal = static_cast<int>(options_.rhs.size());
-            std::vector<Field_F> b_src(4, Field_F(volume(), 1));
-            std::vector<Field_F> b_sol(4, Field_F(volume(), 1));
-            for (int base = 0; base < ntotal; base += 4) {
-                const int nrhs = std::min(4, ntotal - base);
-                std::vector<Field_F *> sol_ptrs(nrhs);
-                std::vector<const Field_F *> src_ptrs(nrhs);
-                double src_norms[4] = {0, 0, 0, 0};
-                for (int r = 0; r < nrhs; ++r) {
-                    const int rhs = options_.rhs[base + r];
-                    source_builder_->set(b_src[r], rhs);
-                    if (options_.source == "wall")
-                        scal(b_src[r], double(options_.lattice[0]) * options_.lattice[1] *
-                                           options_.lattice[2]);
-                    src_norms[r] = b_src[r].norm2();
-                    b_sol[r].set(0.0);
-                    sol_ptrs[r] = &b_sol[r];
-                    src_ptrs[r] = &b_src[r];
-                }
-                const auto mg_res = multigrid_->solve_batch(sol_ptrs, src_ptrs);
-                for (int r = 0; r < nrhs; ++r) {
-                    const int rhs = options_.rhs[base + r];
-                    copy(source_, b_src[r]);
-                    copy(solution_, b_sol[r]);
-                    ColumnResult col;
-                    col.applications = mg_res[r].applications;
-                    col.outer_loops = mg_res[r].iterations;
-                    col.solver_error = mg_res[r].relative_residual;
-                    col.seconds = mg_res[r].seconds;
-                    publish_column(rhs, src_norms[r], col);
-                }
-            }
+            solve_mg_batches();
         } else {
             for (int rhs : options_.rhs) {
                 const double source_norm = prepare_column(rhs);
@@ -217,6 +195,33 @@ public:
     }
 
 private:
+    void solve_mg_batches() {
+        const int ntotal = static_cast<int>(options_.rhs.size());
+        std::vector<Field_F> b_src(4, Field_F(volume(), 1));
+        std::vector<Field_F> b_sol(4, Field_F(volume(), 1));
+        for (int base = 0; base < ntotal; base += 4) {
+            const int nrhs = std::min(4, ntotal - base);
+            std::vector<Field_F *> sol_ptrs(nrhs);
+            std::vector<const Field_F *> src_ptrs(nrhs);
+            double src_norms[4] = {0, 0, 0, 0};
+            for (int r = 0; r < nrhs; ++r) {
+                const int rhs = options_.rhs[base + r];
+                build_source(b_src[r], rhs);
+                src_norms[r] = b_src[r].norm2();
+                b_sol[r].set(0.0);
+                sol_ptrs[r] = &b_sol[r];
+                src_ptrs[r] = &b_src[r];
+            }
+            const auto mg_res = multigrid_->solve_batch(sol_ptrs, src_ptrs);
+            for (int r = 0; r < nrhs; ++r) {
+                const int rhs = options_.rhs[base + r];
+                copy(source_, b_src[r]);
+                copy(solution_, b_sol[r]);
+                publish_column(rhs, src_norms[r], ColumnResult::from_mg(mg_res[r]));
+            }
+        }
+    }
+
     // compact 模式下第一次分配场用 0 卷，逐列再按需扩展。
     int first_volume() const { return options_.compact_eo ? 0 : CommonParameters::Nvol(); }
     int volume() const { return CommonParameters::Nvol(); }
@@ -378,11 +383,11 @@ private:
                   << cycles_ << "\nschur_omega_tolerance\t0\n";
     }
 
-    void set_source(int rhs) {
-        source_builder_->set(source_, rhs);
-        // 墙源按空间体积归一化，保证 source_norm2 与点源可比。
+    void build_source(Field_F &field, int rhs) {
+        source_builder_->set(field, rhs);
+        // wall source 先按 1/V_s 生成，再乘空间体积 V_s = Lx Ly Lz。
         if (options_.source == "wall")
-            scal(source_, double(options_.lattice[0]) * options_.lattice[1] * options_.lattice[2]);
+            scal(field, double(options_.lattice[0]) * options_.lattice[1] * options_.lattice[2]);
     }
 
     // 为第 rhs 列准备初始解。返回源的范数，供残差归一化使用。
@@ -399,7 +404,7 @@ private:
             source_.reset(volume(), 1);
             solution_.reset(volume(), 1);
         }
-        set_source(rhs);
+        build_source(source_, rhs);
         const double source_norm = source_.norm2();
         if (!options_.resume_from.empty())
             resume_column(rhs, source_norm);
@@ -418,6 +423,7 @@ private:
                                     solution_.ptr(0), solution_.size());
         full_operator_->mult(residual_, solution_);
         axpy(residual_, -1.0, source_);
+        // ε = ||D x - b||₂ / ||b||₂，用全尺寸算符独立重算。
         const double initial = std::sqrt(residual_.norm2() / source_norm);
         // 归约顺序不同会改变重算出的范数，这里给出 128*eps 的舍入余量。
         const double allowance = 128 * std::numeric_limits<double>::epsilon() *
@@ -440,7 +446,7 @@ private:
             source_.reset(0, 0);
             compact_setup_ += make_eo_operator();
             source_.reset(volume(), 1);
-            set_source(rhs);
+            build_source(source_, rhs);
         }
 
         if (eo_) {
@@ -467,7 +473,7 @@ private:
                 source_.reset(0, 0);
                 compact_setup_ += make_eo_operator();
                 source_.reset(volume(), 1);
-                set_source(rhs);
+                build_source(source_, rhs);
                 eo_->load_even(solution_, source_);
             }
         }
@@ -475,14 +481,9 @@ private:
 
     ColumnResult solve_column(int rhs) {
         ColumnResult result;
-        if (multigrid_) {
-            const auto mg = multigrid_->solve(solution_, source_, options_.profile_mg, rhs);
-            result.applications = mg.applications;
-            result.outer_loops = mg.iterations;
-            result.solver_error = mg.relative_residual;
-            result.seconds = mg.seconds;
-            return result;
-        }
+        if (multigrid_)
+            return ColumnResult::from_mg(
+                multigrid_->solve(solution_, source_, options_.profile_mg, rhs));
 
         Timer solve("source_column");
         solve.start();

@@ -5,8 +5,8 @@
 #include "math/gammaMatrixSet_Dirac.h"
 #include "operator/fopr_CloverTerm_eo.h"
 #include "operator/fopr_Wilson_eo.h"
-#include "local_block.hpp"
 #include "force/force_F_Smeared.h"
+#include "force/force_F_Clover_Nf2.h"
 #include "gauge/forceSmear_APE.h"
 #include "gauge/projection_Stout_SU3.h"
 #include "gauge/smear_APE.h"
@@ -18,6 +18,27 @@
 #include <stdexcept>
 #include <memory>
 
+// 一次 HMC 力请求提供固定不变的涂抹规范场。Bridge++ 的
+// 涂抹封装会在每个双线性前重新调用 set_config；对同一个场与同一个质量，
+// Clover 项及其 staple 只需准备一次。
+class FixedGaugeCloverForce final : public Force_F_Clover_Nf2 {
+    Field *const links_;
+
+public:
+    FixedGaugeCloverForce(Field_G *links, double kappa, double csw,
+                          const std::vector<int> &boundary)
+        : Force_F_Clover_Nf2("Dirac"), links_(links) {
+        set_parameters(kappa, csw, boundary);
+        Force_F_Clover_Nf2::set_config(links);
+    }
+    void set_config(Field *links) override {
+        if (links != links_)
+            throw std::logic_error("HMC force used with a different gauge field");
+    }
+};
+
+// 奇子格 Schur 补 S = A_o - D_oe A_e⁻¹ D_eo，M = A_o⁻¹ S。
+// apply_normal 用两次乘法计算 M†M x，同时保留 M x 给力项求导。
 struct OddSchur {
 private:
     struct ForceWorkspace {

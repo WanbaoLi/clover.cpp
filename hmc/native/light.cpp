@@ -1,5 +1,4 @@
 #include "schur.hpp"
-#include "spinor.hpp"
 #include <deque>
 #include <map>
 #include <utility>
@@ -357,6 +356,25 @@ struct LightGauge {
         return std::unique_ptr<OddSchur>(new OddSchur(mass, u, dr, derivative_smear.get()));
     }
 };
+// CG 解正规方程 M†M x = b，输入残差 r = b - M†M x。
+//
+// 每步 α = (r†r)/||M p||²，x ← x + αp，r ← r - αM†M p。
+// β = ||r_new||²/||r_old||²，p ← r_new + βp。调用者随后重算真残差。
+int polish_normal(OddSchur &op, Field_F &x, Field_F &r, Field_F &p,
+                  Field_F &image, Field_F &normal_image, double rr, double limit) {
+    int iterations = 0;
+    while (rr > limit && iterations < max_iterations) {
+        op.apply_normal(normal_image, image, p);
+        const double alpha = rr / image.norm2();
+        axpy(x, alpha, p);
+        axpy(r, -alpha, normal_image);
+        const double next = r.norm2();
+        aypx(next / rr, p, r);
+        rr = next;
+        ++iterations;
+    }
+    return iterations;
+}
 } // namespace
 
 void evaluate(double num, double den, bool ratio, int refresh_mode, LightGauge &links,
@@ -403,17 +421,8 @@ void evaluate(double num, double den, bool ratio, int refresh_mode, LightGauge &
             }
             const double cg_start = MPI_Wtime();
             copy(p, r);
-            double rr = r.norm2();
-            while (rr > initial * target * target && iterations < max_iterations) {
-                denominator.apply_normal(q, y, p);
-                double alpha = rr / y.norm2();
-                axpy(z, alpha, p);
-                axpy(r, -alpha, q);
-                double next = r.norm2();
-                aypx(next / rr, p, r);
-                rr = next;
-                ++iterations;
-            }
+            iterations = polish_normal(denominator, z, r, p, y, q, r.norm2(),
+                                       initial * target * target);
             denominator.apply_normal(q, out, z);
             axpy(q, -1., rhs);
             residual = q.norm() / std::sqrt(initial);
@@ -449,7 +458,6 @@ void evaluate(double num, double den, bool ratio, int refresh_mode, LightGauge &
     double rr = r.norm2();
     const double starting_residual = std::sqrt(rr / initial);
     timing.prepare = MPI_Wtime() - prepare_start;
-    int it = 0;
     if (mg.enabled() && rr > initial * target * target) {
         const int calls = hmc_light::correct_normal(x, r, M, *dr.get_config(), num, target, mg, timing, !ratio);
         M.apply_normal(q, y, x);
@@ -461,16 +469,7 @@ void evaluate(double num, double den, bool ratio, int refresh_mode, LightGauge &
                         timing.gcr_iterations);
     }
     const double cg_start = MPI_Wtime();
-    while (rr > initial * target * target && it < max_iterations) {
-        M.apply_normal(q, y, p);
-        const double alpha = rr / y.norm2();
-        axpy(x, alpha, p);
-        axpy(r, -alpha, q);
-        const double next = r.norm2();
-        aypx(next / rr, p, r);
-        rr = next;
-        ++it;
-    }
+    const int it = polish_normal(M, x, r, p, y, q, rr, initial * target * target);
     M.apply_normal(q, y, x);
     axpy(q, -1., rhs);
     const double residual = q.norm() / rhs.norm();

@@ -7,10 +7,53 @@
 #include "gauge/smear_APE.h"
 #include "runtime/threadManager.h"
 #include "field.hpp"
-#include "local_block.hpp"
+#include <array>
+#include <complex>
 #include <fstream>
 #include <iomanip>
 #include <vector>
+
+namespace {
+// A = LL†。log det A = 2Σ_i log L_ii，随后用三角回代求 A⁻¹ 的各列。
+using Z = std::complex<double>;
+using Mat12 = std::array<Z, 144>;
+inline double factor(Mat12 &block) {
+    double logdet = 0;
+    for (int i = 0; i < 12; ++i)
+        for (int j = 0; j <= i; ++j) {
+            if (std::abs(block[12 * i + j] - std::conj(block[12 * j + i])) > 1e-12)
+                throw std::runtime_error("Clover block is not Hermitian");
+            Z s = block[12 * i + j];
+            for (int k = 0; k < j; ++k)
+                s -= block[12 * i + k] * std::conj(block[12 * j + k]);
+            if (i == j) {
+                if (s.real() <= 0 || std::abs(s.imag()) > 1e-12)
+                    throw std::runtime_error("Nonpositive pivot");
+                block[12 * i + j] = std::sqrt(s.real());
+                logdet += std::log(s.real());
+            } else {
+                block[12 * i + j] = s / block[12 * j + j].real();
+            }
+        }
+    return logdet;
+}
+inline std::array<Z, 12> inverse_column(const Mat12 &l, int col) {
+    std::array<Z, 12> v{};
+    for (int i = 0; i < 12; ++i) {
+        Z s = (i == col) ? 1. : 0.;
+        for (int j = 0; j < i; ++j)
+            s -= l[12 * i + j] * v[j];
+        v[i] = s / l[12 * i + i].real();
+    }
+    for (int i = 11; i >= 0; --i) {
+        Z s = v[i];
+        for (int j = i + 1; j < 12; ++j)
+            s -= std::conj(l[12 * j + i]) * v[j];
+        v[i] = s / l[12 * i + i].real();
+    }
+    return v;
+}
+} // namespace
 
 void evaluate(double mass, int nf, bool unit, double h) {
     const double kap = 0.5 / (4. + mass);
@@ -27,7 +70,7 @@ void evaluate(double mass, int nf, bool unit, double h) {
     Field_F e(volume, 1), v(volume, 1), g5v(volume, 1);
     for (int i = 0; i < volume; ++i)
         for (int mu = 0; mu < 4; ++mu) {
-            const Matrix m = unit ? eye() : link_matrix(i, mu, h);
+            const Matrix m = unit ? eye() : link_matrix(i, mu);
             for (int n = 0; n < 9; ++n)
                 u.set_ri(n, i, mu, m[n].real(), m[n].imag());
         }

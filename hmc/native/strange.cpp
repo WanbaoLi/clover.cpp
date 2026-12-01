@@ -1,6 +1,7 @@
 #include "schur.hpp"
-#include "spinor.hpp"
 #include <vector>
+// 有理逼近 R(Q) = c I + Σ_j r_j (Q + p_j I)⁻¹，Q = M†M。
+// 共享 Krylov 空间同时推进各个移位，最终逐极点校验真残差。
 struct Rational {
     double c;
     std::vector<double> res, pole;
@@ -259,7 +260,7 @@ void evaluate(double h, double tol) {
     Field_F phi(half_volume, 1);
     for (int i = 0; i < volume; ++i) {
         for (int mu = 0; mu < 4; ++mu) {
-            const auto m = link_matrix(i, mu, h);
+            const auto m = link_matrix(i, mu);
             for (int n = 0; n < 9; ++n)
                 u.set_ri(n, i, mu, m[n].real(), m[n].imag());
         }

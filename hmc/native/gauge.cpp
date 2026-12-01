@@ -78,7 +78,7 @@ int main(int argc, char **argv) {
 #pragma omp parallel for schedule(static) if (ThreadManager::get_num_threads_available() > 1)
             for (int site = 0; site < volume; ++site) {
                 for (int mu = 0; mu < 4; ++mu) {
-                    const auto mat = link_matrix(site, mu, 0.);
+                    const auto mat = link_matrix(site, mu);
                     for (int n = 0; n < 9; ++n)
                         u.set_ri(n, site, mu, mat[n].real(), mat[n].imag());
                 }

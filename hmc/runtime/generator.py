@@ -289,6 +289,7 @@ def step(dyn, u, state, rng, timings=False):
     else:
         delta = end["total"] - start["total"]
     require(math.isfinite(delta), "nonfinite Hamiltonian change")
+    # Metropolis 接受率 min(1, exp(-ΔH))，其中 ΔH = H_end - H_start。
     probability = 1.0 if delta <= 0 else math.exp(-delta)
     # Match Chroma's conditional RNG consumption for a negative Hamiltonian change.
     uniform = None if delta <= 0 else float(rng.random())

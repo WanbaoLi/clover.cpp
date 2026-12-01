@@ -21,6 +21,7 @@ SOLVERS = PROFILE["solvers"]
 
 
 def project(p):
+    # 投影到 su(3)：A = (P - P†)/2，再减去 (tr A / 3) I。
     a = (p - p.conj().swapaxes(-1, -2)) / 2
     return a - np.trace(a, axis1=-2, axis2=-1)[..., None, None] * np.eye(3) / 3
 
@@ -407,16 +408,20 @@ class Dynamics:
         return result
 
     def kick(self, u, p, dt, group, force_only=False):
+        # 此处力 F 沿用 worker 的归一化，P ← Π(P + Δt F / 2)。
         f, _, _ = self.field(group, u, md=True, force_only=force_only)
         return self.projected_kick(f, 0.5 * dt, p)
 
     def middle(self, u, p, h, group):
+        # 力梯度步骤：用 δP = Π(h² F(U) / 48) 临时漂移，
+        # 再在临时场上求力。主轨迹的 U 留给后续物理漂移。
         force_only = group == "outer"
         f, _, _ = self.field(group, u, md=True, force_only=force_only)
         shift = self.drift(u, self.projected_kick(f, 0.5 * h * h / 24), 1.0)
         return self.kick(shift, p, h * 2 / 3, group, force_only=force_only)
 
     def inner(self, u, p, length, n):
+        # 每小步按半步漂移、力梯度、半步漂移推进。相邻小步共享边界 kick。
         h = length / n
         p = self.kick(u, p, h / 6, "inner")
         for j in range(n):

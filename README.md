@@ -83,7 +83,7 @@ Use the same CMake targets for all three CPU modes.
   512-bit SVE vector length at runtime.
 
 Select a mode with `cmake -S . -B build -DCLOVER_QXS=avx512` or use the
-corresponding value above. ISA flags apply only to sources in `src/kernels/`.
+corresponding value above. The selected ISA flags also apply to code that includes the packed kernel headers.
 
 | Directory | Code |
 | --- | --- |

@@ -436,7 +436,7 @@ void APrecond_MG<FineField, WorkingField>::mult_batch(FineField *const *v,
             qxs_d2f_copy(m_b_fine_w[r].ptr(0), m_b_fine_v[r].ptr(0),
                          reinterpret_cast<const double *>(w[r]->ptr(0)), fnvol, fnin, ith, nth);
 #pragma omp barrier
-        } else if constexpr (std::is_same<FineField, WorkingField>::value) {
+        } else if (std::is_same<FineField, WorkingField>::value) {
             // The same packing lets both work fields share one source pass.
             const auto *source = w[r]->ptr(0);
             auto *rhs = m_b_fine_w[r].ptr(0);
@@ -488,7 +488,7 @@ void APrecond_MG<FineField, WorkingField>::mult_batch(FineField *const *v,
         if (sizeof(real_t0) == 8 && sizeof(real_t) == 4 && VLEND == 8 && VLENS == 4) {
             qxs_sub_f2d(reinterpret_cast<double *>(v[r]->ptr(0)), m_b_fine_v[r].ptr(0),
                         m_b_fine_tmp[r].ptr(0), fnvol, fnin, ith, nth);
-        } else if constexpr (std::is_same<FineField, WorkingField>::value) {
+        } else if (std::is_same<FineField, WorkingField>::value) {
             auto *result = v[r]->ptr(0);
             const auto *left = m_b_fine_v[r].ptr(0);
             const auto *right = m_b_fine_tmp[r].ptr(0);

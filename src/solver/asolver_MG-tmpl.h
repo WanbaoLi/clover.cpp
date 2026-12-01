@@ -262,6 +262,7 @@ void ASolver_MG<FineField>::run_setup(std::vector<SetupField> &testvec_work) {
     vout.detailed("setup is done!\n");
 }
 
+// P 是分块低模向量构成的延拓。固定 P 时重算 Galerkin 粗算子 D_c = P† D P。
 template <typename FineField> void ASolver_MG<FineField>::refresh_coarse_operator() {
     ThreadManager::assert_single_thread(class_name);
     auto *coarse = static_cast<FoprCoarse_t *>(m_afopr_coarse.get());

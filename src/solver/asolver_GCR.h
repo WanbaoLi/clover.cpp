@@ -89,6 +89,9 @@ public:
                    (refreshed ? residual2 > b2 * m_verified : residual2 > 0)) {
                 Field &z = m_directions[active];
                 Field &q = m_images[active];
+                // 灵活 GCR 用 z = B_i⁻¹ r 生成搜索方向，计算 q = D z。
+                // 正交化 q 时同步修改 z，保持 q = D z。
+                // 新方向的步长为 α = (q†r)/(q†q)，用于更新 x 与 r。
                 m_preconditioner->mult(z, m_residual);
                 m_op->mult(q, z);
                 ++applications;

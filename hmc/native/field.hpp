@@ -1,5 +1,7 @@
 #pragma once
 #include "runtime/bridge_setup.h"
+#include "field/field_F.h"
+#include "field/index_eo.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -21,15 +23,9 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
-#include <algorithm>
-#include <array>
 #include <chrono>
 #include <cstdarg>
-#include <cstdio>
-#include <iostream>
-#include <stdexcept>
 #include <thread>
-#include <vector>
 
 namespace hmc_mpi {
 static int rank = 0, ranks = 1;
@@ -268,7 +264,7 @@ inline void read_binary_field(std::vector<Matrix> &field, const char *path) {
     if (!in || in.peek() != EOF)
         throw std::runtime_error(std::string("invalid lattice field ") + path);
 }
-inline Matrix link_matrix(int site, int mu, double) { return gauge_store[4 * site + mu]; }
+inline Matrix link_matrix(int site, int mu) { return gauge_store[4 * site + mu]; }
 inline void write_binary_field(const std::vector<Matrix> &field, const char *file = "moved.bin") {
     if (hmc_mpi::ranks > 1) {
         hmc_mpi::transfer(
@@ -294,4 +290,48 @@ inline void done() {
         std::fflush(stdout);
         std::cout << "REQUEST_DONE" << std::endl;
     }
+}
+
+// worker 文件传递全尺寸旋量，奇偶映射只取奇子格。
+using FieldComplex = std::complex<double>;
+inline void load_spinor(const std::string &name, Field_F &phi) {
+    Field_F lex(volume, 1);
+    lex.set(0.);
+    if (hmc_mpi::ranks > 1) {
+        hmc_mpi::transfer(name.c_str(), lex.ptr(0), 24, false);
+        Index_eo ix;
+        ix.convertField(phi, lex, 1);
+        return;
+    }
+    std::ifstream in(name, std::ios::binary);
+    for (int i = 0; i < volume; ++i)
+        for (int s = 0; s < 4; ++s)
+            for (int c = 0; c < 3; ++c) {
+                FieldComplex z;
+                in.read(reinterpret_cast<char *>(&z), sizeof(z));
+                lex.set_ri(c, s, i, 0, z.real(), z.imag());
+            }
+    if (!in || in.peek() != EOF)
+        throw std::runtime_error("spinor import");
+    Index_eo ix;
+    ix.convertField(phi, lex, 1);
+}
+inline void write_spinor(const std::string &name, const Field_F &phi) {
+    Field_F lex(volume, 1);
+    lex.set(0.);
+    Index_eo ix;
+    ix.reverseField(lex, phi, 1);
+    if (hmc_mpi::ranks > 1) {
+        hmc_mpi::transfer(name.c_str(), lex.ptr(0), 24, true);
+        return;
+    }
+    std::ofstream out(name, std::ios::binary);
+    for (int i = 0; i < volume; ++i)
+        for (int s = 0; s < 4; ++s)
+            for (int c = 0; c < 3; ++c) {
+                FieldComplex z(lex.cmp_r(c, s, i), lex.cmp_i(c, s, i));
+                out.write(reinterpret_cast<const char *>(&z), sizeof(z));
+            }
+    if (!out)
+        throw std::runtime_error("spinor export");
 }
