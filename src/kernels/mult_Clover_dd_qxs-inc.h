@@ -495,7 +495,7 @@ inline svbool_t make_site_parity_mask(int parity) {
     for (int ky = 0; ky < VLENY; ++ky) {
         for (int kx = 0; kx < VLENX; ++kx) {
             if (((kx + ky) & 1) == parity) {
-                pg.v[kx + VLENX * ky] = -1;
+                set1_at(kx + VLENX * ky, pg);
             }
         }
     }
