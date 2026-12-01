@@ -1,3 +1,5 @@
+#include <cstddef>
+#include <type_traits>
 
 /*!
 
@@ -426,10 +428,21 @@ void APrecond_MG<FineField, WorkingField>::mult_batch(FineField *const *v,
     const WorkingField *fr_ptrs[4], *cw_cptrs[4];
     const int nth = ThreadManager::get_num_threads();
     const int fnvol = m_fine_w.nvol(), fnin = m_fine_w.nin();
+    const auto elements = static_cast<std::size_t>(m_fine_w.ntot());
+    const auto begin = elements * ith / nth;
+    const auto end = elements * (ith + 1) / nth;
     for (int r = 0; r < nrhs; ++r) {
         if (sizeof(real_t0) == 8 && sizeof(real_t) == 4 && VLEND == 8 && VLENS == 4) {
             qxs_d2f_copy(m_b_fine_w[r].ptr(0), m_b_fine_v[r].ptr(0),
                          reinterpret_cast<const double *>(w[r]->ptr(0)), fnvol, fnin, ith, nth);
+#pragma omp barrier
+        } else if constexpr (std::is_same<FineField, WorkingField>::value) {
+            // The same packing lets both work fields share one source pass.
+            const auto *source = w[r]->ptr(0);
+            auto *rhs = m_b_fine_w[r].ptr(0);
+            auto *guess = m_b_fine_v[r].ptr(0);
+            for (auto i = begin; i < end; ++i)
+                guess[i] = rhs[i] = source[i];
 #pragma omp barrier
         } else {
             AIndex_lex<real_t0, IMPL> index_d;
@@ -475,6 +488,12 @@ void APrecond_MG<FineField, WorkingField>::mult_batch(FineField *const *v,
         if (sizeof(real_t0) == 8 && sizeof(real_t) == 4 && VLEND == 8 && VLENS == 4) {
             qxs_sub_f2d(reinterpret_cast<double *>(v[r]->ptr(0)), m_b_fine_v[r].ptr(0),
                         m_b_fine_tmp[r].ptr(0), fnvol, fnin, ith, nth);
+        } else if constexpr (std::is_same<FineField, WorkingField>::value) {
+            auto *result = v[r]->ptr(0);
+            const auto *left = m_b_fine_v[r].ptr(0);
+            const auto *right = m_b_fine_tmp[r].ptr(0);
+            for (auto i = begin; i < end; ++i)
+                result[i] = left[i] - right[i];
         } else {
             sub(m_b_fine_v[r], m_b_fine_tmp[r]);
             AIndex_lex<real_t0, IMPL> index_d;
